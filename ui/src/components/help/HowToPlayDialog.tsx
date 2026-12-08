@@ -265,7 +265,7 @@ function BasicsSection({ catalog }: CatalogProps) {
 				<Bullets
 					items={[
 						<>
-							Mỗi người bắt đầu với <b>30 HP</b> và deck <b>20-30 lá</b> (mỗi người tự chọn cỡ) đã xáo. Một số hiệu ứng hồi HP, nhưng HP không bao giờ vượt quá 30. Khi đối thủ có <b>Trái Đắng</b> trên sân, mỗi lần bạn hồi HP thành mất HP: bạn mất đúng số HP lẽ ra hồi được (đầy HP thì không có gì xảy ra).
+							Mỗi người bắt đầu với <b>30 HP</b> và deck <b>20-30 lá</b> (mỗi người tự chọn cỡ) đã xáo. Một số hiệu ứng hồi HP, nhưng HP không bao giờ vượt quá 30. Khi đối thủ có <b>Trái Đắng</b> trên sân, mỗi lần bạn hồi HP thành mất HP: bạn mất đúng số HP lẽ ra hồi được (đầy HP thì không có gì xảy ra). Khi đối thủ có <b>Phòng Ác Mộng</b> trên sân, mỗi lần bạn nhận sát thương từ hiệu ứng, bạn nhận thêm 1 (sát thương chiến đấu và máu trả thì không tính).
 						</>,
 						<>
 							Mỗi lá tối đa <b>3 bản</b> trong một deck (các bản in cộng chung). Danh sách giới hạn có thể hạ một lá xuống <b>2</b>, <b>1</b> bản, hoặc <b>cấm</b> hẳn.

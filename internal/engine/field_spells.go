@@ -131,6 +131,24 @@ func (g *Game) healCurse(p PlayerID) *Card {
 	return nil
 }
 
+// effectDamageBonus follows effect damage p took with the extra of every continuous spell of p's
+// opponent that carries opp_effect_damage_bonus (EFX-089), in zone order, each its own damage event
+// with the spell as source. Read live from the zones, like healCurse: a Pending or face-down card adds
+// nothing. The extra goes through takeDamage, so a damage ward still stops it and it never raises
+// another extra; game over stops the rest.
+func (g *Game) effectDamageBonus(p PlayerID) {
+	for _, s := range g.spells[other(p)] {
+		if g.over {
+			return
+		}
+		if s == nil || s.Pending || s.FaceDown || s.Card.Spell != SpellContinuous || s.Card.Continuous.OppEffectDamageBonus <= 0 {
+			continue
+		}
+		c := s.Card
+		g.takeDamage(p, c.Continuous.OppEffectDamageBonus, &c)
+	}
+}
+
 // continuousUpkeep runs p's continuous spells at p's End phase, in ascending zone order: each
 // pays its HP upkeep (cost event) when p's HP is above it, else it is destroyed ("upkeep") with no
 // HP lost and no tick; a paid one ticks down and goes to the graveyard at 0 ("expired"), unless its

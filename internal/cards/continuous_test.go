@@ -188,3 +188,42 @@ func TestShippedFactionLimitSpells(t *testing.T) {
 		}
 	}
 }
+
+// EFX-089: opp_effect_damage_bonus (1-9) is a lasting effect of its own, on a continuous spell only.
+func TestContinuousEffectDamageBonus(t *testing.T) {
+	for data, want := range map[string]engine.ContinuousStats{
+		"    continuous: {turns: 5, opp_effect_damage_bonus: 1}\n":                           {Turns: 5, OppEffectDamageBonus: 1},
+		"    continuous: {turns: 2, opp_effect_damage_bonus: 9, opp_heal_to_damage: true}\n": {Turns: 2, OppEffectDamageBonus: 9, OppHealToDamage: true},
+	} {
+		pool, _, _, err := LoadPool(tokenDir(t, fieldSpell("continuous", data, textLine)))
+		if err != nil {
+			t.Fatalf("%q: %v", data, err)
+		}
+		if got := pool["x"].Continuous; got != want {
+			t.Errorf("%q: continuous = %+v, want %+v", data, got, want)
+		}
+	}
+	scripted := "    effects:\n      script: x.lua\n      list: [{trigger: turn_end, text: \"Rút 1 lá.\", text_en: en}]\n"
+	pool, _, _, err := LoadPool(tokenDir(t, fieldSpell("continuous", "    continuous: {turns: 5, opp_effect_damage_bonus: 2}\n", textLine+scripted)))
+	if err != nil {
+		t.Fatalf("with effects: %v", err)
+	}
+	if got := pool["x"].Continuous; got != (engine.ContinuousStats{Turns: 5, OppEffectDamageBonus: 2}) {
+		t.Errorf("with effects: continuous = %+v", got)
+	}
+	bonus := "    continuous: {turns: 5, opp_effect_damage_bonus: 1}\n"
+	for name, yml := range map[string]string{
+		"zero":           fieldSpell("continuous", "    continuous: {turns: 5, opp_effect_damage_bonus: 0}\n", textLine),
+		"too big":        fieldSpell("continuous", "    continuous: {turns: 5, opp_effect_damage_bonus: 10}\n", textLine),
+		"scripted zero":  fieldSpell("continuous", "    continuous: {turns: 5, opp_effect_damage_bonus: 0}\n", textLine+scripted),
+		"no turns":       fieldSpell("continuous", "    continuous: {opp_effect_damage_bonus: 1}\n", textLine),
+		"on an instant":  spellCard(bonus),
+		"on an equip":    fieldSpell("equip", equipData+bonus, textLine),
+		"on environment": fieldSpell("environment", "    environment: {atk: 1}\n"+bonus, textLine),
+	} {
+		_, _, _, err := LoadPool(tokenDir(t, yml))
+		if err == nil || !strings.Contains(err.Error(), `"x"`) {
+			t.Errorf("%s: err %v, want a load error naming card x", name, err)
+		}
+	}
+}

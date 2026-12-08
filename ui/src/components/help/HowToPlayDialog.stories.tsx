@@ -26,6 +26,7 @@ export const Basics: Story = {
 		await waitFor(() => expect(within(dialog).getByText("Mục tiêu")).toBeVisible());
 		await expect(dialog.textContent).toContain("Một số hiệu ứng hồi HP, nhưng HP không bao giờ vượt quá 30.");
 		await expect(dialog.textContent).toContain("Khi đối thủ có Trái Đắng trên sân, mỗi lần bạn hồi HP thành mất HP");
+		await expect(dialog.textContent).toContain("Khi đối thủ có Phòng Ác Mộng trên sân, mỗi lần bạn nhận sát thương từ hiệu ứng, bạn nhận thêm 1");
 	},
 };
 

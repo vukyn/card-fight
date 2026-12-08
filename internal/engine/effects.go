@@ -1891,11 +1891,8 @@ func (a effectAPI) Damage(n int) int {
 	if n < 1 || n > limit || g.over || !validPlayer(a.owner) {
 		return 0
 	}
-	victim := other(a.owner)
-	before := g.hp[victim]
 	c := a.card
-	g.damageFrom(victim, n, &c)
-	return before - g.hp[victim]
+	return g.damageFrom(other(a.owner), n, &c)
 }
 
 func (a effectAPI) LoseHP(n int) int {
@@ -1903,11 +1900,8 @@ func (a effectAPI) LoseHP(n int) int {
 	if a.controller == nil || a.trigger != TriggerControllerTurnStart || n < 1 || n > MaxEffectDamage || g.over {
 		return 0
 	}
-	victim := *a.controller
-	before := g.hp[victim]
 	c := a.card
-	g.damageFrom(victim, n, &c)
-	return before - g.hp[victim]
+	return g.damageFrom(*a.controller, n, &c)
 }
 
 func (a effectAPI) EndAttacks() error {

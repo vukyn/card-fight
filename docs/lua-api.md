@@ -560,6 +560,10 @@ Allowed in every hook unless noted.
   source). Returns the HP removed, 0 after game over. Allowed in `on_activate`, `on_choice`, `on_destroyed`,
   `on_graveyard`, `on_summoned`, `on_kill`, `on_turn_end`, `on_turn_start`, env turn starts, `on_heal`, `on_leave`,
   equip hooks, zone hooks, an instant spell's `on_cast` (v60, `EFX-088`). A script error in `on_field`, `on_attack`, `can_activate`, `choice_options`.
+  - **Effect-damage bonus** (`EFX-089`, Nightmare Room; no API change, no version bump): while the victim's opponent has
+    a continuous spell with `opp_effect_damage_bonus` in a zone, damage from `ctx.damage` / `ctx.lose_hp` that lands is
+    followed by that much more, a `damage` event of its own with the spell as `card`. Both calls still return only
+    the HP the base removed. Details in `docs/mechanics.md` (Continuous spells).
 - `ctx.heal_opponent(n)` (v61, `EFX-075`): the same as `ctx.heal` for the owner's **opponent**: the same hooks, cap and
   checks; the opponent's own environment `heal_bonus` adds to it, their Khi hồi máu monsters trigger, and the `heal`
   event's player is the opponent. Card: Borrowed Luck.
