@@ -40,7 +40,7 @@ func TestCleanSlateData(t *testing.T) {
 	}
 	pool, r := loadReal(t)
 	c, m := pool["clean_slate"], meta["clean_slate"]
-	if c.Name != "Clean Slate" || m.NameVI != "Làm Lại Từ Đầu" || m.Series.Code != "MYT" || m.No != 100 || m.Rarity != "rare" || c.Faction != "" || !r.Handles("clean_slate") {
+	if c.Name != "Clean Slate" || m.NameVI != "Làm Lại Từ Đầu" || m.Series.Code != "MYT" || m.No != 101 || m.Rarity != "rare" || c.Faction != "" || !r.Handles("clean_slate") {
 		t.Fatalf("identity %+v meta %+v", c, m)
 	}
 	want := []engine.Effect{{Trigger: "cast", Text: "Both players discard their whole hand, then each draws as many cards as they discarded (max 5).", Draws: true}}

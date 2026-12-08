@@ -165,10 +165,10 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-031` | done | Goblin Axe (BAS 19) gives +2 ATK per other own Goblin monster, at most +4 (two others on a 3-slot field), instead of a flat +2 (equip data `per_ally`), so it is no longer a Goblin-only Iron Sword, closed 2026-12-06; unmeasured in play |
 | `CRD-032` | done | Card numbers run faction by faction inside each series (engine.Factions order, faction-less last), YAML in number order, and the catalog and deck builder gained a Series filter, closed 2026-12-06 |
 | `CRD-033` | done | Ancient Forest (BAS 29) was a bare +1 ATK for Forest on both fields; now your Forest monsters +1 ATK / +2 DEF and each of your heals 1 more (environment `heal_bonus`), closed 2026-12-06; unmeasured in play |
-| `CRD-034` | open | Recycling cards: 10 cards fixed 2026-12-08 (`docs/factions/shared.md` § Recycling), one way back from the graveyard per faction plus Gleaning, and Oath of Two Blades for an earlier Knight Commander; 7 of 10 shipped (`EFX-092`, `EFX-093`), 3 buildable (`CRD-037`) |
+| `CRD-034` | done | Recycling cards: 10 fixed 2026-12-08 (one way back from the graveyard per faction, plus Gleaning and Oath of Two Blades), all shipped by 2026-12-09 (`EFX-092`, `EFX-093`, `CRD-037`); the 4 decks that lacked one still need them added (`CRD-035`) |
 | `CRD-035` | open | Rebuild the shipped decks for the 20-30 rule (`RUL-033`): thinner, few mercenaries |
 | `CRD-036` | open | Stall / wall decks have no answer to burn and pings (Battle Mage, Nightmare Room: a ping for 3); nothing designed |
-| `CRD-037` | open | Build the recycling cards today's engine can: Goblin Shaman, Knight Chaplain, Out of the Wolf's Belly |
+| `CRD-037` | done | Goblin Shaman (BAS 25), Knight Chaplain (BAS 53) and Out of the Wolf's Belly (MYT 92) shipped on the engine as it was, with art, closed 2026-12-09; Goblin Rally's id list gained the Shaman |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -326,18 +326,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 - [ ] `EFX-083` **An attack lock cannot depend on the board.**
       Raised 2026-12-05 out of `CRD-028` for Barren Waste / Đồng Hoang (environment, no aura: the side with more monsters cannot attack; at the end of a turn with equal counts it destroys itself). `attacks_locked` (Forest Labyrinth, `RUL-015`) is a fixed lock on the opponent.
       → `internal/engine/`, `docs/mechanics.md`.
-
-- [ ] `CRD-034` **Most decks cannot get anything back from the graveyard.**
-      Raised 2026-12-07 by the owner ("các deck thiếu recycle … xuống mộ thì ko còn tài nguyên đánh, khó về lại deck hoặc kéo lên"). The audit is in `docs/card-watchlist.md` § Pool gaps: 4 shipped decks (`tay_du_pilgrims`, `goblin`, `fairy_tale_forest`, `lac_hong_crossbow`) had no recycling card.
-      **List fixed 2026-12-08** (owner): 10 cards, one per faction or two, plus the faction-less Gleaning and, at the owner's request, Oath of Two Blades (an earlier Knight Commander at a high price). The list, the counts and the owner's six decisions are in `docs/factions/shared.md` § Recycling; the shipped ones are in each faction's card list.
-      **Shipped 2026-12-08 (7 of 10):** by `EFX-092` Hatchery Keeper (BAS 12), Scavenge (BAS 24), Acorn Keeper (BAS 40), Gleaning (BAS 75), Turtle Claw (MYT 37), Book of Life and Death (MYT 70); by `EFX-093` Oath of Two Blades (BAS 51).
-      **To build:** `CRD-037` (3 cards, today's engine). Close this item when all 10 have shipped.
-      → `docs/factions/*.md`, `docs/card-design.md`, `data/cards/`.
-
-- [ ] `CRD-037` **Three recycling cards can be built on today's engine.**
-      Raised 2026-12-08 out of `CRD-034`. Goblin Shaman (`sacrifice_self` in a `per_turn` activation, then two public grave picks with `summon_card` in Defense; gate `grave_cards{faction = "goblin"}`), Knight Chaplain (`grave_to_deck` in `on_choice` of `per_turn`, then a private Squire step that always opens, with a skip), Out of the Wolf's Belly (`summon_card` from `"grave"`, a second step while The Huntsman stands; gate: the card in the graveyard and a free slot). Texts and numbers in `docs/factions/goblin.md`, `knight.md`, `fairy_tale.md`.
-      **Done when** all three ship with art records, pins and the agent golden moved (owner approval for the golden).
-      → `data/cards/basic.yaml`, `data/cards/myt.yaml`, `data/cards/effects/`, `internal/cards`.
 
 - [ ] `CRD-035` **The shipped decks are built for exactly 30 cards with many mercenaries.**
       Raised 2026-12-07 by the owner with `RUL-033`: "build lại deck … deck mỏng thì dễ lấy chủ lực lên hơn, ko cần nhiều đánh thuê". `RUL-033` shipped 2026-12-07, so the decks may now hold 20-30 cards.

@@ -40,7 +40,7 @@ func TestRoyalEdictAndSilencingSealData(t *testing.T) {
 	}
 	pool, r := loadReal(t)
 	edict, em := pool["royal_edict"], meta["royal_edict"]
-	if edict.Name != "Royal Edict" || em.NameVI != "Chiếu Chỉ" || em.Series.Code != "MYT" || em.No != 102 || em.Rarity != "epic" || edict.Faction != "" || !r.Handles("royal_edict") {
+	if edict.Name != "Royal Edict" || em.NameVI != "Chiếu Chỉ" || em.Series.Code != "MYT" || em.No != 103 || em.Rarity != "epic" || edict.Faction != "" || !r.Handles("royal_edict") {
 		t.Fatalf("royal edict identity %+v meta %+v", edict, em)
 	}
 	want := []engine.Effect{{Trigger: "cast", Text: "Until the end of the turn, negate the effects of every face-up monster on your opponent's field. Your opponent takes no battle damage this turn."}}
@@ -48,7 +48,7 @@ func TestRoyalEdictAndSilencingSealData(t *testing.T) {
 		t.Fatalf("royal edict kind %q effects %+v", edict.Spell, edict.Effects)
 	}
 	seal, sm := pool["silencing_seal"], meta["silencing_seal"]
-	if seal.Name != "Silencing Seal" || sm.NameVI != "Ấn Phong Ấn" || sm.Series.Code != "MYT" || sm.No != 103 || sm.Rarity != "epic" || seal.Faction != "" || r.Handles("silencing_seal") {
+	if seal.Name != "Silencing Seal" || sm.NameVI != "Ấn Phong Ấn" || sm.Series.Code != "MYT" || sm.No != 104 || sm.Rarity != "epic" || seal.Faction != "" || r.Handles("silencing_seal") {
 		t.Fatalf("seal identity %+v meta %+v", seal, sm)
 	}
 	if !seal.IsSpell() || seal.Spell != engine.SpellContinuous || len(seal.Effects) != 0 || seal.Continuous != (engine.ContinuousStats{Turns: 3, CastHP: 4, NegateMonsters: true}) {

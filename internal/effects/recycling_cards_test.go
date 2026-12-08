@@ -28,8 +28,8 @@ func TestRecyclingCardsData(t *testing.T) {
 	}{
 		{"hatchery_keeper", "Hatchery Keeper", "Người Giữ Tổ Rồng", "BAS", "common", "dragon", "summoned", 12, "", false},
 		{"scavenge", "Scavenge", "Hôi Của", "BAS", "common", "goblin", "cast", 24, engine.SpellInstant, false},
-		{"acorn_keeper", "Acorn Keeper", "Sóc Giữ Hạt", "BAS", "common", "forest", "destroyed", 40, "", false},
-		{"gleaning", "Gleaning", "Mót Lúa", "BAS", "rare", "", "cast", 75, engine.SpellInstant, true},
+		{"acorn_keeper", "Acorn Keeper", "Sóc Giữ Hạt", "BAS", "common", "forest", "destroyed", 41, "", false},
+		{"gleaning", "Gleaning", "Mót Lúa", "BAS", "rare", "", "cast", 77, engine.SpellInstant, true},
 		{"turtle_claw", "Turtle Claw", "Móng Thần Kim Quy", "MYT", "rare", "lac_hong", "cast", 37, engine.SpellInstant, false},
 		{"book_of_life_and_death", "Book of Life and Death", "Sổ Sinh Tử", "MYT", "epic", "tay_du", "ally_destroyed", 70, engine.SpellContinuous, false},
 	}

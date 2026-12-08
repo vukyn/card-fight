@@ -10,7 +10,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// TestCatalogNumbering pins the CRD-032 order after the EFX-092 and EFX-093 insertions: each series is numbered
+// TestCatalogNumbering pins the CRD-032 order after the EFX-092, EFX-093 and CRD-037 insertions: each series is numbered
 // 1..N in file order, faction by faction (engine.Factions order, faction-less last), so a new card
 // joins the end of its faction's block and every later card moves up.
 func TestCatalogNumbering(t *testing.T) {
@@ -24,15 +24,18 @@ func TestCatalogNumbering(t *testing.T) {
 	}{
 		"hatchery_keeper":        {"BAS", 12},
 		"scavenge":               {"BAS", 24},
-		"acorn_keeper":           {"BAS", 40},
-		"gleaning":               {"BAS", 75},
-		"knight_commander":       {"BAS", 48},
-		"oath_of_two_blades":     {"BAS", 51},
-		"single_banner":          {"BAS", 74},
+		"acorn_keeper":           {"BAS", 41},
+		"gleaning":               {"BAS", 77},
+		"knight_commander":       {"BAS", 49},
+		"oath_of_two_blades":     {"BAS", 52},
+		"single_banner":          {"BAS", 76},
 		"turtle_claw":            {"MYT", 37},
 		"book_of_life_and_death": {"MYT", 70},
 		"sun_wukong":             {"MYT", 38},
-		"bottomless_well":        {"MYT", 116},
+		"bottomless_well":        {"MYT", 117},
+		"goblin_shaman":          {"BAS", 25},
+		"knight_chaplain":        {"BAS", 53},
+		"out_of_the_wolfs_belly": {"MYT", 92},
 	}
 	for id, w := range pins {
 		if m, ok := meta[id]; !ok || m.Series.Code != w.series || m.No != w.no {

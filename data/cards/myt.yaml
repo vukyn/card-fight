@@ -1916,8 +1916,27 @@ cards:
       - style: fullart
         image: enchanted_castle.webp
   # CRD-029: the first faction-less MYT cards (mercenaries, CRD-028). Art 2026-12-06, records in data/cards/art/.
-  - id: shared_fortune
+  - id: out_of_the_wolfs_belly
     no: 92
+    name: Out of the Wolf's Belly
+    name_vi: Thoát Khỏi Bụng Sói
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: fairy_tale
+    effects:
+      script: out_of_the_wolfs_belly.lua
+      list:
+        - trigger: cast
+          text: "Triệu hồi ĐB 1 {card:little_red_riding_hood} hoặc {card:grandmother} từ mộ của bạn. Nếu {card:huntsman} của bạn trên sân: Triệu hồi ĐB cả hai."
+          text_en: "Special Summon 1 {card:little_red_riding_hood} or {card:grandmother} from your graveyard. If your {card:huntsman} is on the field: Special Summon both."
+    printings:
+      - style: normal
+        image: out_of_the_wolfs_belly.webp
+      - style: foil
+        image: out_of_the_wolfs_belly.webp
+  - id: shared_fortune
+    no: 93
     name: Shared Fortune
     name_vi: Lộc Chia Đôi
     type: spell
@@ -1936,7 +1955,7 @@ cards:
       - style: foil
         image: shared_fortune.webp
   - id: blood_price
-    no: 93
+    no: 94
     name: Blood Price
     name_vi: Giá Máu
     type: spell
@@ -1955,7 +1974,7 @@ cards:
       - style: foil
         image: blood_price.webp
   - id: heavens_bounty
-    no: 94
+    no: 95
     name: Heaven's Bounty
     name_vi: Lộc Trời
     type: spell
@@ -1973,7 +1992,7 @@ cards:
       - style: foil
         image: heavens_bounty.webp
   - id: typhoon
-    no: 95
+    no: 96
     name: Typhoon
     name_vi: Cuồng Phong
     type: spell
@@ -1993,7 +2012,7 @@ cards:
       - style: fullart
         image: typhoon.webp
   - id: ember_imp
-    no: 96
+    no: 97
     name: Ember Imp
     name_vi: Tiểu Hoả Quỷ
     atk: 2
@@ -2013,7 +2032,7 @@ cards:
   # Kaiju role (CRD-028, EFX-076): Special Summoned onto the opponent's field by sacrificing one of
   # theirs (RUL-031), free to your own field while they hold a Cự Thú, one Cự Thú per field.
   - id: river_serpent
-    no: 97
+    no: 98
     name: River Serpent
     name_vi: Thuồng Luồng
     atk: 5
@@ -2029,7 +2048,7 @@ cards:
       - style: foil
         image: river_serpent.webp
   - id: volcanic_burst
-    no: 98
+    no: 99
     name: Volcanic Burst
     name_vi: Núi Lửa Phun
     type: spell
@@ -2049,7 +2068,7 @@ cards:
   # EFX-075: the last Upstart-role draw spell of CRD-028; it heals the opponent (ctx.heal_opponent, Lua API v61).
   # Art 2026-12-07, record in data/cards/art/borrowed_luck.md.
   - id: borrowed_luck
-    no: 99
+    no: 100
     name: Borrowed Luck
     name_vi: Vận May Vay Mượn
     type: spell
@@ -2070,7 +2089,7 @@ cards:
   # EFX-087: a forced-draw card of CRD-028 (deck-out with RUL-032): both hands to the graveyard, then redraw.
   # Art 2026-12-07, record in data/cards/art/clean_slate.md.
   - id: clean_slate
-    no: 100
+    no: 101
     name: Clean Slate
     name_vi: Làm Lại Từ Đầu
     type: spell
@@ -2091,7 +2110,7 @@ cards:
   # EFX-090: a floodgate of CRD-028; its lasting effect is card data (continuous.opp_heal_to_damage),
   # no script. Art not made yet: the missing image only logs.
   - id: bitter_fruit
-    no: 101
+    no: 102
     name: Bitter Fruit
     name_vi: Trái Đắng
     type: spell
@@ -2110,7 +2129,7 @@ cards:
   # damage this turn (owner decision 2026-12-07: battle damage only). Art 2026-12-07, record in
   # data/cards/art/royal_edict.md.
   - id: royal_edict
-    no: 102
+    no: 103
     name: Royal Edict
     name_vi: Chiếu Chỉ
     type: spell
@@ -2133,7 +2152,7 @@ cards:
   # every monster on both fields negated while it stands. Art 2026-12-07, record in
   # data/cards/art/silencing_seal.md.
   - id: silencing_seal
-    no: 103
+    no: 104
     name: Silencing Seal
     name_vi: Ấn Phong Ấn
     type: spell
@@ -2153,7 +2172,7 @@ cards:
   # this card goes from the hand to the graveyard and answers it (once per player per turn). Art 2026-12-07,
   # record in data/cards/art/moth_spirit.md.
   - id: moth_spirit
-    no: 104
+    no: 105
     name: Moth Spirit
     name_vi: Hồn Bướm Đêm
     atk: 0
@@ -2172,7 +2191,7 @@ cards:
         image: moth_spirit.webp
   # RUL-030, EFX-082: the deck-lock hand trap. Art 2026-12-07, record in data/cards/art/hush_crow.md.
   - id: hush_crow
-    no: 105
+    no: 106
     name: Hush Crow
     name_vi: Quạ Câm
     atk: 1
@@ -2192,7 +2211,7 @@ cards:
   # RUL-030, EFX-082: the hand trap that punishes a Special Summon plan, opponent's turn only (its can_trigger
   # reads ctx.is_opp_turn(), Lua API v64). Art 2026-12-07, record in data/cards/art/night_owl.md.
   - id: night_owl
-    no: 106
+    no: 107
     name: Night Owl
     name_vi: Cú Mèo Canh Đêm
     atk: 1
@@ -2213,7 +2232,7 @@ cards:
   # EFX-082: the watchtower of CRD-028. Draws on the opponent's first Special Summon of each opponent turn.
   # Art 2026-12-07, record in data/cards/art/lookout_tower.md.
   - id: lookout_tower
-    no: 107
+    no: 108
     name: Lookout Tower
     name_vi: Chòi Canh
     type: spell
@@ -2237,7 +2256,7 @@ cards:
   # EFX-084: mill cards of CRD-028 (deck-out with RUL-032): ctx.mill_opp (Lua API v65).
   # Art 2026-12-07, records in data/cards/art/.
   - id: bookworm
-    no: 108
+    no: 109
     name: Bookworm
     name_vi: Mọt Sách
     atk: 1
@@ -2255,7 +2274,7 @@ cards:
       - style: foil
         image: bookworm.webp
   - id: hungry_ghost
-    no: 109
+    no: 110
     name: Hungry Ghost
     name_vi: Ma Đói
     atk: 2
@@ -2273,7 +2292,7 @@ cards:
       - style: foil
         image: hungry_ghost.webp
   - id: whirlpool
-    no: 110
+    no: 111
     name: Whirlpool
     name_vi: Xoáy Nước
     type: spell
@@ -2296,7 +2315,7 @@ cards:
   # EFX-091: a burn trap of CRD-028 (balanced with Battle Mage, CRD-025): damage in a battle-destroy trap result.
   # Art 2026-12-07, record in data/cards/art/backfire.md.
   - id: backfire
-    no: 111
+    no: 112
     name: Backfire
     name_vi: Phản Hoả
     type: trap
@@ -2315,7 +2334,7 @@ cards:
   # EFX-081: the balance of CRD-028. A step the opponent decides (ctx.offer{ decider = "opponent" }).
   # Art 2026-12-07, record in data/cards/art/scales_of_fate.md.
   - id: scales_of_fate
-    no: 112
+    no: 113
     name: Scales of Fate
     name_vi: Cán Cân Định Mệnh
     type: spell
@@ -2336,7 +2355,7 @@ cards:
   # more, dealt by this card (continuous.opp_effect_damage_bonus), no script. Art not made yet: the
   # missing image only logs.
   - id: nightmare_room
-    no: 113
+    no: 114
     name: Nightmare Room
     name_vi: Phòng Ác Mộng
     type: spell
@@ -2355,7 +2374,7 @@ cards:
   # EFX-078/EFX-079: the Nibiru of CRD-028, a hand answer to the opponent's third summon of a turn.
   # Art 2026-12-08, record in data/cards/art/omen_comet.md.
   - id: omen_comet
-    no: 114
+    no: 115
     name: Omen Comet
     name_vi: Sao Chổi Điềm Dữ
     atk: 6
@@ -2375,7 +2394,7 @@ cards:
         image: omen_comet.webp
   # EFX-078/EFX-079: the trap twin of Omen Comet. Art 2026-12-08, record in data/cards/art/falling_stars.md.
   - id: falling_stars
-    no: 115
+    no: 116
     name: Falling Stars
     name_vi: Mưa Sao Băng
     type: trap
@@ -2394,7 +2413,7 @@ cards:
   # EFX-086: the mill trap of CRD-028. Answers an opponent's link whose line is labelled draws: true;
   # the opponent mills 3 before that draw or search resolves.
   - id: bottomless_well
-    no: 116
+    no: 117
     name: Bottomless Well
     name_vi: Giếng Không Đáy
     type: trap

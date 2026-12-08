@@ -17,13 +17,13 @@ func TestKaijuCardsData(t *testing.T) {
 	}
 	pool, r := loadReal(t)
 	rs, rm := pool["river_serpent"], meta["river_serpent"]
-	if rs.Name != "River Serpent" || rm.NameVI != "Thuồng Luồng" || rm.Series.Code != "MYT" || rm.No != 97 || rm.Rarity != "rare" || rs.ATK != 5 || rs.DEF != 6 ||
+	if rs.Name != "River Serpent" || rm.NameVI != "Thuồng Luồng" || rm.Series.Code != "MYT" || rm.No != 98 || rm.Rarity != "rare" || rs.ATK != 5 || rs.DEF != 6 ||
 		!slices.Equal(rs.Tags, []string{"kaiju"}) || rs.TagLimit != "kaiju" || rs.SummonOpp == nil || rs.SummonOpp.Sacrifice != 1 ||
 		rs.SummonFree == nil || rs.SummonFree.OppTag != "kaiju" || rs.SpecialOnly || rs.Faction != "" {
 		t.Errorf("river_serpent %+v meta %+v", rs, rm)
 	}
 	mg, mm := pool["molten_giant"], meta["molten_giant"]
-	if mg.Name != "Molten Giant" || mm.NameVI != "Khổng Lồ Dung Nham" || mm.Series.Code != "BAS" || mm.No != 71 || mm.Rarity != "epic" || mg.ATK != 6 || mg.DEF != 6 ||
+	if mg.Name != "Molten Giant" || mm.NameVI != "Khổng Lồ Dung Nham" || mm.Series.Code != "BAS" || mm.No != 73 || mm.Rarity != "epic" || mg.ATK != 6 || mg.DEF != 6 ||
 		!mg.SpecialOnly || mg.SummonOpp == nil || mg.SummonOpp.Sacrifice != 2 || mg.Faction != "" || !r.Handles("molten_giant") {
 		t.Errorf("molten_giant %+v meta %+v", mg, mm)
 	}

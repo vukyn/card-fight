@@ -16,7 +16,7 @@ func TestBitterFruitData(t *testing.T) {
 	}
 	pool, r := loadReal(t)
 	c, m := pool["bitter_fruit"], meta["bitter_fruit"]
-	if c.Name != "Bitter Fruit" || m.NameVI != "Trái Đắng" || m.Series.Code != "MYT" || m.No != 101 || m.Rarity != "rare" || c.Faction != "" {
+	if c.Name != "Bitter Fruit" || m.NameVI != "Trái Đắng" || m.Series.Code != "MYT" || m.No != 102 || m.Rarity != "rare" || c.Faction != "" {
 		t.Fatalf("identity: %+v meta %+v", c, m)
 	}
 	if !c.IsSpell() || c.Spell != engine.SpellContinuous || len(c.Effects) != 0 || r.Handles("bitter_fruit") {

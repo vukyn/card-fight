@@ -81,7 +81,7 @@ var fiveCardsData = []struct {
 	{"dragon_heart", "Dragon Heart", "Tim Rồng", "rare", "dragon", engine.SpellInstant, "Choose 1 Dragon Whelp you control: +1 Growth counter.", 8},
 	{"goblin_axe", "Goblin Axe", "Rìu Goblin", "common", "goblin", engine.SpellEquip, "Equip only to a Goblin monster. The equipped monster gets +2 ATK for each other Goblin monster on your field (max +4).", 20},
 	{"goblin_rally", "Goblin Rally", "Hiệu Triệu Khẩn Cấp", "rare", "goblin", engine.SpellInstant, "Use only while you have no monsters on the field: Special Summon 2 Goblin monsters (except King, Queen) from your deck in defense stance.", 21},
-	{"knighting_ceremony", "Knighting Ceremony", "Lễ Phong Tước", "common", "knight", engine.SpellInstant, "Choose 1 Squire you control: +1 Good or Evil counter.", 47},
+	{"knighting_ceremony", "Knighting Ceremony", "Lễ Phong Tước", "common", "knight", engine.SpellInstant, "Choose 1 Squire you control: +1 Good or Evil counter.", 48},
 }
 
 // TestFiveCardsTextMatchesData is the anti-drift guard for the five cards' data.

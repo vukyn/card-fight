@@ -103,9 +103,9 @@ func TestFieldSpellCardsTextMatchesData(t *testing.T) {
 		no                       int
 	}
 	table := map[string]want{
-		"iron_sword":     {"Iron Sword", "common", "The equipped monster gets +2 ATK.", engine.SpellEquip, 58},
-		"ancient_forest": {"Ancient Forest", "rare", "Your Forest monsters get +1 ATK / +2 DEF. Whenever you heal HP, heal 1 more.", engine.SpellEnvironment, 31},
-		"gust":           {"Gust", "rare", "Destroy 1 Spell/Trap on the field.", engine.SpellInstant, 59},
+		"iron_sword":     {"Iron Sword", "common", "The equipped monster gets +2 ATK.", engine.SpellEquip, 60},
+		"ancient_forest": {"Ancient Forest", "rare", "Your Forest monsters get +1 ATK / +2 DEF. Whenever you heal HP, heal 1 more.", engine.SpellEnvironment, 32},
+		"gust":           {"Gust", "rare", "Destroy 1 Spell/Trap on the field.", engine.SpellInstant, 61},
 	}
 	for id, w := range table {
 		c, ok := pool[id]
@@ -289,7 +289,7 @@ func TestKnightsShieldShipped(t *testing.T) {
 	}
 	const text = "Equip only to a Knight monster. The equipped monster has Taunt."
 	m := meta["knights_shield"]
-	if c.Name != "Knight's Shield" || m.NameVI != "Khiên Hiệp Sĩ" || m.No != 46 || m.Rarity != "rare" || c.Faction != "knight" {
+	if c.Name != "Knight's Shield" || m.NameVI != "Khiên Hiệp Sĩ" || m.No != 47 || m.Rarity != "rare" || c.Faction != "knight" {
 		t.Fatalf("card %+v meta %+v", c, m)
 	}
 	if !c.IsSpell() || c.Spell != engine.SpellEquip || c.Equip != (engine.EquipStats{Taunt: true, Faction: "knight"}) || c.Text != text {

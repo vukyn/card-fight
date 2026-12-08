@@ -184,6 +184,23 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-037`
+
+**Three recycling cards on the engine as it was: Goblin Shaman, Knight Chaplain, Out of the Wolf's Belly.** Raised 2026-12-08 out of `CRD-034`, closed 2026-12-09. Spec: `docs/superpowers/specs/2026-12-09-recycling-three-design.md`. No engine or Lua API change.
+
+- **Cards** (texts fixed 2026-12-08, `docs/factions/shared.md` § Recycling): Goblin Shaman / Goblin Pháp Sư (BAS 25, Goblin, rare 1/3, `per_turn`), Knight Chaplain / Tuyên Uý Hiệp Sĩ (BAS 53, Hiệp sĩ, rare 1/4, `per_turn`), Out of the Wolf's Belly / Thoát Khỏi Bụng Sói (MYT 92, Cổ Tích, rare instant). Printings `normal` + `foil`, art by the owner (Gemini, 2026-12-09), records in `data/cards/art/<id>.md`.
+- **Numbers** (owner rule of `CRD-032` / `EFX-092`): each at the end of its faction's block; BAS old 25-51 +1 (Oath of Two Blades 52), old 52-75 +2 (Gleaning 77); MYT old 92-116 +1 (Bottomless Well 117). Pool 194 (BAS 77, MYT 117). Records keep their old numbers.
+- **Builder's calls** (in the spec, approved with it):
+  - Goblin Shaman sacrifices itself in `on_activate` (no confirm step, as Wandering Scholar), then two public steps: the first with no skip, the second with Bỏ qua while a revivable Goblin and a free slot remain; Defense is given, the engine asks for the slot; two copies of one id may both come back. Gate: a revivable Goblin in the graveyard (King, Queen, Shaman and `no_special_summon` excluded).
+  - Knight Chaplain: a public graveyard step with no skip, `grave_to_deck`; for Elite Swordsman, Dark Knight or Knight Commander a **private** Squire step that opens while a slot is free, offers the Squire only when the deck holds one, and always has Bỏ qua.
+  - Out of the Wolf's Belly: with The Huntsman on the caster's field each of the two in the graveyard comes back (placement drops a second with no slot left); otherwise both there → a public step with no skip, one there → it comes back directly. Gate: a free slot and one of them in the graveyard.
+- **Moved:** Goblin Rally's id list (`goblin_rally.lua`; `TestGoblinRallyIDsMatchPool` pins it to every Goblin monster but King and Queen) gained the Shaman. The card-number pins in 40-odd effects tests moved with the renumber (mechanical, by id and by name on the line). `TestShippedDataLoads` (194), the BAS count (77), `TestCatalogNumbering`, `TestFactionLoaded`, faction docs (the empty planned sections of `goblin` and `fairy_tale` removed, `knight` keeps its rulings as notes), `shared.md` § Recycling, the register in `docs/card-design.md`, the agent-text golden (cards approved 2026-12-08). Shipped decks unchanged (`CRD-035`).
+- **Guards:** `internal/effects/recycling_three_test.go` (data; the Shaman's sacrifice, two revives in Defense, the exclusions and the skip; the Chaplain's shuffle, the private Squire step and a plain Knight; the Wolf's Belly with one, both by pick, both with the Huntsman; every gate).
+
+## `CRD-034`
+
+**Every faction gets a way back from the graveyard.** Raised 2026-12-07 by the owner ("các deck thiếu recycle … xuống mộ thì ko còn tài nguyên đánh"), list fixed 2026-12-08, closed 2026-12-09 when the last three shipped (`CRD-037`). The list, the counts and the owner's six decisions: `docs/factions/shared.md` § Recycling. Shipped: Hatchery Keeper, Scavenge, Acorn Keeper, Gleaning, Turtle Claw, Book of Life and Death (`EFX-092`), Oath of Two Blades (`EFX-093`), Goblin Shaman, Knight Chaplain, Out of the Wolf's Belly (`CRD-037`). **Not done:** the four decks that had none (`goblin`, `fairy_tale_forest`, `tay_du_pilgrims`, `lac_hong_crossbow`) do not carry them yet; that is the deck rebuild, `CRD-035`.
+
 ## `CRD-030`
 
 **The Thầy trò thỉnh kinh deck keeps its list: 4 wins in 11 games after the change.** Raised 2026-12-05 by the owner ("deck thỉnh kinh có đang ổn ko"); closed 2026-12-08 in a todo audit.

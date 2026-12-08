@@ -17,7 +17,7 @@ func TestNightmareRoomData(t *testing.T) {
 	}
 	pool, r := loadReal(t)
 	c, m := pool["nightmare_room"], meta["nightmare_room"]
-	if c.Name != "Nightmare Room" || m.NameVI != "Phòng Ác Mộng" || m.Series.Code != "MYT" || m.No != 113 || m.Rarity != "epic" || c.Faction != "" {
+	if c.Name != "Nightmare Room" || m.NameVI != "Phòng Ác Mộng" || m.Series.Code != "MYT" || m.No != 114 || m.Rarity != "epic" || c.Faction != "" {
 		t.Fatalf("identity: %+v meta %+v", c, m)
 	}
 	if !c.IsSpell() || c.Spell != engine.SpellContinuous || len(c.Effects) != 0 || r.Handles("nightmare_room") {

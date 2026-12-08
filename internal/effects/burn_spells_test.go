@@ -20,8 +20,8 @@ func TestBurnSpellsData(t *testing.T) {
 		id, name, vi, series, rarity, text string
 		no                                 int
 	}{
-		{"fireball", "Fireball", "Hoả Cầu", "BAS", "common", "Deal 3 damage to your opponent.", 72},
-		{"volcanic_burst", "Volcanic Burst", "Núi Lửa Phun", "MYT", "rare", "Pay 2 HP: deal 5 damage to your opponent.", 98},
+		{"fireball", "Fireball", "Hoả Cầu", "BAS", "common", "Deal 3 damage to your opponent.", 74},
+		{"volcanic_burst", "Volcanic Burst", "Núi Lửa Phun", "MYT", "rare", "Pay 2 HP: deal 5 damage to your opponent.", 99},
 	} {
 		c, m := pool[w.id], meta[w.id]
 		if c.Name != w.name || m.NameVI != w.vi || m.Series.Code != w.series || m.No != w.no || m.Rarity != w.rarity || c.Faction != "" || !r.Handles(w.id) ||
