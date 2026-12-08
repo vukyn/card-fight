@@ -258,6 +258,8 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			if (e.detail === "open" && e.trigger === "attacked" && !e.card?.name) return line(plain("Chờ "), who, plain(" phản hồi đòn tấn công"));
 			// A chain window (RUL-018) answers the newest link's effect.
 			if (e.detail === "open" && e.trigger === "opp_effect") return line(plain("Chờ "), who, plain(" phản hồi hiệu ứng "), name);
+			// The third-summon window (EFX-078) has a blank card too.
+			if (e.detail === "open" && e.trigger === "opp_third_summon") return line(plain("Chờ "), who, plain(" phản hồi Triệu hồi lá thứ 3"));
 			if (e.detail === "open") return line(plain("Hiệu ứng "), name, plain(": chờ "), who, plain(" quyết định"));
 			const id = e.detail ?? "";
 			const written = (lang === "en" && e.label_en) || e.label || (e.card && labels[labelKey(e.card.id, e.trigger, id)]) || id;

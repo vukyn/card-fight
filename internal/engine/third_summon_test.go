@@ -532,3 +532,27 @@ func TestThirdSummonSummonSelfRevivesAnsweringCopy(t *testing.T) {
 		t.Fatalf("seat 1 graveyard %+v, want only the sacrificed normal copy", g.discard[1])
 	}
 }
+
+// TestThirdSummonInsideEndPhase: a 3rd summon landed by a step of the End phase itself opens the
+// window for the non-turn player before the turn passes; after skip the turn passes normally.
+func TestThirdSummonInsideEndPhase(t *testing.T) {
+	g, _, _ := thirdGame(t, 0, plainCard("twig"))
+	g.summons[0] = 2
+	g.enterPhase(PhaseEnd)
+	g.then(func(g *Game) {
+		if err := castChoice(g, 0).SummonToken(0, 1, StanceAttack, impToken()); err != nil {
+			t.Fatal(err)
+		}
+	})
+	g.settle()
+	if !isThirdSummon(g.decision) || g.decision.Decider != 1 {
+		t.Fatalf("decision %+v, want seat 1's third_summon window", g.decision)
+	}
+	if g.Phase() != PhaseEnd || g.Turn() != 3 {
+		t.Fatalf("phase %s turn %d, want the End phase of turn 3 still open", g.Phase(), g.Turn())
+	}
+	mustApply(t, g, 1, "choose:skip")
+	if g.decision != nil || g.Turn() != 4 || g.Current() != 1 {
+		t.Fatalf("decision %+v turn %d current %d after skip, want the turn passed to seat 1", g.decision, g.Turn(), g.Current())
+	}
+}

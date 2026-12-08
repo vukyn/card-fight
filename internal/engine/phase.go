@@ -238,12 +238,13 @@ func (g *Game) enterMain1() {
 	g.enterPhase(PhaseMain1)
 }
 
-// endPhase pauses while a decision is open or queued or a triggered effect waits, then waits
+// endPhase pauses while a decision is open or queued, a triggered effect waits or the third-summon
+// window is due (settle opens or clears it, then resumeEnd goes on), then waits
 // for discards while the hand is over the limit, then finishes the turn. Game over stops it. It
 // runs as a step of the End phase, so what is still pending then is the rest of the action,
 // which today runs after the turn pass; resumeEnd waits for pending steps too.
 func (g *Game) endPhase() {
-	if g.over || g.decision != nil || len(g.offers) > 0 || len(g.triggers) > 0 || len(g.chain) > 0 || g.mustDiscard() {
+	if g.over || g.decision != nil || len(g.offers) > 0 || len(g.triggers) > 0 || len(g.chain) > 0 || g.thirdSummonDue || g.mustDiscard() {
 		return
 	}
 	g.enterPhase(PhaseDraw)

@@ -58,6 +58,7 @@ describe("describeEvent", () => {
 		["attack cancelled", ev({ type: "attack_cancel", card: slime, slot: 1 }), 0, "Đòn tấn công của Slime bị huỷ"],
 		["trap window opens", ev({ type: "decision", card: { type: "trap" } as Card, detail: "open", trigger: "attacked" }), 0, "Chờ Bạn phản hồi đòn tấn công"],
 		["chain window opens", ev({ type: "decision", player: 1, card: slime, detail: "open", trigger: "opp_effect" }), 0, "Chờ Claude phản hồi hiệu ứng Slime"],
+		["third-summon window opens", ev({ type: "decision", player: 1, card: { type: "trap" } as Card, detail: "open", trigger: "opp_third_summon" }), 0, "Chờ Claude phản hồi Triệu hồi lá thứ 3"],
 		["trap window answered", ev({ type: "decision", card: { type: "trap" } as Card, detail: "trap:0", trigger: "attacked", label: "Ancient Oath" }), 0, "Bạn chọn: Ancient Oath"],
 		["cast effect line", ev({ type: "effect", card: rummage, detail: "cast" }), 0, "Hiệu ứng Lucky Rummage: Bỏ 1 lá trên tay, rồi rút 2 lá."],
 		["discard hidden card", ev({ type: "discard", player: 1 }), 0, "Claude bỏ 1 lá"],
