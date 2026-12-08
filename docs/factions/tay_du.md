@@ -59,12 +59,6 @@ Counts (the approved list, all shipped): 32 collectable cards (3 tokens not coun
 **Approved by the owner 2026-11-30**, including these rulings: Kim Đan caps at 3; the three environments share one shape, +1 ATK for Phe Tây Du plus one perk, and none costs its owner (Hoả Diệm Sơn burns only the opponent); Sa Tăng has no Khiêu khích, so Lưu Sa Hà is not dead (Đường Tăng's Khiêu khích pulls an attack, the trap moves it onto Sa Tăng); every ATK/DEF reduction floors at 0, never negative (`EFX-068` pins it for its negative equip); Heaven's Net and Hoả Nhãn Kim Tinh say "về tay chủ nó" until `EFX-060` makes Thu hồi an in-text term, then read "Thu hồi quái đó" (superseded the same day by the trap rework below).
 **Trap rework, owner-approved 2026-11-30** ("đảm bảo các bẫy mới đừng bị trùng lập tính năng"): every trap in the game now has its own mechanic. Heaven's Net was a summon trap that returned the monster (Goblin Trap's shape); it is now the only trap on a direct attack, with a Bay bonus (owner: a trap only against Bay would be dead against a deck without Bay; the cancel works against every deck). Hoả Nhãn Kim Tinh was Goblin Trap's destroy-or-return; it now reveals the opponent's face-down cards. Bình Hồ Lô destroyed the attacker like Cổ Tích's Táo Độc; it now Thu hồi the attacker to its owner's deck (owner: the text says "Thu hồi về deck", never "hút"). Tơ Nhện lost its −3 ATK (Ancient Oath's) and cancels the attack, then locks the attacker.
 
-## Planned cards (fixed, not built yet)
+## Book of Life and Death (`EFX-092`)
 
-Recycling cards (`CRD-034`): each faction gets a way back from the graveyard, in its own style. Approved by the owner 2026-12-08 (the whole list and its rulings: `docs/factions/shared.md` § Recycling). When a card ships, run `make faction-docs` and delete its row here.
-
-**Sổ Sinh Tử** (Wukong strikes the monkeys' names from the Book of Life and Death, so none of them dies for good); for the `tay_du_pilgrims` deck, in step with Eighty-One Tribulations (both count your Journey West monsters destroyed)
-| card | type · rarity · ATK/DEF · cost | effect | needs |
-| --- | --- | --- | --- |
-
-- **3 turns instead of once per turn** (owner, 2026-12-08): a script keeps no state, and a per-turn limit would need a new zone counter.
+- **3 turns instead of once per turn** (owner, 2026-12-08): a script keeps no state, and a per-turn limit would need a new zone counter. It has no cast gate: a continuous spell cannot have one.

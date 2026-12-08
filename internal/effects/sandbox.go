@@ -182,8 +182,10 @@ import (
 // spell's on_ally_destroyed. ctx.grave_cards{kind = "monster"|"spell"|"trap"|"card"} filters the
 // graveyard by kind beside at most one of name, contains or faction (the filter applies to cards of
 // that kind, spells and traps included); no kind still lists monsters only, and an unknown or
-// non-string kind is a script error. Each grave_cards entry carries count, the copies of that id. ctx.grave_to_deck is also allowed in on_choice of a cast decision. In on_ally_destroyed
-// ctx.event.destroyed.owner (0 or 1) is the player whose unit was destroyed.
+// non-string kind is a script error. Each grave_cards entry carries count, the copies of that id. ctx.grave_to_deck is also allowed in
+// on_choice of a cast decision. In on_ally_destroyed ctx.event.destroyed.owner (0 or 1) is the player
+// whose unit was destroyed.
+
 // Lua API v71 (EFX-093): v70 plus ctx.sacrifice(slot) in on_choice of a cast (every own unit, as an
 // environment's decision: a cast has no source unit) and ctx.has_card(zone, id) in can_cast (the
 // owner's own hand or deck; only the owner sees its legal list, as deck_cards). Card data

@@ -1,4 +1,4 @@
--- Magic Mirror (Gương Thần, MYT 88, CRD-017). Khi bị tấn công: the attacking monster gets -1 ATK for
+-- Magic Mirror (Gương Thần, MYT 90, CRD-017). Khi bị tấn công: the attacking monster gets -1 ATK for
 -- each Phe Cổ Tích monster on its owner's field (tokens have no faction), at most -9.
 local function tales(ctx)
   local n = 0

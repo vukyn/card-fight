@@ -175,10 +175,7 @@ All seven shipped: Typhoon and Ember Imp as MYT 95, 96 (`CRD-029`); Backfire as 
 
 ### Recycling (`CRD-034`)
 
-Owner approved 2026-12-08: every faction gets a way back from the graveyard in its own style, plus one faction-less card in Yu-Gi-Oh's Pot of Avarice role. Graveyard → deck also guards against deck-out (`RUL-032`) and matters more with thin decks (`RUL-033`). The faction cards are listed in each faction's file under **Planned cards**; the faction-less one is here.
-
-| card | type · rarity · ATK/DEF · cost | effect | needs |
-| --- | --- | --- | --- |
+Owner approved 2026-12-08: every faction gets a way back from the graveyard in its own style, plus one faction-less card in Yu-Gi-Oh's Pot of Avarice role. Graveyard → deck also guards against deck-out (`RUL-032`) and matters more with thin decks (`RUL-033`). The shipped ones are in each faction's generated card list.
 
 The whole list (10 cards). Numbers keep the `CRD-032` order: a new card goes at the end of its faction's block and later cards move up (owner, 2026-12-08); a card not yet built gets its number when it is built:
 
@@ -196,7 +193,7 @@ The whole list (10 cards). Numbers keep the `CRD-032` order: a new card goes at 
 | Book of Life and Death / Sổ Sinh Tử | Tây Du | MYT 70 | ✓ shipped (`EFX-092`) |
 
 - **Counts:** common 3, rare 5, epic 2, legendary 0; monsters 4, spells 6 (instant 5, continuous 1); no trap, environment, equip or token. By destination: graveyard → hand 5, → field 2, → deck 2, plus Oath of Two Blades (hand or field → graveyard, a summon from the hand or deck).
-- **Buildable today (3):** Goblin Shaman, Knight Chaplain, Out of the Wolf's Belly (`CRD-037`). **Wait on `EFX-092` (6):** Hatchery Keeper, Acorn Keeper, Scavenge, Turtle Claw, Book of Life and Death, Gleaning. **Shipped by `EFX-093` (1):** Oath of Two Blades.
+- **Buildable today (3):** Goblin Shaman, Knight Chaplain, Out of the Wolf's Belly (`CRD-037`). **Shipped with `EFX-092` (6):** Hatchery Keeper, Acorn Keeper, Scavenge, Turtle Claw, Book of Life and Death, Gleaning. **Shipped by `EFX-093` (1):** Oath of Two Blades.
 - **The four decks with no recycling card** each get one: `goblin` (Goblin Shaman, Scavenge), `fairy_tale_forest` (Out of the Wolf's Belly), `tay_du_pilgrims` (Book of Life and Death, Gleaning), `lac_hong_crossbow` (Turtle Claw, Gleaning).
 - **Owner decisions** (2026-12-08):
   1. graveyard → hand is wanted (`EFX-092`);

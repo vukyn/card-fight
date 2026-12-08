@@ -1,4 +1,4 @@
--- Hung King XVIII (Vua Hùng Thứ 18, MYT 57, EFX-058). Mỗi lượt: pay 2 HP, take 1 Lễ vật card
+-- Hung King XVIII (Vua Hùng Thứ 18, MYT 26, EFX-058). Mỗi lượt: pay 2 HP, take 1 Lễ vật card
 -- (tag "offering") from the deck to the hand. Hung King's Offering checks this card's id.
 -- The gate reads the deck, so activating never wastes the once-per-turn use; the step is private
 -- and lists the distinct Lễ vật cards in the deck (at most 15, the 16-option limit with Bỏ qua).

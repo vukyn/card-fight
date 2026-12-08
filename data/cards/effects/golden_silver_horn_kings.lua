@@ -1,4 +1,4 @@
--- Golden & Silver Horn Kings (Kim Giác Ngân Giác, MYT 56, EFX-058). Khi được Triệu hồi thường: take Bình Hồ Lô from the deck to the hand.
+-- Golden & Silver Horn Kings (Kim Giác Ngân Giác, MYT 66, EFX-058). Khi được Triệu hồi thường: take Bình Hồ Lô from the deck to the hand.
 -- One private step that always opens, so opening it tells the opponent nothing about the deck: the
 -- player chooses (owner rule), "take" is offered only while the deck holds the card, Bỏ qua always.
 local TARGET = "purple_gold_gourd"

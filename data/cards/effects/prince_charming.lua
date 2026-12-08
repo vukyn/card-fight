@@ -1,4 +1,4 @@
--- Prince Charming (Hoàng Tử, MYT 82, CRD-017). Mỗi lượt: Special Summon Sleeping Beauty or Snow White
+-- Prince Charming (Hoàng Tử, MYT 84, CRD-017). Mỗi lượt: Special Summon Sleeping Beauty or Snow White
 -- from the owner's graveyard. The graveyard is public, so the pick is a public step with no skip; the
 -- gate needs a free slot and one of them in the graveyard, so an activation is never wasted.
 local PRINCESSES = { "Sleeping Beauty", "Snow White" }

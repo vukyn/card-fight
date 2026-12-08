@@ -1,4 +1,4 @@
--- Wood House Pig (Heo Nhà Gỗ, MYT 77, CRD-011). Bị phá: Special Summon Brick House Pig from the deck. One private step that always
+-- Wood House Pig (Heo Nhà Gỗ, MYT 79, CRD-011). Bị phá: Special Summon Brick House Pig from the deck. One private step that always
 -- opens, so opening it tells the opponent nothing about the deck: the pick is offered only while the
 -- deck holds the card, Bỏ qua always. A pick summons it; the engine then asks the slot and the stance (WEB-023).
 local NEXT = "brick_house_pig"

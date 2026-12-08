@@ -1,4 +1,4 @@
--- Kinh Duong Vuong (Kinh Dương Vương, MYT 54, EFX-058). Bị phá: take Lạc Long Quân from the deck to the hand.
+-- Kinh Duong Vuong (Kinh Dương Vương, MYT 24, EFX-058). Bị phá: take Lạc Long Quân from the deck to the hand.
 -- One private step that always opens, so opening it tells the opponent nothing about the deck: the
 -- player chooses (owner rule), "take" is offered only while the deck holds the card, Bỏ qua always.
 local TARGET = "lac_long_quan"

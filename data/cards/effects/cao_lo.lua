@@ -1,4 +1,4 @@
--- Cao Lo (Cao Lỗ, MYT 55, EFX-058). Khi được Triệu hồi thường: take Nỏ Thần from the deck to the hand.
+-- Cao Lo (Cao Lỗ, MYT 25, EFX-058). Khi được Triệu hồi thường: take Nỏ Thần from the deck to the hand.
 -- One private step that always opens, so opening it tells the opponent nothing about the deck: the
 -- player chooses (owner rule), "take" is offered only while the deck holds the card, Bỏ qua always.
 local TARGET = "divine_crossbow"
