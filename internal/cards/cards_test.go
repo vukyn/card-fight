@@ -73,7 +73,7 @@ func TestShippedDataLoads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(pool) != 185 { // BAS 71 (EFX-093 Oath of Two Blades 77, EFX-085 Law of One 69, Single Banner 70, EFX-088 Fireball 68, EFX-077 Molten Giant 67; EFX-055 cards 3, 4 and 9) + MYT 114 (EFX-086 Bottomless Well 114, EFX-078 / EFX-079 Falling Stars 113, Omen Comet 112, EFX-089 Nightmare Room 111, EFX-081 Scales of Fate 110, EFX-091 Backfire 109, EFX-084 Bookworm, Hungry Ghost, Whirlpool 106-108, RUL-030 / EFX-082 Moth Spirit, Hush Crow, Night Owl 102-104, Lookout Tower 105, EFX-080 Royal Edict 100, Silencing Seal 101, EFX-090 Bitter Fruit 99, EFX-087 Clean Slate 98, EFX-075 Borrowed Luck 97, EFX-088 Volcanic Burst 96, EFX-076 River Serpent 95, CRD-029 faction-less 90-94, CRD-017, CRD-011, EFX-069, EFX-068, EFX-057, EFX-067, EFX-063, EFX-061, EFX-066, RUL-021, EFX-058, CRD-015, EFX-059, EFX-064, CRD-016, EFX-056, EFX-060, EFX-073, EFX-071, EFX-062, EFX-065, EFX-070, RUL-019, RUL-020, RUL-022)
+	if len(pool) != 191 { // EFX-092: Hatchery Keeper, Scavenge, Acorn Keeper, Gleaning (BAS 12, 24, 40, 75), Turtle Claw, Book of Life and Death (MYT 37, 70); EFX-093: Oath of Two Blades (BAS 51); every later card renumbered. Before: BAS 70 (EFX-085 Law of One 69, Single Banner 70, EFX-088 Fireball 68, EFX-077 Molten Giant 67; EFX-055 cards 3, 4 and 9) + MYT 114 (EFX-086 Bottomless Well 114, EFX-078 / EFX-079 Falling Stars 113, Omen Comet 112, EFX-089 Nightmare Room 111, EFX-081 Scales of Fate 110, EFX-091 Backfire 109, EFX-084 Bookworm, Hungry Ghost, Whirlpool 106-108, RUL-030 / EFX-082 Moth Spirit, Hush Crow, Night Owl 102-104, Lookout Tower 105, EFX-080 Royal Edict 100, Silencing Seal 101, EFX-090 Bitter Fruit 99, EFX-087 Clean Slate 98, EFX-075 Borrowed Luck 97, EFX-088 Volcanic Burst 96, EFX-076 River Serpent 95, CRD-029 faction-less 90-94, CRD-017, CRD-011, EFX-069, EFX-068, EFX-057, EFX-067, EFX-063, EFX-061, EFX-066, RUL-021, EFX-058, CRD-015, EFX-059, EFX-064, CRD-016, EFX-056, EFX-060, EFX-073, EFX-071, EFX-062, EFX-065, EFX-070, RUL-019, RUL-020, RUL-022)
 		t.Fatalf("pool=%d", len(pool))
 	}
 	decks, err := LoadDecks("../../data/decks", pool, meta, nil)
@@ -336,7 +336,7 @@ func TestBasicPoolHasSixtySixCardsNormalFirst(t *testing.T) {
 			bas++
 		}
 	}
-	if bas != 71 || len(pool) != len(meta) { // EFX-093: Oath of Two Blades is BAS 77 (73-76 reserved); EFX-085: Single Banner is BAS 70
+	if bas != 75 || len(pool) != len(meta) { // EFX-092: Gleaning is BAS 75; EFX-093: Oath of Two Blades is BAS 51
 		t.Fatalf("BAS=%d pool=%d meta=%d", bas, len(pool), len(meta))
 	}
 	raw, err := os.ReadFile("../../data/cards/basic.yaml")
@@ -347,18 +347,10 @@ func TestBasicPoolHasSixtySixCardsNormalFirst(t *testing.T) {
 	if err := yaml.Unmarshal(raw, &file); err != nil {
 		t.Fatal(err)
 	}
-	// Numbers run without a gap, except numbers reserved for cards of open items (CRD-034: BAS 71-76
-	// for EFX-092 and CRD-037), which may be skipped until those cards ship.
-	reservedBAS := map[int]bool{71: true, 72: true, 73: true, 74: true, 75: true, 76: true}
-	want := 1
 	for i, c := range file.Cards {
-		for reservedBAS[want] && c.No != want {
-			want++
+		if c.No != i+1 || meta[c.ID].No != i+1 {
+			t.Errorf("file card %d (%s): no=%d meta no=%d, want %d", i, c.ID, c.No, meta[c.ID].No, i+1)
 		}
-		if c.No != want || meta[c.ID].No != want {
-			t.Errorf("file card %d (%s): no=%d meta no=%d, want %d", i, c.ID, c.No, meta[c.ID].No, want)
-		}
-		want++
 	}
 	for id, c := range pool {
 		if c.Printing != "normal" {

@@ -20,7 +20,7 @@ func TestOathOfTwoBladesData(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, m := pool["oath_of_two_blades"], meta["oath_of_two_blades"]
-	if c.Name != "Oath of Two Blades" || m.NameVI != "Lời Thề Song Kiếm" || m.Series.Code != "BAS" || m.No != 77 || m.Rarity != "epic" ||
+	if c.Name != "Oath of Two Blades" || m.NameVI != "Lời Thề Song Kiếm" || m.Series.Code != "BAS" || m.No != 51 || m.Rarity != "epic" ||
 		c.Faction != "knight" || c.Spell != engine.SpellInstant || !slices.Equal(c.Tags, []string{"oath"}) {
 		t.Errorf("identity: %q %q %s %d %q %q %q %v", c.Name, m.NameVI, m.Series.Code, m.No, m.Rarity, c.Faction, c.Spell, c.Tags)
 	}

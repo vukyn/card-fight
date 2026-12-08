@@ -15,7 +15,7 @@ func TestSealingRuneData(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, m := pool["sealing_rune"], meta["sealing_rune"]
-	if c.Name != "Sealing Rune" || m.NameVI != "Bùa Phong Ấn" || m.No != 66 || m.Rarity != "rare" || c.Faction != "" || !c.IsTrap() {
+	if c.Name != "Sealing Rune" || m.NameVI != "Bùa Phong Ấn" || m.No != 67 || m.Rarity != "rare" || c.Faction != "" || !c.IsTrap() {
 		t.Errorf("identity: %q %q no %d %q %q trap %v", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.IsTrap())
 	}
 	want := []engine.Effect{{Trigger: cards.TriggerOppEffect, Text: "if it is a monster, negate it."}}

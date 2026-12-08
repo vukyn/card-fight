@@ -8,7 +8,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// EFX-076, EFX-077: the Kaiju-role cards of CRD-028, River Serpent (MYT 97) and Molten Giant (BAS 70).
+// EFX-076, EFX-077: the Kaiju-role cards of CRD-028, River Serpent (MYT 97) and Molten Giant (BAS 71).
 
 func TestKaijuCardsData(t *testing.T) {
 	_, meta, _, err := cards.LoadPool("../../data/cards")
@@ -23,7 +23,7 @@ func TestKaijuCardsData(t *testing.T) {
 		t.Errorf("river_serpent %+v meta %+v", rs, rm)
 	}
 	mg, mm := pool["molten_giant"], meta["molten_giant"]
-	if mg.Name != "Molten Giant" || mm.NameVI != "Khổng Lồ Dung Nham" || mm.Series.Code != "BAS" || mm.No != 70 || mm.Rarity != "epic" || mg.ATK != 6 || mg.DEF != 6 ||
+	if mg.Name != "Molten Giant" || mm.NameVI != "Khổng Lồ Dung Nham" || mm.Series.Code != "BAS" || mm.No != 71 || mm.Rarity != "epic" || mg.ATK != 6 || mg.DEF != 6 ||
 		!mg.SpecialOnly || mg.SummonOpp == nil || mg.SummonOpp.Sacrifice != 2 || mg.Faction != "" || !r.Handles("molten_giant") {
 		t.Errorf("molten_giant %+v meta %+v", mg, mm)
 	}

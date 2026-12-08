@@ -1442,8 +1442,8 @@ func TestPromptTayDu(t *testing.T) {
 			namesVI = append(namesVI, token.NameVI)
 		}
 	}
-	if len(namesVI) != 35 { // EFX-062: Alchemy Furnace; EFX-070: Spider Web; EFX-058: Golden & Silver Horn Kings; EFX-063: Fiery Golden Eyes; EFX-068: Golden Headband; EFX-069: Eighty-One Tribulations
-		t.Fatalf("found %d Tây Du Vietnamese names, want 35 (32 cards + 3 tokens)", len(namesVI))
+	if len(namesVI) != 36 { // EFX-062: Alchemy Furnace; EFX-070: Spider Web; EFX-058: Golden & Silver Horn Kings; EFX-063: Fiery Golden Eyes; EFX-068: Golden Headband; EFX-069: Eighty-One Tribulations; EFX-092: Book of Life and Death
+		t.Fatalf("found %d Tây Du Vietnamese names, want 36 (33 cards + 3 tokens)", len(namesVI))
 	}
 	for _, nameVI := range namesVI {
 		if strings.Contains(md, nameVI) {

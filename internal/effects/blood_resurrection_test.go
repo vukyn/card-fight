@@ -18,7 +18,7 @@ func TestBloodResurrectionData(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, m := pool["blood_resurrection"], meta["blood_resurrection"]
-	if c.Name != "Blood Resurrection" || m.NameVI != "Huyết Tế Hồi Sinh" || m.No != 64 || m.Rarity != "epic" || c.Faction != "" || c.Spell != engine.SpellInstant {
+	if c.Name != "Blood Resurrection" || m.NameVI != "Huyết Tế Hồi Sinh" || m.No != 65 || m.Rarity != "epic" || c.Faction != "" || c.Spell != engine.SpellInstant {
 		t.Errorf("identity: %q %q no %d %q %q %q", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.Spell)
 	}
 	want := []engine.Effect{{Trigger: cards.TriggerCast, Text: bloodResurrectionText}}

@@ -772,6 +772,26 @@ cards:
         image: cuoi.webp
       - style: foil
         image: cuoi.webp
+  # EFX-092: Divine Crossbow back from the graveyard, else a Lac Hong monster. Art 2026-12-08, record in data/cards/art/turtle_claw.md.
+  - id: turtle_claw
+    no: 37
+    name: Turtle Claw
+    name_vi: Móng Thần Kim Quy
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: lac_hong
+    effects:
+      script: turtle_claw.lua
+      list:
+        - trigger: cast
+          text: "Lấy 1 {card:divine_crossbow} từ mộ của bạn lên tay. Nếu mộ không có {card:divine_crossbow}: lấy 1 quái Phe Lạc Hồng từ mộ lên tay."
+          text_en: "Add 1 {card:divine_crossbow} from your graveyard to your hand. If your graveyard has no {card:divine_crossbow}: add 1 Lac Hong monster from your graveyard to your hand instead."
+    printings:
+      - style: normal
+        image: turtle_claw.webp
+      - style: foil
+        image: turtle_claw.webp
   - id: sun_wukong
     no: 38
     name: Sun Wukong
@@ -1456,6 +1476,30 @@ cards:
         image: eighty_one_tribulations.webp
       - style: fullart
         image: eighty_one_tribulations.webp
+  # EFX-092: an own Journey West monster destroyed goes back to the hand (on_ally_destroyed, grave_to_hand).
+  # Art 2026-12-08, record in data/cards/art/book_of_life_and_death.md.
+  - id: book_of_life_and_death
+    no: 70
+    name: Book of Life and Death
+    name_vi: Sổ Sinh Tử
+    type: spell
+    spell: continuous
+    rarity: epic
+    faction: tay_du
+    continuous: { turns: 3 }
+    text: "Tồn tại 3 lượt."
+    text_en: "Lasts 3 turns."
+    effects:
+      script: book_of_life_and_death.lua
+      list:
+        - trigger: ally_destroyed
+          text: "nếu đó là quái Phe Tây Du: lấy nó từ mộ lên tay."
+          text_en: "if it is a Journey West monster: add it from your graveyard to your hand."
+    printings:
+      - style: normal
+        image: book_of_life_and_death.webp
+      - style: foil
+        image: book_of_life_and_death.webp
   - id: brick_house_pig
     no: 71
     name: Brick House Pig

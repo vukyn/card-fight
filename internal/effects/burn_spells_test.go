@@ -8,7 +8,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// EFX-088: ctx.damage in on_cast ships Fireball (BAS 71) and Volcanic Burst (MYT 98).
+// EFX-088: ctx.damage in on_cast ships Fireball (BAS 72) and Volcanic Burst (MYT 98).
 
 func TestBurnSpellsData(t *testing.T) {
 	_, meta, _, err := cards.LoadPool("../../data/cards")
@@ -20,7 +20,7 @@ func TestBurnSpellsData(t *testing.T) {
 		id, name, vi, series, rarity, text string
 		no                                 int
 	}{
-		{"fireball", "Fireball", "Hoả Cầu", "BAS", "common", "Deal 3 damage to your opponent.", 71},
+		{"fireball", "Fireball", "Hoả Cầu", "BAS", "common", "Deal 3 damage to your opponent.", 72},
 		{"volcanic_burst", "Volcanic Burst", "Núi Lửa Phun", "MYT", "rare", "Pay 2 HP: deal 5 damage to your opponent.", 98},
 	} {
 		c, m := pool[w.id], meta[w.id]

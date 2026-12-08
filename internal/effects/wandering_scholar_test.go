@@ -19,7 +19,7 @@ func TestWanderingScholarData(t *testing.T) {
 		t.Fatal("wandering_scholar is not in the pool")
 	}
 	m := meta["wandering_scholar"]
-	if c.Name != "Wandering Scholar" || m.NameVI != "Học Giả Lang Thang" || m.No != 59 || m.Rarity != "common" || c.Faction != "" ||
+	if c.Name != "Wandering Scholar" || m.NameVI != "Học Giả Lang Thang" || m.No != 60 || m.Rarity != "common" || c.Faction != "" ||
 		c.ATK != 1 || c.DEF != 1 || c.Cost != (engine.Cost{}) || !r.Handles("wandering_scholar") {
 		t.Fatalf("card %+v meta %+v", c, m)
 	}
