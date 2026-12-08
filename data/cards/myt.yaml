@@ -2284,6 +2284,45 @@ cards:
         image: nightmare_room.webp
       - style: fullart
         image: nightmare_room.webp
+  # EFX-078/EFX-079: the Nibiru of CRD-028, a hand answer to the opponent's third summon of a turn.
+  # Art 2026-12-08, record in data/cards/art/omen_comet.md.
+  - id: omen_comet
+    no: 112
+    name: Omen Comet
+    name_vi: Sao Chổi Điềm Dữ
+    atk: 6
+    def: 2
+    rarity: epic
+    special_only: true
+    effects:
+      script: omen_comet.lua
+      list:
+        - trigger: from_hand
+          text: "trong lượt đối thủ, khi đối thủ Triệu hồi lá thứ 3 trong lượt (tính cả Triệu hồi ĐB và token): hiến tế mọi quái trên sân cả hai bên, rồi Triệu hồi ĐB lá này lên sân bạn; đối thủ nhận 1 {card:star_shard_token}."
+          text_en: "during your opponent's turn, when they summon their third monster of the turn (Special Summons and tokens included): sacrifice every monster on both fields, then Special Summon this card to your field; your opponent gets 1 {card:star_shard_token}."
+    printings:
+      - style: normal
+        image: omen_comet.webp
+      - style: foil
+        image: omen_comet.webp
+  # EFX-078/EFX-079: the trap twin of Omen Comet. Art 2026-12-08, record in data/cards/art/falling_stars.md.
+  - id: falling_stars
+    no: 113
+    name: Falling Stars
+    name_vi: Mưa Sao Băng
+    type: trap
+    rarity: rare
+    effects:
+      script: falling_stars.lua
+      list:
+        - trigger: opp_third_summon
+          text: "phá mọi quái đối thủ đã Triệu hồi trong lượt này."
+          text_en: "destroy every monster your opponent summoned this turn."
+    printings:
+      - style: normal
+        image: falling_stars.webp
+      - style: foil
+        image: falling_stars.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.
@@ -2372,3 +2411,14 @@ tokens:
         image: dwarf_token.webp
       - style: fullart
         image: dwarf_token.webp
+  # Omen Comet's gift to the opponent (EFX-078); art 2026-12-08, record in data/cards/art/star_shard_token.md.
+  - id: star_shard_token
+    name: Star Shard
+    name_vi: Mảnh Sao
+    atk: 6
+    def: 2
+    printings:
+      - style: normal
+        image: star_shard_token.webp
+      - style: fullart
+        image: star_shard_token.webp
