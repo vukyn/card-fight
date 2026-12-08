@@ -57,3 +57,14 @@ Every card of the approved list has shipped (closed 2026-12-03, `CRD-013`); the 
 Counts (the approved list, all shipped): 32 collectable cards (3 tokens not counted: Khỉ Phân Thân, Hao Thiên Khuyển, Thiên Binh Thủ Vệ): 6 common, 13 rare, 10 epic, 3 legendary; 17 monsters, 9 spells (3 environments) and 6 traps. Corrected 2026-12-03: this line read "16 monsters, 16 spells and traps (7 traps, 3 environments)" since 2026-11-30, but the approved table itself always held 17 monsters and 6 traps, as shipped.
 **Approved by the owner 2026-11-30**, including these rulings: Kim Đan caps at 3; the three environments share one shape, +1 ATK for Phe Tây Du plus one perk, and none costs its owner (Hoả Diệm Sơn burns only the opponent); Sa Tăng has no Khiêu khích, so Lưu Sa Hà is not dead (Đường Tăng's Khiêu khích pulls an attack, the trap moves it onto Sa Tăng); every ATK/DEF reduction floors at 0, never negative (`EFX-068` pins it for its negative equip); Heaven's Net and Hoả Nhãn Kim Tinh say "về tay chủ nó" until `EFX-060` makes Thu hồi an in-text term, then read "Thu hồi quái đó" (superseded the same day by the trap rework below).
 **Trap rework, owner-approved 2026-11-30** ("đảm bảo các bẫy mới đừng bị trùng lập tính năng"): every trap in the game now has its own mechanic. Heaven's Net was a summon trap that returned the monster (Goblin Trap's shape); it is now the only trap on a direct attack, with a Bay bonus (owner: a trap only against Bay would be dead against a deck without Bay; the cancel works against every deck). Hoả Nhãn Kim Tinh was Goblin Trap's destroy-or-return; it now reveals the opponent's face-down cards. Bình Hồ Lô destroyed the attacker like Cổ Tích's Táo Độc; it now Thu hồi the attacker to its owner's deck (owner: the text says "Thu hồi về deck", never "hút"). Tơ Nhện lost its −3 ATK (Ancient Oath's) and cancels the attack, then locks the attacker.
+
+## Planned cards (fixed, not built yet)
+
+Recycling cards (`CRD-034`): each faction gets a way back from the graveyard, in its own style. Approved by the owner 2026-12-08 (the whole list and its rulings: `docs/factions/shared.md` § Recycling). When a card ships, run `make faction-docs` and delete its row here.
+
+**Sổ Sinh Tử** (Wukong strikes the monkeys' names from the Book of Life and Death, so none of them dies for good); for the `tay_du_pilgrims` deck, in step with Eighty-One Tribulations (both count your Journey West monsters destroyed)
+| card | type · rarity · ATK/DEF · cost | effect | needs |
+| --- | --- | --- | --- |
+| Book of Life and Death / Sổ Sinh Tử | continuous spell · epic | Tồn tại 3 lượt. Khi quái Phe Tây Du của bạn bị phá: lấy nó từ mộ lên tay. *(EN: Lasts 3 turns. When your Journey West monster is destroyed: add it from your graveyard to your hand.)* | `EFX-092` (`on_ally_destroyed`; MYT 117) |
+
+- **3 turns instead of once per turn** (owner, 2026-12-08): a script keeps no state, and a per-turn limit would need a new zone counter.

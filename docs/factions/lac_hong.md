@@ -61,3 +61,12 @@ Every card of the approved list has shipped (closed 2026-12-01, `CRD-010`); the 
 
 Counts (the approved list): 34 collectable cards (the three wedding gifts counted as one, so 36 rows above) (3 tokens not counted): 10 common, 8 rare, 12 epic, 4 legendary; 21 monsters, 13 spells and traps. Thạch Sanh dropped (owner 2026-11-29). The three tokens (Bọc Trăm Trứng `egg_sac_token`, Con Lạc Việt `lac_viet_child_token`, Ngọc Trai `pearl_token`) are declared in `myt.yaml` with art since 2026-11-30, ahead of the cards that summon them. "Lễ vật" cards: Lễ Vật Vua Hùng and Voi Chín Ngà... (Vua Hùng's search reads that list).
 **Approved by the owner 2026-11-29**, the whole list including these calls of mine: Mị Nương grants Bất tử (1), not "never destroyed in battle" (unlimited, it would lock the opponent's battles behind Sơn Tinh's Khiêu khích: Sơn Tinh could not die in battle and Mị Nương, 2/2, could not be attacked; Bất tử (N) saves N times a turn and resets every turn); Nỏ Thần is one per field; Đền Hùng's +1 DEF; Chú Cuội's redirect; Trọng Thủy's "Rời sân: bạn rút 1".
+
+## Planned cards (fixed, not built yet)
+
+Recycling cards (`CRD-034`): each faction gets a way back from the graveyard, in its own style. Approved by the owner 2026-12-08 (the whole list and its rulings: `docs/factions/shared.md` § Recycling). When a card ships, run `make faction-docs` and delete its row here.
+
+**Móng Rùa Vàng** (Kim Quy gives a claw so An Dương Vương can rebuild the Divine Crossbow); for the `lac_hong_crossbow` deck, which loses its win condition with the Crossbow
+| card | type · rarity · ATK/DEF · cost | effect | needs |
+| --- | --- | --- | --- |
+| Turtle Claw / Móng Thần Kim Quy | instant spell · rare | Kích hoạt: lấy 1 Divine Crossbow từ mộ của bạn lên tay. Nếu mộ không có Divine Crossbow: lấy 1 quái Phe Lạc Hồng từ mộ lên tay. *(EN: Add 1 Divine Crossbow from your graveyard to your hand. If there is none: add 1 Lac Hong monster from your graveyard to your hand instead.)* | `EFX-092`, the spell part included (MYT 115) |

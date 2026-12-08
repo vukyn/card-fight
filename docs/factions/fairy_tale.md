@@ -56,3 +56,12 @@ The faction's fixed card list: sections, every card with its type, rarity, stats
 
 Counts (the whole approved list, the shipped cards included; their rows moved to **Shipped cards** above): 21 collectable cards (2 tokens not counted: Sói Con, whose English name Wolf Cub stays distinct from BAS's Wolf Pup, and Chú Lùn): 5 common, 8 rare, 5 epic, 3 legendary; 13 monsters, 8 spells and traps (4 traps, 2 environments, 1 equip).
 **Approved by the owner 2026-11-30**, including: Fairy Godmother summons only the three princesses (a Triệu hồi ĐB ignores every cost, so an open "any Phe Cổ Tích from hand" would put the Evil Queen, Hiến tế 2, on the field for nothing; the costliest princess, Sleeping Beauty, is Hiến tế 1 and cannot attack without the Prince); the environments differ in kind (Dark Forest makes bodies, Enchanted Castle walls, no shared +1 ATK); the four traps each own a mechanic no other trap has: Brick Wall summons then redirects, Magic Mirror scales with the faction, Poisoned Apple destroys only with the Evil Queen, Cursed Spindle is the summon trap that puts to sleep (neither destroy nor return). The dropped style held Gingerbread Witch, Hansel & Gretel, Rapunzel, Jack, the Giant, the Pied Piper, Magic Beans, Breadcrumbs and Gingerbread House; Magic Mirror moved to the palace.
+
+## Planned cards (fixed, not built yet)
+
+Recycling cards (`CRD-034`): each faction gets a way back from the graveyard, in its own style. Approved by the owner 2026-12-08 (the whole list and its rulings: `docs/factions/shared.md` § Recycling). When a card ships, run `make faction-docs` and delete its row here.
+
+**Mổ bụng Sói** (the Huntsman cuts the Wolf open and Little Red Riding Hood and Grandmother walk out); for the `fairy_tale_forest` deck
+| card | type · rarity · ATK/DEF · cost | effect | needs |
+| --- | --- | --- | --- |
+| Out of the Wolf's Belly / Thoát Khỏi Bụng Sói | instant spell · rare | Kích hoạt: Triệu hồi ĐB 1 Little Red Riding Hood hoặc Grandmother từ mộ của bạn. Nếu The Huntsman của bạn trên sân: Triệu hồi ĐB cả hai. *(EN: Special Summon 1 Little Red Riding Hood or Grandmother from your graveyard. If your The Huntsman is on the field: Special Summon both.)* | ✓ (`CRD-037`; MYT 116) |

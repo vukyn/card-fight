@@ -117,6 +117,8 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-089` | done | Card data `continuous.opp_effect_damage_bonus`: while it stands, each effect damage the opponent takes is followed by that much more as its own damage event (copies stack; battle damage, HP costs and warded hits excluded; no loop); Lua API v68: `ctx.damage` / `ctx.lose_hp` return the total HP lost, closed 2026-12-08; Nightmare Room ships as MYT 111 |
 | `EFX-090` | done | Card data `continuous.opp_heal_to_damage`: while it stands, the opponent's heals become damage of what they would gain (damage path, no `heal` event, no `on_heal`), closed 2026-12-07; Bitter Fruit ships as MYT 99 |
 | `EFX-091` | done | An `ally_battle_destroyed` trap may return `damage = 1..9` (Lua API v66); Backfire ships (MYT 109: 3 damage when your monster is destroyed in battle), with art, closed 2026-12-07; unmeasured in play |
+| `EFX-092` | open | `ctx.grave_to_hand(id)` (graveyard → hand, spells included; `grave_cards{kind}`) and `ctx.grave_to_deck` in a cast, one Lua API bump; Hatchery Keeper, Acorn Keeper, Scavenge, Turtle Claw, Book of Life and Death, Gleaning (`CRD-034`) |
+| `EFX-093` | open | Card data `special_by_tag` lifts `no_special_summon` for a `summon_card` run by a card with that tag, and `ctx.sacrifice` in a cast; Oath of Two Blades, Knight Commander (`CRD-034`) |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | refused | Tool converting `cards.cdb` (YGOPro's Yu-Gi-Oh database) to YAML — refused: the game has its own cards, rules and Lua effects |
@@ -163,9 +165,10 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-031` | done | Goblin Axe (BAS 19) gives +2 ATK per other own Goblin monster, at most +4 (two others on a 3-slot field), instead of a flat +2 (equip data `per_ally`), so it is no longer a Goblin-only Iron Sword, closed 2026-12-06; unmeasured in play |
 | `CRD-032` | done | Card numbers run faction by faction inside each series (engine.Factions order, faction-less last), YAML in number order, and the catalog and deck builder gained a Series filter, closed 2026-12-06 |
 | `CRD-033` | done | Ancient Forest (BAS 29) was a bare +1 ATK for Forest on both fields; now your Forest monsters +1 ATK / +2 DEF and each of your heals 1 more (environment `heal_bonus`), closed 2026-12-06; unmeasured in play |
-| `CRD-034` | open | Recycling cards: each faction gets 1-2 ways back from the graveyard (to hand, deck or field), plus a faction-less one; 4 shipped decks have none |
+| `CRD-034` | open | Recycling cards: 10 cards fixed 2026-12-08 (`docs/factions/shared.md` § Recycling), one way back from the graveyard per faction plus Gleaning, and Oath of Two Blades for an earlier Knight Commander; 3 buildable (`CRD-037`), the rest wait on `EFX-092`, `EFX-093` |
 | `CRD-035` | open | Rebuild the shipped decks for the 20-30 rule (`RUL-033`): thinner, few mercenaries |
 | `CRD-036` | open | Stall / wall decks have no answer to burn and pings (Battle Mage, Nightmare Room: a ping for 3); nothing designed |
+| `CRD-037` | open | Build the recycling cards today's engine can: Goblin Shaman (BAS 73), Knight Chaplain (BAS 75), Out of the Wolf's Belly (MYT 116) |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -320,15 +323,32 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **Open:** the roles in the table with no card yet (design with the `card-design` skill: story first, buildable today or not, register check). New mercenaries ship in MYT (owner, 2026-12-05). Copies in shipped decks and the agent-text golden move with any shipped card.
       → `data/cards/basic.yaml`, `data/cards/effects/`, `docs/card-design.md`, `internal/engine/chain.go`.
 
+- [ ] `EFX-092` **No effect can return a card from the graveyard to the hand.**
+      Raised 2026-12-08 out of `CRD-034`; owner approved graveyard → hand, spells included, and merged the cast permission for `grave_to_deck` into this item (one Lua API bump).
+      **To build:** `ctx.grave_to_hand(id)`, shaped like `grave_to_deck` and `search`: the **oldest** card with that id in the owner's graveyard, never a token or a created card, `dropGraveMark` kept aligned, inserted at a random hand position (`g.rng`), a public `grave_to_hand` {player, card} event with the hand index visible to the owner only. Allowed in `on_choice` with trigger `cast`, `destroyed`, `graveyard`, `summoned`, `per_turn` (the `search` set) and in `on_ally_destroyed`; a script error elsewhere; a missing card moves nothing. `grave_cards` gains `kind` (`monster` default, `spell`, `trap`, `card`) like `deck_cards`. Hush Crow's `deck_lock` does **not** block it (the card says deck → hand); say so in `docs/mechanics.md`. `ctx.grave_to_deck` is also allowed in `on_choice` with trigger `cast`.
+      **Cards waiting:** Hatchery Keeper, Acorn Keeper, Scavenge, Turtle Claw, Book of Life and Death, Gleaning (`docs/factions/*.md`).
+      → `internal/engine/`, `internal/effects/`, `docs/lua-api.md`, `docs/mechanics.md`.
+
+- [ ] `EFX-093` **A "Chỉ Triệu hồi thường" monster has no way in by a named card.**
+      Raised 2026-12-08 by the owner, out of `CRD-034`: Knight Commander comes too late (it needs Elite Swordsman and Dark Knight both on the field), so Oath of Two Blades special-summons it from the hand or deck at a high price.
+      **To build:** card data `special_by_tag: <tag>` (only beside `no_special_summon`): a `summon_card` run by a card with that tag may Special Summon the monster, every other Special Summon is still refused (`specialSummonRefusal`); Knight Commander gets `special_by_tag: oath` (new tag `oath`, Lời thề) and the rules line "Chỉ Triệu hồi thường, hoặc Triệu hồi ĐB bằng lá Lời thề". `ctx.sacrifice(slot)` is allowed in `on_choice` with trigger `cast` (field material; hand material uses `ctx.discard`, already allowed there).
+      **Cards waiting:** Oath of Two Blades (BAS 77, `docs/factions/knight.md`).
+      → `internal/cards/`, `internal/engine/`, `internal/effects/`, `docs/lua-api.md`, `docs/mechanics.md`.
+
 - [ ] `EFX-083` **An attack lock cannot depend on the board.**
       Raised 2026-12-05 out of `CRD-028` for Barren Waste / Đồng Hoang (environment, no aura: the side with more monsters cannot attack; at the end of a turn with equal counts it destroys itself). `attacks_locked` (Forest Labyrinth, `RUL-015`) is a fixed lock on the opponent.
       → `internal/engine/`, `docs/mechanics.md`.
 
 - [ ] `CRD-034` **Most decks cannot get anything back from the graveyard.**
-      Raised 2026-12-07 by the owner ("các deck thiếu recycle … xuống mộ thì ko còn tài nguyên đánh, khó về lại deck hoặc kéo lên"). The audit is in `docs/card-watchlist.md` § Pool gaps: 7 recycling cards in the pool, none returns a card to the hand, 4 shipped decks (`tay_du_pilgrims`, `goblin`, `fairy_tale_forest`, `lac_hong_crossbow`) have none.
-      **To design** (`card-design` skill, story first, register check): 1-2 cards per faction in its own style (graveyard → hand, → deck or → field), plus one faction-less card (a Pot of Avarice role: shuffle graveyard cards into the deck, draw). Graveyard → deck also guards against deck-out since `RUL-032`, and matters more with thin decks (`RUL-033`).
-      ⚠️ The Lua API has `grave_cards` reads, `summon_card("grave", …)` and `grave_to_deck`; there is no graveyard → hand call yet (a new capability, its own engine item).
-      → `docs/card-watchlist.md`, `docs/card-design.md`, `docs/factions/*.md`.
+      Raised 2026-12-07 by the owner ("các deck thiếu recycle … xuống mộ thì ko còn tài nguyên đánh, khó về lại deck hoặc kéo lên"). The audit is in `docs/card-watchlist.md` § Pool gaps: 4 shipped decks (`tay_du_pilgrims`, `goblin`, `fairy_tale_forest`, `lac_hong_crossbow`) had no recycling card.
+      **List fixed 2026-12-08** (owner): 10 cards, one per faction or two, plus the faction-less Gleaning and, at the owner's request, Oath of Two Blades (an earlier Knight Commander at a high price). The list, the counts and the owner's six decisions are in `docs/factions/shared.md` § Recycling; each faction's cards are in its own file under **Planned cards**.
+      **To build:** `CRD-037` (3 cards, today's engine), then `EFX-092` (6 cards) and `EFX-093` (1 card). Close this item when all 10 have shipped.
+      → `docs/factions/*.md`, `docs/card-design.md`, `data/cards/`.
+
+- [ ] `CRD-037` **Three recycling cards can be built on today's engine.**
+      Raised 2026-12-08 out of `CRD-034`. Goblin Shaman (BAS 73: `sacrifice_self` in a `per_turn` activation, then two public grave picks with `summon_card` in Defense; gate `grave_cards{faction = "goblin"}`), Knight Chaplain (BAS 75: `grave_to_deck` in `on_choice` of `per_turn`, then a private Squire step that always opens, with a skip), Out of the Wolf's Belly (MYT 116: `summon_card` from `"grave"`, a second step while The Huntsman stands; gate: the card in the graveyard and a free slot). Texts and numbers in `docs/factions/goblin.md`, `knight.md`, `fairy_tale.md`.
+      **Done when** all three ship with art records, pins and the agent golden moved (owner approval for the golden).
+      → `data/cards/basic.yaml`, `data/cards/myt.yaml`, `data/cards/effects/`, `internal/cards`.
 
 - [ ] `CRD-035` **The shipped decks are built for exactly 30 cards with many mercenaries.**
       Raised 2026-12-07 by the owner with `RUL-033`: "build lại deck … deck mỏng thì dễ lấy chủ lực lên hơn, ko cần nhiều đánh thuê". `RUL-033` shipped 2026-12-07, so the decks may now hold 20-30 cards.
