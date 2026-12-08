@@ -16,7 +16,7 @@ func TestKnightCommanderData(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, m := pool["knight_commander"], meta["knight_commander"]
-	if c.Name != "Knight Commander" || m.NameVI != "Thống Lĩnh Hiệp Sĩ" || m.No != 48 || m.Rarity != "legendary" || c.Faction != "knight" {
+	if c.Name != "Knight Commander" || m.NameVI != "Thống Lĩnh Hiệp Sĩ" || m.No != 49 || m.Rarity != "legendary" || c.Faction != "knight" {
 		t.Errorf("identity: %q %q no %d %q %q", c.Name, m.NameVI, m.No, m.Rarity, c.Faction)
 	}
 	if c.ATK != 9 || c.DEF != 8 || !c.NoSpecialSummon {

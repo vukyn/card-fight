@@ -19,7 +19,7 @@ func TestFortuneReadingData(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, m := pool["fortune_reading"], meta["fortune_reading"]
-	if c.Name != "Fortune Reading" || m.NameVI != "Bói Vận Mệnh" || m.No != 66 || m.Rarity != "common" || c.Faction != "" || c.Spell != engine.SpellInstant {
+	if c.Name != "Fortune Reading" || m.NameVI != "Bói Vận Mệnh" || m.No != 68 || m.Rarity != "common" || c.Faction != "" || c.Spell != engine.SpellInstant {
 		t.Errorf("identity: %q %q no %d %q %q %q", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.Spell)
 	}
 	want := []engine.Effect{{Trigger: cards.TriggerCast, Text: fortuneReadingText, Draws: true}}

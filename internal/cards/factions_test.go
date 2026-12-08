@@ -94,6 +94,8 @@ func TestFactionLoaded(t *testing.T) {
 		"eighty_one_tribulations": "tay_du", // EFX-069
 		// the recycling cards (EFX-092)
 		"hatchery_keeper": "dragon", "scavenge": "goblin", "acorn_keeper": "forest", "turtle_claw": "lac_hong", "book_of_life_and_death": "tay_du",
+		// CRD-037
+		"goblin_shaman": "goblin", "knight_chaplain": "knight", "out_of_the_wolfs_belly": "fairy_tale",
 	}
 	for id, c := range pool {
 		if c.Faction != want[id] {

@@ -834,6 +834,17 @@
       "text": ""
     },
     {
+      "id": "goblin_shaman",
+      "name": "Goblin Shaman",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Sacrifice this card, Special Summon up to 2 Goblin monsters (except Goblin King, Goblin Queen, Goblin Shaman) from your graveyard in Defense."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "goblin_trap",
       "name": "Goblin Trap",
       "effects": [
@@ -1105,6 +1116,17 @@
         {
           "trigger": "destroyed",
           "text": "take Lac Long Quan from your deck to your hand."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "knight_chaplain",
+      "name": "Knight Chaplain",
+      "effects": [
+        {
+          "trigger": "per_turn",
+          "text": "Shuffle 1 Knight monster from your graveyard into your deck. If it was Elite Swordsman, Dark Knight or Knight Commander: you may Special Summon 1 Squire from your deck."
         }
       ],
       "text": ""
@@ -1438,6 +1460,17 @@
         {
           "trigger": "from_hand",
           "text": "during your opponent's turn, when they summon their third monster of the turn (Special Summons and tokens included): sacrifice every monster on both fields, then Special Summon this card to your field; your opponent gets 1 Star Shard."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "out_of_the_wolfs_belly",
+      "name": "Out of the Wolf's Belly",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Special Summon 1 Little Red Riding Hood or Grandmother from your graveyard. If your The Huntsman is on the field: Special Summon both."
         }
       ],
       "text": ""

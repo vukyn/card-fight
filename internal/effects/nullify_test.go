@@ -15,7 +15,7 @@ func TestNullifyData(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, m := pool["nullify"], meta["nullify"]
-	if c.Name != "Nullify" || m.NameVI != "Hư Không Hoá" || m.No != 70 || m.Rarity != "epic" || c.Faction != "" || !c.IsTrap() {
+	if c.Name != "Nullify" || m.NameVI != "Hư Không Hoá" || m.No != 72 || m.Rarity != "epic" || c.Faction != "" || !c.IsTrap() {
 		t.Errorf("identity: %q %q no %d %q %q trap %v", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.IsTrap())
 	}
 	want := []engine.Effect{{Trigger: cards.TriggerOppEffect, Text: "negate that effect, then your opponent draws 1 card."}}

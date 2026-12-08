@@ -22,11 +22,11 @@ func TestMercenaryCardsData(t *testing.T) {
 		no                                  int
 		spell                               bool
 	}{
-		{"shared_fortune", "Shared Fortune", "Lộc Chia Đôi", "common", "cast", "Draw 1 card; your opponent also draws 1 card.", 92, true},
-		{"blood_price", "Blood Price", "Giá Máu", "common", "cast", "Choose 1: pay 3 HP, draw 1 card; or pay 5 HP, draw 2 cards.", 93, true},
-		{"heavens_bounty", "Heaven's Bounty", "Lộc Trời", "rare", "cast", "Your opponent draws 3 cards.", 94, true},
-		{"typhoon", "Typhoon", "Cuồng Phong", "epic", "cast", "Pay 4 HP: destroy every Spell/Trap on your opponent's field.", 95, true},
-		{"ember_imp", "Ember Imp", "Tiểu Hoả Quỷ", "common", "per_turn", "Deal 1 damage to your opponent for each monster on their field (max 3).", 96, false},
+		{"shared_fortune", "Shared Fortune", "Lộc Chia Đôi", "common", "cast", "Draw 1 card; your opponent also draws 1 card.", 93, true},
+		{"blood_price", "Blood Price", "Giá Máu", "common", "cast", "Choose 1: pay 3 HP, draw 1 card; or pay 5 HP, draw 2 cards.", 94, true},
+		{"heavens_bounty", "Heaven's Bounty", "Lộc Trời", "rare", "cast", "Your opponent draws 3 cards.", 95, true},
+		{"typhoon", "Typhoon", "Cuồng Phong", "epic", "cast", "Pay 4 HP: destroy every Spell/Trap on your opponent's field.", 96, true},
+		{"ember_imp", "Ember Imp", "Tiểu Hoả Quỷ", "common", "per_turn", "Deal 1 damage to your opponent for each monster on their field (max 3).", 97, false},
 	}
 	for _, w := range cases {
 		c, m := pool[w.id], meta[w.id]

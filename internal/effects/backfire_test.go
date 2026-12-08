@@ -41,7 +41,7 @@ func TestBackfireData(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, m := pool["backfire"], meta["backfire"]
-	if c.Name != "Backfire" || m.NameVI != "Phản Hoả" || m.Series.Code != "MYT" || m.No != 111 || m.Rarity != "rare" || c.Faction != "" || !c.IsTrap() {
+	if c.Name != "Backfire" || m.NameVI != "Phản Hoả" || m.Series.Code != "MYT" || m.No != 112 || m.Rarity != "rare" || c.Faction != "" || !c.IsTrap() {
 		t.Fatalf("identity %+v meta %+v", c, m)
 	}
 	want := []engine.Effect{{Trigger: cards.TriggerAllyBattleDestroyed, Text: "deal 3 damage to your opponent."}}

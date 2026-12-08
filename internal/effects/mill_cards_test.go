@@ -44,9 +44,9 @@ func TestMillCardsData(t *testing.T) {
 		id, name, vi, rarity, trigger string
 		no                            int
 	}{
-		{"bookworm", "Bookworm", "Mọt Sách", "common", "summoned", 108},
-		{"hungry_ghost", "Hungry Ghost", "Ma Đói", "rare", "per_turn", 109},
-		{"whirlpool", "Whirlpool", "Xoáy Nước", "rare", "opp_turn_start", 110},
+		{"bookworm", "Bookworm", "Mọt Sách", "common", "summoned", 109},
+		{"hungry_ghost", "Hungry Ghost", "Ma Đói", "rare", "per_turn", 110},
+		{"whirlpool", "Whirlpool", "Xoáy Nước", "rare", "opp_turn_start", 111},
 	}
 	for _, w := range cases {
 		c, m := pool[w.id], meta[w.id]
