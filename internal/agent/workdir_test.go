@@ -241,6 +241,24 @@ func TestPrepareWorkdirEmptyLessonsTitleOnly(t *testing.T) {
 
 // TestPromptExplainsCardText: the agent learns what a card's `text` means, with the
 // Goblin Scout example and the empty-deck rule.
+// TestPromptThirdSummon: the agent learns the third-summon window and its two cards (EFX-078, EFX-079).
+func TestPromptThirdSummon(t *testing.T) {
+	m := newTestMatch(t, "m-third")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Third-summon window", "third_summon", "opp_third_summon", "sacrifice_board", "destroy_summoned", "Omen Comet", "Falling Stars", "omen_comet", "falling_stars"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("prompt missing %q", s)
+		}
+	}
+}
+
 // TestPromptHandTraps: the agent learns the hand window, its limits, the two hand-only
 // effects, the special-summon trigger and the four cards (RUL-030, EFX-082).
 func TestPromptHandTraps(t *testing.T) {

@@ -63,6 +63,7 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
 | `ally_battle_destroyed` | Khi quái của bạn bị phá trong chiến đấu | `can_trigger` / `on_trigger` | trap only (load error on monster or spell) |
 | `from_hand` | Từ tay | `can_trigger` / `on_trigger` | monster only, runs from the hand (v64, `RUL-030`; load error on a spell or trap) |
 | `opp_special_summon` | Khi đối thủ Triệu hồi ĐB | `on_opp_special_summon` | continuous spell only (v64, `EFX-082`) |
+| `opp_third_summon` | Khi đối thủ Triệu hồi lá thứ 3 | `can_trigger` / `on_trigger` | trap only (v68, `EFX-078`) |
 
 ### on_destroyed, on_graveyard, on_kill
 
@@ -247,6 +248,7 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
   - `opp_summon`: `{ summoned = {slot, id, name, faction, atk} }`.
   - `opp_effect`: `{ link = {kind, trigger, controller, card = {id, name, type, faction}} }`, `type`
     `monster` / `spell` / `trap`.
+  - `opp_third_summon` (v68, `EFX-078`): `{ kind = "third_summon", count }`, `count` = the turn player's summon count; see **The third-summon window**.
   - `ally_battle_destroyed`: `{destroyed = {slot, id, name, faction}, killer = {slot, id, name, faction, atk}}`
     (`atk` = the killer's effective ATK; no `attacker` / `target`). Hooks `hookTrapGate` / `hookTrap`.
 - Two-trigger traps: a trap may list **both** `attacked` and `opp_effect` (the one allowed pair; any other pair or
@@ -280,6 +282,38 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
 - The result is a chain result (see **Trap results**): `negate`, `ward`, `opp_draw`, plus the two hand-only keys.
   The hand card goes to the graveyard before the hook runs; the window is once per turn per seat.
 - Engine: `engine.HandTrapEffects{CanTriggerHand, OnTriggerHand}`; without it no hand window ever opens.
+
+### The third-summon window: `opp_third_summon` and `from_hand` (`EFX-078`, `EFX-079`, v68)
+
+- The window `third_summon` opens for the non-turn player when the turn player lands their third unit of a turn (every
+  unit counts 1: a Triệu hồi thường and every Special Summon, tokens included; `docs/mechanics.md` § third-summon
+  window). Two kinds answer it, each with its own hooks: a set trap listing `opp_third_summon` (`ctx.trigger ==
+  "opp_third_summon"`, `can_trigger` optional) and a `from_hand` monster (`ctx.trigger == "from_hand"`). Hooks are
+  read-only (`hookTrapGate` / `hookTrap`); the engine applies the result keys.
+- `ctx.event` in this window is `{ kind = "third_summon", count = n }` (no `link`). The RUL-030 chain-window event of a
+  `from_hand` card gains `kind = "chain"` beside its `link`; nothing else in it changes.
+- ⚠️ **Opt-in gate for the hand.** A `from_hand` card is offered in the third-summon window only if it has a
+  `can_trigger` that returns true there; a hand card with no gate is closed there (a trap with no gate is open). A
+  `from_hand` script that must stay out of it gates on `ctx.event.kind == "chain"`: Moth Spirit, Hush Crow (which gained
+  a `can_trigger`) and Night Owl do; Omen Comet gates on `ctx.event.kind == "third_summon"`.
+- Result keys (any other key, a key of the other kind, a wrong type or an unknown token id refuses the **whole**
+  result as a script error for that effect, logged with the card id: nothing applies; in a chain-window result all four
+  are errors). Applied in this order:
+  - `sacrifice_board = true` (both kinds): every unit on both fields is sacrificed, the owner's field first, slot
+    order (Xuống mộ fires, no Bị phá, Bất tử does not save, tokens and created cards vanish, attached equips go to their
+    owners' graveyards, no `equip_destroyed`); face-down Phép/Bẫy and environments stay.
+  - `summon_self = true` (hand only): the answering card itself returns from its owner's graveyard (tracked by graveyard
+    index) to its owner's first free slot in attack stance. Nothing happens when the copy left the graveyard, the field
+    is full or the card's own Special Summon limits refuse it (`specialSummonRefusal`: `tag_limit`, `one_per_field`...).
+  - `opp_token = "<token id>"` (hand only): one token of that id on the opponent's first free slot, attack stance
+    (skipped when full). It is a Special Summon by the card's owner: it fires the turn player's `opp_special_summon`
+    reactions and does not add to the turn player's summon count.
+  - `destroy_summoned = true` (trap only): every unit the turn player controls that was summoned this turn is destroyed
+    through the ordinary effect-destroy path (Bị phá fires; wards and equip immunity apply; **Bất tử does not save**).
+    A unit that changed control or left the field is not hit.
+- Engine: `engine.ThirdSummonEffects{CanTriggerThirdSummon, OnTriggerThirdSummon}`, `engine.ThirdSummonResult`; absent =
+  the window never opens. Cards: Omen Comet (`{ sacrifice_board = true, summon_self = true, opp_token =
+  "star_shard_token" }`), Falling Stars (`{ destroy_summoned = true }`, no gate).
 
 ### on_opp_special_summon (`opp_special_summon`, Khi đối thủ Triệu hồi ĐB; `EFX-082`, v64)
 
