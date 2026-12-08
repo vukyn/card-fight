@@ -1,10 +1,9 @@
 # Phe Goblin (CRD-009): a wide board of cheap Goblins (Baby Goblin brings another, Scout draws when it
-# dies, Warrior taunts, Drummer chips 1 HP each turn), Goblin Axe on them, Elder trades a body for a
-# card, and Goblin Queen (Hiến tế 1 Goblin) then Goblin King (needs a Queen on the field) close.
-# The situational cards (Goblin King, Goblin Rally: only with an empty field, Goblin Village) are
-# single copies so a hand does not brick on them. Mercenaries (no faction) fill the curve.
-# The shared cards (EFX-055, 2026-12-01): Cataclysm empties both fields, then Goblin Rally (castable
-# only with no own monster) brings two Goblins back; Sealing Rune stops a growing monster's effect.
+# dies, Warrior taunts, Drummer chips 1 HP each turn), Elder trades a body for a card, and Goblin Queen
+# (Hiến tế 1 Goblin) then Goblin King (needs a Queen on the field) close. Goblin Shaman and Scavenge bring
+# the fallen back (field, hand); Cataclysm empties both fields, then Goblin Rally brings two Goblins back.
+# Goblin Village removes a Spell/Trap, so the deck runs no Gust.
+# CRD-035 (2026-12-09): 25 cards, the core at 2-3 copies, 1 faction-less.
 name: Goblin
 cards:
   - { id: goblin_scout, count: 3 }
@@ -14,14 +13,11 @@ cards:
   - { id: goblin_elder, count: 2 }
   - { id: goblin_queen, count: 2 }
   - { id: goblin_king, count: 1 }
-  - { id: goblin_axe, count: 2 }
+  - { id: goblin_shaman, count: 2 }
+  - { id: goblin_axe, count: 1 }
   - { id: goblin_rally, count: 1 }
   - { id: goblin_village, count: 1 }
   - { id: goblin_trap, count: 2 }
-  - { id: cataclysm, count: 1 }
-  - { id: sealing_rune, count: 1 }
+  - { id: scavenge, count: 1 }
   # mercenaries
-  - { id: shadow_assassin, count: 2 }
-  - { id: battle_mage, count: 2 }
-  - { id: lucky_rummage, count: 1 }
-  - { id: gust, count: 1 }
+  - { id: cataclysm, count: 1 }

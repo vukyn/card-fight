@@ -1,29 +1,21 @@
-# Phe Rồng (CRD-009): Dragon Egg walls feed Hiến tế and turn into Dragon Whelps; Matriarch fetches
-# more Eggs; Dragon Sanctuary makes an Egg pay Hiến tế 2 alone, so Legendary Dragon comes down.
-# The cards that need a setup (Legendary Dragon: Hiến tế 2, Dragon Heart: a Whelp on the field,
-# Dragon Tomb: a Dragon in the graveyard) are single copies so a hand does not brick on them.
-# Mercenaries (no faction) fill the curve with cost-free bodies. The shared cards (EFX-055, 2026-12-01):
-# Grave Calling mills Legendary Dragon so Dragon Tomb brings it down without Hiến tế 2, Wayfinding
-# fetches Dragon Sanctuary, Arcane Ward keeps the big Dragon safe from effect destroys.
+# Phe Rồng: Dragon Eggs wall (0/6) and hatch Whelps when destroyed; Matriarch lays Eggs; Whelps grow on
+# kills into the Legendary Dragon; Fire Dragonkin burns on kills, Celestial Dragonkin needs a Dragon on the field.
+# Hatchery Keeper takes an Egg or a Whelp back from the graveyard; Dragon Tomb revives one.
+# CRD-035 (2026-12-09): 24 cards, the core at 2-3 copies, 2 faction-less.
 name: Rồng
 cards:
   - { id: dragon_egg, count: 3 }
   - { id: dragon_matriarch, count: 2 }
   - { id: fire_dragonkin, count: 3 }
-  - { id: celestial_dragonkin, count: 2 }
+  - { id: celestial_dragonkin, count: 3 }
   - { id: dragon_whelp, count: 2 }
   - { id: legendary_dragon, count: 1 }
+  - { id: hatchery_keeper, count: 2 }
   - { id: dragon_scale_armor, count: 1 }
   - { id: dragon_heart, count: 1 }
   - { id: dragon_sanctuary, count: 1 }
   - { id: dragon_tomb, count: 1 }
   - { id: ancient_oath, count: 2 }
   # mercenaries
-  - { id: shadow_assassin, count: 3 }
-  - { id: battle_mage, count: 2 }
-  - { id: ancient_guardian, count: 1 }
-  - { id: lucky_rummage, count: 1 }
   - { id: gust, count: 1 }
-  - { id: grave_calling, count: 1 }
-  - { id: wayfinding, count: 1 }
-  - { id: arcane_ward, count: 1 }
+  - { id: lucky_rummage, count: 1 }

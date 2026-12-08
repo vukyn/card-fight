@@ -129,7 +129,7 @@ Scales of Fate / Cán Cân Định Mệnh shipped 2026-12-07 as MYT 112 (`EFX-08
 
 - **Owner decisions** (2026-12-05): all six approved; "vô hiệu hiệu ứng" also turns off the keywords (Khiêu khích, Bay, Bất tử and the rest), not only the effect lines; the numbers (draw at most 2, 4 HP, 3 turns) stand, to be balanced later if needed.
 - **Owner decisions** (2026-12-07, `EFX-080`): a negated monster gives no aura at all (its own or to others) but keeps its printed ATK/DEF and what other sources give it; its leave effects (Bị phá, Xuống mộ, Rời sân) still run; Royal Edict covers the opponent's monsters arriving later that turn too; its "không nhận sát thương" means battle damage only (effect damage still hits).
-- Night Owl (shipped) is a Từ tay card tied to the opponent's turn and the opponent's effect: it draws at most 2 (Maxx "C" has no cap; a deck here is 30 cards). Lookout Tower (shipped) is the slower, public version that needs no hand-trap rule.
+- Night Owl (shipped) is a Từ tay card tied to the opponent's turn and the opponent's effect: it draws at most 2 (Maxx "C" has no cap; a deck here is 20-30 cards, the shipped ones about 24 since `CRD-035`). Lookout Tower (shipped) is the slower, public version that needs no hand-trap rule.
 - Scales of Fate uses Thu hồi về deck for Yu-Gi-Oh's face-down banish: no Bị phá, no Xuống mộ, no Bất tử save.
 - Barren Waste is an environment of a new kind (a lock, no aura).
 
@@ -154,7 +154,7 @@ Both shipped 2026-12-07 as BAS 73, 74 (`EFX-085`; the owner moved them from MYT 
 All eight shipped: Bookworm, Hungry Ghost and Whirlpool as MYT 108-110 (`EFX-084`); Heaven's Bounty as MYT 94 (`CRD-029`), Clean Slate as MYT 100 (`EFX-087`, "(tối đa 5)" added: `ctx.draw` draws at most 5); Law of One and Single Banner as BAS 73, 74 (`EFX-085`); Bottomless Well as MYT 116 (`EFX-086`: trap trigger `opp_draw_effect`, which answers only a line labelled `draws: true` in the card data; the mill lands before the draw, so the opponent draws the card under the 3 milled).
 
 - **Owner decisions** (2026-12-05): all eight approved; the faction locks last 5 turns (not forever, as There Can Be Only One does); an effect draw from an empty deck loses (`RUL-032`).
-- Rough pace: a 30-card deck holds 26 after the opening 4; with Hungry Ghost the opponent loses 3 cards a turn (its 2 + their draw), about 8-9 turns to deck-out. ⚠️ Hungry Ghost is the same stall-and-grind shape as Battle Mage: Battle Mage stays as it is (`CRD-025`, refused 2026-12-08), so watch both under `CRD-036` (an answer for stall decks).
+- Rough pace: a 30-card deck holds 26 after the opening 4 (⚠️ the shipped decks are about 24 since `CRD-035`: 20 after the opening, about 6-7 turns); with Hungry Ghost the opponent loses 3 cards a turn (its 2 + their draw), about 8-9 turns to deck-out. ⚠️ Hungry Ghost is the same stall-and-grind shape as Battle Mage: Battle Mage stays as it is (`CRD-025`, refused 2026-12-08), so watch both under `CRD-036` (an answer for stall decks).
 - **Owner decisions** (2026-12-08, Bottomless Well): it fires at activation, on a data label on each draw or search line, in the chain window like `opp_effect`, so the mill resolves before the draw. Counted: drawing from the deck and searching a named or chosen card from the deck to the hand, by an effect. Not counted: graveyard to hand, stealing from the opponent's hand, the turn's normal draw. A second ruling the same day: the activator must be the one who draws or searches; a line that only makes the opponent draw (Heaven's Bounty, Nullify) does not open it.
 - Law of One hits mono-faction swarms and spares mercenaries; Single Banner punishes a deck that splashes mercenaries.
 
@@ -182,19 +182,19 @@ The whole list (10 cards). Numbers keep the `CRD-032` order: a new card goes at 
 | card | faction | series · no | needs |
 | --- | --- | --- | --- |
 | Hatchery Keeper / Người Giữ Tổ Rồng | Rồng | BAS 12 | ✓ shipped (`EFX-092`) |
-| Acorn Keeper / Sóc Giữ Hạt | Rừng | BAS 40 | ✓ shipped (`EFX-092`) |
+| Acorn Keeper / Sóc Giữ Hạt | Rừng | BAS 41 | ✓ shipped (`EFX-092`) |
 | Goblin Shaman / Goblin Pháp Sư | Goblin | BAS 25 | ✓ shipped (`CRD-037`) |
 | Scavenge / Hôi Của | Goblin | BAS 24 | ✓ shipped (`EFX-092`) |
 | Knight Chaplain / Tuyên Uý Hiệp Sĩ | Hiệp sĩ | BAS 53 | ✓ shipped (`CRD-037`) |
-| Gleaning / Mót Lúa | — | BAS 75 | ✓ shipped (`EFX-092`) |
-| Oath of Two Blades / Lời Thề Song Kiếm | Hiệp sĩ | BAS 51 | ✓ shipped (`EFX-093`) |
+| Gleaning / Mót Lúa | — | BAS 77 | ✓ shipped (`EFX-092`) |
+| Oath of Two Blades / Lời Thề Song Kiếm | Hiệp sĩ | BAS 52 | ✓ shipped (`EFX-093`) |
 | Turtle Claw / Móng Thần Kim Quy | Lạc Hồng | MYT 37 | ✓ shipped (`EFX-092`) |
 | Out of the Wolf's Belly / Thoát Khỏi Bụng Sói | Cổ Tích | MYT 92 | ✓ shipped (`CRD-037`) |
 | Book of Life and Death / Sổ Sinh Tử | Tây Du | MYT 70 | ✓ shipped (`EFX-092`) |
 
 - **Counts:** common 3, rare 5, epic 2, legendary 0; monsters 4, spells 6 (instant 5, continuous 1); no trap, environment, equip or token. By destination: graveyard → hand 5, → field 2, → deck 2, plus Oath of Two Blades (hand or field → graveyard, a summon from the hand or deck).
 - **All 10 shipped.** By `CRD-037` (3, on the engine as it was): Goblin Shaman (BAS 25), Knight Chaplain (BAS 53), Out of the Wolf's Belly (MYT 92); later cards moved up (Oath of Two Blades BAS 52, Gleaning BAS 77). **Shipped with `EFX-092` (6):** Hatchery Keeper, Acorn Keeper, Scavenge, Turtle Claw, Book of Life and Death, Gleaning. **Shipped by `EFX-093` (1):** Oath of Two Blades.
-- **The four decks with no recycling card** each get one: `goblin` (Goblin Shaman, Scavenge), `fairy_tale_forest` (Out of the Wolf's Belly), `tay_du_pilgrims` (Book of Life and Death, Gleaning), `lac_hong_crossbow` (Turtle Claw, Gleaning).
+- **In the decks** (`CRD-035`, 2026-12-09): every shipped deck runs its faction's card (the palace takes Gleaning, the water deck keeps Đền Hùng). **The four decks with no recycling card** were to get one: `goblin` (Goblin Shaman, Scavenge), `fairy_tale_forest` (Out of the Wolf's Belly), `tay_du_pilgrims` (Book of Life and Death, Gleaning), `lac_hong_crossbow` (Turtle Claw, Gleaning).
 - **Owner decisions** (2026-12-08):
   1. graveyard → hand is wanted (`EFX-092`);
   2. a spell may come back from the graveyard (Turtle Claw takes back the Divine Crossbow), so `grave_cards` gains a `kind` key;

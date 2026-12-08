@@ -1,22 +1,18 @@
-# Phe Cổ Tích, Rừng sâu (CRD-027): walls that come back stronger, then the Wolf. The three pigs chain from the
-# deck (Straw → Wood → Brick House Pig, Khiêu khích 1/6); Brick Wall summons a Brick House Pig and moves the
-# attack onto it; Cursed Spindle puts a fresh summon to sleep. Little Red Riding Hood calls the Huntsman when
-# she falls; Grandmother heals 3 when she does. Dark Forest adds a Wolf Cub (2/1) each turn: bodies for Big
-# Bad Wolf's Hiến tế 2, and the Wolf strips 4 DEF on attack. Enchanted Castle gives the defending pigs +2 DEF.
-# Hiến tế copies: 2 (the Wolf). Mercenaries: Wayfinding (fetches an environment), Gust.
+# Phe Cổ Tích, Rừng Sâu (CRD-011): Little Red Riding Hood calls the Huntsman, the three pigs replace each
+# other (Straw -> Wood -> Brick, all from the deck), Brick Wall moves an attack onto a Brick House Pig, Dark
+# Forest feeds Wolf Cubs to the Big Bad Wolf (Hiến tế 2). Out of the Wolf's Belly brings Red Riding Hood and
+# Grandmother back. No mercenaries.
+# CRD-035 (2026-12-09): 25 cards, the core at 2-3 copies, 0 faction-less.
 name: Cổ Tích · Rừng Sâu
 cards:
   - { id: big_bad_wolf, count: 2 }
   - { id: little_red_riding_hood, count: 3 }
-  - { id: huntsman, count: 3 }
-  - { id: grandmother, count: 3 }
+  - { id: huntsman, count: 2 }
+  - { id: grandmother, count: 2 }
   - { id: straw_house_pig, count: 3 }
-  - { id: wood_house_pig, count: 3 }
+  - { id: wood_house_pig, count: 2 }
   - { id: brick_house_pig, count: 3 }
   - { id: dark_forest, count: 2 }
-  - { id: enchanted_castle, count: 1 }
-  - { id: brick_wall, count: 3 }
+  - { id: out_of_the_wolfs_belly, count: 2 }
+  - { id: brick_wall, count: 2 }
   - { id: cursed_spindle, count: 2 }
-  # mercenaries
-  - { id: wayfinding, count: 1 }
-  - { id: gust, count: 1 }
