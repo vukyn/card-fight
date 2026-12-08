@@ -253,6 +253,7 @@ cards:
       script: goblin_scout.lua
       list:
         - trigger: graveyard
+          draws: true
           text: "rút 1 lá."
           text_en: "draw 1 card."
   - id: goblin_warrior
@@ -332,6 +333,7 @@ cards:
       script: goblin_elder.lua
       list:
         - trigger: per_turn
+          draws: true
           text: "hiến tế 1 quái Phe Goblin khác của bạn, rút 1 lá."
           text_en: "sacrifice 1 of your other Goblin monsters, draw 1 card."
     printings:
@@ -1109,6 +1111,7 @@ cards:
       script: lucky_rummage.lua
       list:
         - trigger: cast
+          draws: true
           text: "Bỏ 1 lá trên tay, rồi rút 2 lá."
           text_en: "Discard 1 card from your hand, then draw 2 cards."
   - id: iron_sword
@@ -1160,6 +1163,7 @@ cards:
       script: wandering_scholar.lua
       list:
         - trigger: per_turn
+          draws: true
           text: "Hiến tế quái này, rút 2 lá."
           text_en: "Sacrifice this monster, draw 2 cards."
     printings:
@@ -1243,6 +1247,7 @@ cards:
       script: wayfinding.lua
       list:
         - trigger: cast
+          draws: true
           text: "Chọn 1 lá Môi trường trong deck của bạn, đưa lên tay."
           text_en: "Choose 1 Environment card in your deck and add it to your hand."
   - id: blood_resurrection
@@ -1283,6 +1288,7 @@ cards:
       script: fortune_reading.lua
       list:
         - trigger: cast
+          draws: true
           text: "Lật 3 lá trên cùng deck của bạn cho cả hai bên xem. Bạn có thể chọn 1 lá trong đó đưa lên tay; xào các lá còn lại vào deck."
           text_en: "Reveal the top 3 cards of your deck to both players. You may add 1 of them to your hand; shuffle the rest into your deck."
   - id: sealing_rune

@@ -55,12 +55,17 @@ type LinkInfo struct {
 // trap's. DeckLock locks the opponent's deck for the rest of the turn: no effect moves a card from
 // it to the hand. SummonDraw (1..2, 0 = none) makes the owner draw 1 each time the opponent Special
 // Summons for the rest of the turn, at most that many times.
+//
+// OppMill (1..5, 0 = none; EFX-086) sends the top cards of the deck of the trap owner's opponent
+// to their graveyard when the result is applied, as a mill (a short deck mills what it holds and
+// never loses).
 type ChainTrapResult struct {
 	Negate     bool
 	Ward       string
 	OppDraw    int
 	DeckLock   bool
 	SummonDraw int
+	OppMill    int
 }
 
 // ChainTrapEffects is implemented by an Effects that runs opp_effect traps (RUL-018). The engine
@@ -72,6 +77,14 @@ type ChainTrapEffects interface {
 	// OnTriggerChain runs when the trap's own link resolves and returns what it does to the link
 	// it answered. It must not change the game: the engine applies the result.
 	OnTriggerChain(api EffectAPI, owner PlayerID, card Card, ev LinkInfo) ChainTrapResult
+}
+
+// DrawChainTrapEffects is implemented by an Effects that runs opp_draw_effect traps (EFX-086): a
+// set trap that answers only a link whose effect line draws or searches (Effect.Draws). Same
+// contract as ChainTrapEffects; without it no such trap is offered.
+type DrawChainTrapEffects interface {
+	CanTriggerDrawChain(api EffectAPI, owner PlayerID, card Card, ev LinkInfo) bool
+	OnTriggerDrawChain(api EffectAPI, owner PlayerID, card Card, ev LinkInfo) ChainTrapResult
 }
 
 // HandTrapEffects is implemented by an Effects that runs Từ tay monsters (RUL-030). The engine
@@ -103,6 +116,17 @@ func linkCardOf(c Card) LinkCard {
 		lc.Faction = ""
 	}
 	return lc
+}
+
+// draws reports whether l's effect line is labelled as drawing or searching (EFX-086): the
+// card's effect whose trigger is the link's. A link with no such line does not draw.
+func (l *link) draws() bool {
+	for _, e := range l.card.Effects {
+		if e.Trigger == l.trigger {
+			return e.Draws
+		}
+	}
+	return false
 }
 
 // info is l as a chain trap reads it.
@@ -155,26 +179,42 @@ func (g *Game) announce(l *link, depth int) {
 	g.emit(Event{Player: l.controller, Type: EvChain, Card: &c, Detail: string(l.kind), Trigger: l.trigger, Link: depth})
 }
 
-// firableChainTraps lists, in ascending zone order, answerer's set traps that may answer top:
-// face down, set in an earlier turn, with a loaded opp_effect effect whose gate is open. A side
-// never answers its own link, and nothing fires after game over or without ChainTrapEffects.
+// firableChainTraps lists, in ascending zone order, answerer's set traps that may answer top
+// (chainTrapTrigger). A side never answers its own link, and nothing fires after game over.
 func (g *Game) firableChainTraps(answerer PlayerID, top *link) []int {
-	ce, ok := g.effects.(ChainTrapEffects)
-	if !ok || g.over || top.controller == answerer {
+	if g.over || top.controller == answerer {
 		return nil
 	}
-	info := top.info()
 	var zones []int
-	for z, s := range g.spells[answerer] {
-		if s == nil || !s.FaceDown || s.SetTurn == g.turn || !s.Card.HasTrigger(TriggerOppEffect) || !g.effects.Handles(s.Card.ID) {
-			continue
-		}
-		api := effectAPI{g: g, hook: hookTrapGate, owner: answerer, card: s.Card, slot: -1, trigger: TriggerOppEffect}
-		if ce.CanTriggerChain(api, answerer, s.Card, info) {
+	for z := range g.spells[answerer] {
+		if g.chainTrapTrigger(answerer, z, top) != "" {
 			zones = append(zones, z)
 		}
 	}
 	return zones
+}
+
+// chainTrapTrigger is the trigger answerer's zone z fires with against top, "" when it cannot
+// answer: a trap face down, set in an earlier turn, with a loaded script and an open gate for
+// opp_effect (any link, ChainTrapEffects) or opp_draw_effect (a link whose line draws,
+// DrawChainTrapEffects; EFX-086). A card holding both is one option and fires as opp_effect when
+// that gate is open, else as opp_draw_effect.
+func (g *Game) chainTrapTrigger(answerer PlayerID, z int, top *link) string {
+	s := g.spells[answerer][z]
+	if s == nil || !s.FaceDown || s.SetTurn == g.turn || !g.effects.Handles(s.Card.ID) {
+		return ""
+	}
+	gate := func(trigger string, can func(EffectAPI, PlayerID, Card, LinkInfo) bool) bool {
+		api := effectAPI{g: g, hook: hookTrapGate, owner: answerer, card: s.Card, slot: -1, trigger: trigger}
+		return can(api, answerer, s.Card, top.info())
+	}
+	if ce, ok := g.effects.(ChainTrapEffects); ok && s.Card.HasTrigger(TriggerOppEffect) && gate(TriggerOppEffect, ce.CanTriggerChain) {
+		return TriggerOppEffect
+	}
+	if de, ok := g.effects.(DrawChainTrapEffects); ok && top.draws() && s.Card.HasTrigger(TriggerOppDrawEffect) && gate(TriggerOppDrawEffect, de.CanTriggerDrawChain) {
+		return TriggerOppDrawEffect
+	}
+	return ""
 }
 
 // handWindow reports whether answerer may still answer the top link from the hand (RUL-030): its hand is
@@ -236,16 +276,23 @@ func (g *Game) answerChain(id string) {
 		return
 	}
 	z, _ := strconv.Atoi(zs)
+	below := g.chain[len(g.chain)-1]
+	// The trigger is read before the reveal, while the gates see what the window saw.
+	trigger := g.chainTrapTrigger(answerer, z, below)
+	if trigger == "" {
+		trigger = TriggerOppEffect
+	}
 	s := g.spells[answerer][z]
 	s.FaceDown = false
 	c := s.Card
 	g.emit(Event{Player: answerer, Type: EvTrap, Card: &c, Zone: zs})
-	below := g.chain[len(g.chain)-1]
-	g.push(&link{kind: linkTrap, controller: answerer, card: c, trigger: TriggerOppEffect, slot: -1, zone: z,
+	g.push(&link{kind: linkTrap, controller: answerer, card: c, trigger: trigger, slot: -1, zone: z,
 		resolve: func(g *Game) {
-			g.emit(Event{Player: answerer, Type: EvEffect, Card: &c, Detail: TriggerOppEffect})
-			if ce, ok := g.effects.(ChainTrapEffects); ok {
-				api := effectAPI{g: g, hook: hookTrap, owner: answerer, card: c, slot: -1, trigger: TriggerOppEffect}
+			g.emit(Event{Player: answerer, Type: EvEffect, Card: &c, Detail: trigger})
+			api := effectAPI{g: g, hook: hookTrap, owner: answerer, card: c, slot: -1, trigger: trigger}
+			if de, ok := g.effects.(DrawChainTrapEffects); ok && trigger == TriggerOppDrawEffect {
+				g.applyChainResult(answerer, below, de.OnTriggerDrawChain(api, answerer, c, below.info()), false)
+			} else if ce, ok := g.effects.(ChainTrapEffects); ok && trigger == TriggerOppEffect {
 				g.applyChainResult(answerer, below, ce.OnTriggerChain(api, answerer, c, below.info()), false)
 			}
 			g.spendFiredTrap(answerer, z, s)
@@ -301,6 +348,10 @@ func (g *Game) applyChainResult(owner PlayerID, below *link, res ChainTrapResult
 	}
 	if hand && res.SummonDraw > 0 {
 		g.summonDraw[owner] = summonDraw{turn: g.turn, left: min(res.SummonDraw, maxSummonDraw)}
+	}
+	// The mill lands now, before the answered link resolves, so a draw below reads the new top.
+	if res.OppMill > 0 {
+		g.millTop(other(owner), min(res.OppMill, maxMill))
 	}
 	// The opponent's draw comes after the negate (an empty deck loses, RUL-032; the engine caps
 	// the count). With a negate it waits for the answered link's negate event, so the log reads

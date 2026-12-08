@@ -45,7 +45,7 @@ func TestBorrowedLuckData(t *testing.T) {
 	if c.Name != "Borrowed Luck" || m.NameVI != "Vận May Vay Mượn" || m.Series.Code != "MYT" || m.No != 97 || m.Rarity != "common" || c.Faction != "" || !r.Handles("borrowed_luck") {
 		t.Fatalf("identity %+v meta %+v", c, m)
 	}
-	if !c.IsSpell() || c.Spell != engine.SpellInstant || !slices.Equal(c.Effects, []engine.Effect{{Trigger: "cast", Text: "Draw 1 card. Your opponent heals 2 HP."}}) {
+	if !c.IsSpell() || c.Spell != engine.SpellInstant || !slices.Equal(c.Effects, []engine.Effect{{Trigger: "cast", Text: "Draw 1 card. Your opponent heals 2 HP.", Draws: true}}) {
 		t.Fatalf("kind %q effects %+v", c.Spell, c.Effects)
 	}
 }

@@ -138,6 +138,18 @@ export const FieldSpells: Story = {
 	},
 };
 
+/** The Lá Bẫy rules name Bottomless Well's trigger and what it counts (EFX-086; the same text as docs/HowToPlay.md). */
+export const TrapCards: Story = {
+	args: { defaultTab: "effects" },
+	play: async () => {
+		const dialog = await screen.findByRole("dialog", { name: "Cách chơi" });
+		await waitFor(() => expect(within(dialog).getByRole("heading", { name: "Lá Bẫy" })).toBeVisible());
+		const text = within(dialog).getByTestId("traps").textContent ?? "";
+		await expect(text).toContain("Bottomless Well (Giếng Không Đáy): Khi đối thủ kích hoạt hiệu ứng rút bài hoặc tìm bài");
+		await expect(text).toContain("không tính hiệu ứng chỉ cho bạn rút bài (như Heaven's Bounty, Nullify), lượt rút bài thường, lấy bài từ mộ hay cướp bài trên tay");
+	},
+};
+
 /** The counters section explains counters, Cuối lượt and both cards that use them. */
 export const Counters: Story = {
 	args: { defaultTab: "effects" },
@@ -160,7 +172,7 @@ export const Keywords: Story = {
 		const list = within(dialog).getByRole("list", { name: "Từ khoá" });
 		// Label chips are the direct children of each row's [data-effect]; in-text terms (an explain may name one) sit in the nested body span.
 		const chips = [...list.querySelectorAll("[data-effect] > [data-keyword]")].map((chip) => chip.textContent);
-		await expect(chips).toEqual(["Bị phá:", "Xuống mộ:", "Hiện diện:", "Hiến tế:", "Trả máu:", "Tự huỷ:", "Khiêu khích:", "Bay:", "Tiêu diệt:", "Mỗi lượt:", "Dưới mộ:", "Trên sân:", "Triệu hồi ĐB:", "Triệu hồi thường:", "Khi được Triệu hồi thường:", "Đầu lượt:", "Đầu lượt của đối thủ:", "Cuối lượt:", "Khi tấn công:", "Khi hồi máu:", "Khi quái được gắn bị phá:", "Khi gắn:", "Bất tử:", "Thu hồi:", "Kích hoạt:", "Khi bị tấn công:", "Khi đối thủ Triệu hồi thường:", "Khi đối thủ kích hoạt hiệu ứng:", "Khi quái của bạn bị phá trong chiến đấu:", "Khi quái của bạn bị phá:", "Rời sân:", "Từ tay:", "Khi đối thủ Triệu hồi ĐB:", "Khi đối thủ Triệu hồi lá thứ 3:"]);
+		await expect(chips).toEqual(["Bị phá:", "Xuống mộ:", "Hiện diện:", "Hiến tế:", "Trả máu:", "Tự huỷ:", "Khiêu khích:", "Bay:", "Tiêu diệt:", "Mỗi lượt:", "Dưới mộ:", "Trên sân:", "Triệu hồi ĐB:", "Triệu hồi thường:", "Khi được Triệu hồi thường:", "Đầu lượt:", "Đầu lượt của đối thủ:", "Cuối lượt:", "Khi tấn công:", "Khi hồi máu:", "Khi quái được gắn bị phá:", "Khi gắn:", "Bất tử:", "Thu hồi:", "Kích hoạt:", "Khi bị tấn công:", "Khi đối thủ Triệu hồi thường:", "Khi đối thủ kích hoạt hiệu ứng:", "Khi đối thủ kích hoạt hiệu ứng rút bài hoặc tìm bài:", "Khi quái của bạn bị phá trong chiến đấu:", "Khi quái của bạn bị phá:", "Rời sân:", "Từ tay:", "Khi đối thủ Triệu hồi ĐB:", "Khi đối thủ Triệu hồi lá thứ 3:"]);
 		// Self-destruct lists its five conditions, in the keyword's own order.
 		const conditions = within(dialog).getByRole("list", { name: "Điều kiện Tự huỷ" });
 		await expect([...conditions.querySelectorAll("[data-condition]")].map((item) => item.getAttribute("data-condition"))).toEqual([

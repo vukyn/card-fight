@@ -35,7 +35,7 @@ func TestWeddingCardsData(t *testing.T) {
 	effects := map[string][]engine.Effect{
 		"nine_tusk_elephant": {{Trigger: cards.TriggerEquipAttached, Text: bride}},
 		"nine_spur_rooster": {{Trigger: cards.TriggerEquipAttached, Text: bride},
-			{Trigger: cards.TriggerKill, Text: "When the equipped monster destroys a monster in battle: draw 1 card."}},
+			{Trigger: cards.TriggerKill, Text: "When the equipped monster destroys a monster in battle: draw 1 card.", Draws: true}},
 		"nine_mane_horse": {{Trigger: cards.TriggerEquipAttached, Text: "The equipped monster may attack 1 more time this turn. " + bride}},
 	}
 	for i, id := range giftIDs {

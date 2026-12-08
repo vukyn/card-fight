@@ -324,6 +324,15 @@ describe("describeEvent", () => {
 		expect(describeEvent(ev({ type: "phase_end", detail: "main2" }), 0).kind).toBe("hidden");
 	});
 
+	it("Bottomless Well's trigger reads with its keyword, then each milled card (EFX-086)", () => {
+		const well: Card = { id: "bottomless_well", name: "Bottomless Well", atk: 0, def: 0, type: "trap", effects: [{ trigger: "opp_draw_effect", text: "đối thủ đưa 3 lá trên cùng deck xuống mộ." }] };
+		expect(describeEvent(ev({ type: "trap", player: 1, card: well }), 0).text).toBe("Claude kích hoạt bẫy Bottomless Well");
+		expect(describeEvent(ev({ type: "effect", player: 1, detail: "opp_draw_effect", card: well }), 0, {}, KEYWORDS).text).toBe(
+			"Hiệu ứng Bottomless Well: Khi đối thủ kích hoạt hiệu ứng rút bài hoặc tìm bài: đối thủ đưa 3 lá trên cùng deck xuống mộ.",
+		);
+		expect(describeEvent(ev({ type: "mill", player: 0, card: slime }), 0).text).toBe("Bạn đưa Slime từ deck xuống mộ");
+	});
+
 	it("a self-destruct names its condition from the keyword, or the raw id without keywords", () => {
 		const event = ev({ type: "self_destruct", card: slime, detail: "own_turn_end" });
 		expect(describeEvent(event, 0, {}, KEYWORDS).text).toBe("Slime tự huỷ (cuối lượt của mình)");

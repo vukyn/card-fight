@@ -175,6 +175,14 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v70 (EFX-086): v69 plus the trap trigger opp_draw_effect (Khi đối thủ kích hoạt hiệu ứng
+// rút bài hoặc tìm bài): a set trap answers an opponent's chain link only when that link's effect line carries
+// the card-data label draws: true. can_trigger (optional) and on_trigger (required) are an opp_effect
+// trap's, read-only, with ctx.trigger "opp_draw_effect" and the same ctx.event = { link = ... }; the
+// result takes the opp_effect keys. Plus opp_mill = 1..5 in every chain result (opp_effect,
+// opp_draw_effect, from_hand): the top cards of the trap owner's opponent's deck go to their
+// graveyard before the answered link resolves (a short deck mills what it holds). Bottomless Well.
+
 // Lua API v69 (EFX-078, EFX-079): v68 plus the trap trigger opp_third_summon (Khi đối thủ Triệu hồi
 // lá thứ 3): a set trap answering the third-summon window, which opens for the non-turn player once
 // per turn when the turn player lands their third unit of the turn. A from_hand monster answers the
@@ -2281,13 +2289,13 @@ func thirdSummonResult(v lua.LValue, hand bool) (engine.ThirdSummonResult, error
 }
 
 // chainTrapResult reads what an opp_effect trap's on_trigger returned: a table whose only key is
-// negate = true, a ward ("destroy" or "damage", v39), opp_draw = 1 or 2 (v50), any mix, or an empty
-// table; anything else is an error. A Từ tay monster's result (hand, v64) may also hold
+// negate = true, a ward ("destroy" or "damage", v39), opp_draw = 1 or 2 (v50), opp_mill = 1..5
+// (v70), any mix, or an empty table; anything else is an error. A Từ tay monster's result (hand, v64) may also hold
 // deck_lock = true and summon_draw = 1 or 2; on a trap they are errors.
 func chainTrapResult(v lua.LValue, hand bool) (engine.ChainTrapResult, error) {
-	shape := `{ negate = true }, { ward = "destroy" | "damage" }, { opp_draw = 1 | 2 }, a mix or {}`
+	shape := `{ negate = true }, { ward = "destroy" | "damage" }, { opp_draw = 1 | 2 }, { opp_mill = 1..5 }, a mix or {}`
 	if hand {
-		shape = `{ negate = true }, { ward = "destroy" | "damage" }, { opp_draw = 1 | 2 }, { deck_lock = true }, { summon_draw = 1 | 2 }, a mix or {}`
+		shape = `{ negate = true }, { ward = "destroy" | "damage" }, { opp_draw = 1 | 2 }, { opp_mill = 1..5 }, { deck_lock = true }, { summon_draw = 1 | 2 }, a mix or {}`
 	}
 	bad := fmt.Errorf("must return %s, got %s", shape, v.String())
 	t, ok := v.(*lua.LTable)
@@ -2325,6 +2333,13 @@ func chainTrapResult(v lua.LValue, hand bool) (engine.ChainTrapResult, error) {
 				return
 			}
 			res.OppDraw = n
+		case lua.LString("opp_mill"):
+			n, isNum := val.(lua.LNumber)
+			if !isNum || float64(n) != math.Trunc(float64(n)) || n < 1 || n > 5 {
+				valid = false
+				return
+			}
+			res.OppMill = int(n)
 		case lua.LString("deck_lock"):
 			if !hand || val != lua.LTrue {
 				valid = false

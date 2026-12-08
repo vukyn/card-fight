@@ -23,7 +23,7 @@ func TestWanderingScholarData(t *testing.T) {
 		c.ATK != 1 || c.DEF != 1 || c.Cost != (engine.Cost{}) || !r.Handles("wandering_scholar") {
 		t.Fatalf("card %+v meta %+v", c, m)
 	}
-	want := engine.Effect{Trigger: cards.TriggerPerTurn, Text: "Sacrifice this monster, draw 2 cards."}
+	want := engine.Effect{Trigger: cards.TriggerPerTurn, Text: "Sacrifice this monster, draw 2 cards.", Draws: true}
 	if len(c.Effects) != 1 || c.Effects[0] != want {
 		t.Fatalf("effects %+v, want %+v", c.Effects, want)
 	}

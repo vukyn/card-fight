@@ -1,4 +1,4 @@
-# Card effect Lua API (v69)
+# Card effect Lua API (v70)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -60,6 +60,7 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
 | `attacked` | Khi bị tấn công | `can_trigger` / `on_trigger` | trap only |
 | `opp_summon` | Khi đối thủ Triệu hồi thường | `can_trigger` / `on_trigger` | trap only |
 | `opp_effect` | Khi đối thủ kích hoạt hiệu ứng | `can_trigger` / `on_trigger` | trap only |
+| `opp_draw_effect` | Khi đối thủ kích hoạt hiệu ứng rút bài hoặc tìm bài | `can_trigger` / `on_trigger` | trap only, answers only a link whose line carries `draws: true` (v70, `EFX-086`; load error on monster or spell) |
 | `ally_battle_destroyed` | Khi quái của bạn bị phá trong chiến đấu | `can_trigger` / `on_trigger` | trap only (load error on monster or spell) |
 | `from_hand` | Từ tay | `can_trigger` / `on_trigger` | monster only, runs from the hand (v64, `RUL-030`; load error on a spell or trap) |
 | `opp_special_summon` | Khi đối thủ Triệu hồi ĐB | `on_opp_special_summon` | continuous spell only (v64, `EFX-082`) |
@@ -249,11 +250,17 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
   - `opp_effect`: `{ link = {kind, trigger, controller, card = {id, name, type, faction}} }`, `type`
     `monster` / `spell` / `trap`.
   - `opp_third_summon` (v69, `EFX-078`): `{ kind = "third_summon", count }`, `count` = the turn player's summon count; see **The third-summon window**.
+  - `opp_draw_effect` (v70, `EFX-086`): the same `{ link = ... }` as `opp_effect`. The engine asks the gate only
+    for a link whose effect line is labelled `draws: true` (see **Card-data rules**), so the hooks never see any other
+    link; the label itself is not in `ctx.event`.
   - `ally_battle_destroyed`: `{destroyed = {slot, id, name, faction}, killer = {slot, id, name, faction, atk}}`
     (`atk` = the killer's effective ATK; no `attacker` / `target`). Hooks `hookTrapGate` / `hookTrap`.
 - Two-trigger traps: a trap may list **both** `attacked` and `opp_effect` (the one allowed pair; any other pair or
-  three effects is a load error). One script; `ctx.trigger` says which window fired.
-- Engine: `engine.TrapEffects{CanTrigger, OnTrigger}`, `AttackMod.AttackerATK`,
+  three effects is a load error, so `opp_draw_effect` is always alone). One script; `ctx.trigger` says which window fired.
+  The engine, handed a card with both `opp_effect` and `opp_draw_effect` (no data can load one), lists it once in a
+  chain window and fires it as `opp_effect` when that gate is open, else as `opp_draw_effect`.
+- Engine: `engine.TrapEffects{CanTrigger, OnTrigger}`, `engine.DrawChainTrapEffects{CanTriggerDrawChain,
+  OnTriggerDrawChain}` (v70; absent = no `opp_draw_effect` trap is offered), `AttackMod.AttackerATK`,
   `engine.BattleDestroyTrapEffects{CanTriggerBattleDestroyed, OnTriggerBattleDestroyed}` (absent = no window).
 - Result keys: see **Trap results**.
 
@@ -688,7 +695,15 @@ spent. A negated trap applies nothing.
   right after the `negate` event (via the link's `onNegate`); without, when the trap resolves (normal draw path,
   a draw from an empty deck loses, `RUL-032`). `opp_draw` is not a key of other trap results. Card: Nullify
   (`{ negate = true, opp_draw = 1 }`, no gate).
-- `from_hand` (v64): the `opp_effect` keys, plus two **hand-only** keys (invalid on a set trap, the whole result then
+  - `opp_mill = 1..5` (v70, `EFX-086`, `ChainTrapResult.OppMill`; alone or with any other key; 0, 6, a non-integer or
+    a non-number invalidates the whole result): when the trap's link resolves, the top n cards of the deck of the
+    trap owner's **opponent** go to their graveyard in order, one public `mill` {player, card} each, Xuống mộ fires
+    (the `ctx.mill_opp` path, `Game.millTop`); a short deck mills what it holds and never loses. It lands before the
+    answered link resolves, so a draw below reads the new top. Order inside one result: ward, `deck_lock`,
+    `summon_draw`, `opp_mill`, then `opp_draw`.
+- `opp_draw_effect` (v70): the `opp_effect` keys (`negate`, `ward`, `opp_draw`, `opp_mill`). Card: Bottomless Well
+  (`{ opp_mill = 3 }`, no gate).
+- `from_hand` (v64): the `opp_effect` keys (`opp_mill` included, v70), plus two **hand-only** keys (invalid on a set trap, the whole result then
   counts as `{}`):
   - `deck_lock = true` (`ChainTrapResult.DeckLock`): until the end of the turn in progress the **answered** side
     (the opponent of the hand trap's owner) cannot take a card from its deck into its hand by an effect (every `draw`, `opp_draw`, search, `take_revealed`, a
@@ -696,13 +711,25 @@ spent. A negated trap applies nothing.
     empty deck does not lose. Public `deck_lock` event.
   - `summon_draw = 1 | 2` (`ChainTrapResult.SummonDraw`): until the end of the turn, each Special Summon by the owner's
     opponent draws 1 for the owner, at most that many times (a draw blocked by `deck_lock` still uses one). Other values invalidate the result.
-  - Order inside one result: ward, `deck_lock`, `summon_draw`, then `opp_draw`. Cards: Moth Spirit
+  - Order inside one result: ward, `deck_lock`, `summon_draw`, `opp_mill`, then `opp_draw`. Cards: Moth Spirit
     (`{ negate = true }` against a spell), Hush Crow (`{ deck_lock = true }`), Night Owl (`{ summon_draw = 2 }`).
 - `ally_battle_destroyed`: `destroy = "killer"` (`BattleDestroyResult.DestroyKiller`), `damage = 1..9` (v66, `EFX-091`,
   `BattleDestroyResult.Damage`: effect damage to the trap owner's opponent through `damageFrom`, after the killer's
   destroy when both are set), both, or `{}`. Cards: Promise (`destroy`), Backfire (`damage = 3`).
 
 ## Card-data rules read by the engine (no script)
+
+- `draws: true` on an `effects.list` line (v70, `EFX-086`; `engine.Effect.Draws`): by the line the **activator** (its
+  controller) draws or searches a card from their deck to their hand (`ctx.draw(ctx.owner, …)`, alone or beside a draw
+  for the opponent, `ctx.search`, `ctx.take_revealed`, or a trap / hand-trap result `draw`, `summon_draw`), so an
+  `opp_draw_effect` trap may answer its link (owner decision 2026-12-08). A line by which only the opponent draws
+  (`ctx.draw(1 - ctx.owner, …)` alone, a result `opp_draw`: Heaven's Bounty, Nullify) is not labelled; neither are
+  graveyard to hand, a steal from a hand (`take_random_opp_hand`), `create_card` and the Draw phase. A label on an `on_field`
+  line is a load error (it is never a link). Engine-only: never serialised (no view, `/api/cards`, MCP result or
+  prompt carries it). `TestShippedDrawsLabelsMatchScripts` (`internal/cards`) fails when a script calls a draw or
+  search (outside comments) and no line of its card is labelled, or the reverse, unless `drawsLabelExceptions` names the
+  card with its reason (today `heavens_bounty` and `nullify`: they draw only for the opponent); the check is per card,
+  so with several lines the author labels the right one (29 cards labelled at `EFX-086`).
 
 - `summon_by_tag: <tag>` (monster; `Card.SummonByTag`): never Normal Summoned or Set; enters only through a
   `summon_card` run by a card with that tag. `summon_self`, summon traps and every other special summon refuse it.
@@ -801,6 +828,6 @@ Load errors stop startup, naming the file:
 - trigger on the wrong card type (see the trigger table); `can_cast` without `cast`; `can_activate` without
   `per_turn`; `can_trigger` without a trap effect; `on_heal` / `on_leave` without its trigger or the reverse; `cost`
   without `per_turn` / `from_graveyard` / `cast`; a trap with any trigger pair other than `attacked` + `opp_effect`,
-  or three effects.
+  or three effects; `draws: true` on an `on_field` line (card loader).
 
 Scripts are opened through `os.Root` with bare `.lua` names only (`cards.ValidScriptName`).

@@ -185,10 +185,19 @@ func (a effectAPI) MillOpponent(n int) (int, error) {
 	case g.over:
 		return 0, nil
 	}
-	p := other(a.owner)
+	return g.millTop(other(a.owner), n), nil
+}
+
+// maxMill is the most cards one mill moves (ctx.mill_opp, a chain trap's opp_mill).
+const maxMill = 5
+
+// millTop sends the top n cards of p's deck to p's graveyard in order: one public mill event each,
+// then toGraveyard (Xuống mộ fires). A short deck mills what it holds; milling never loses. It
+// returns the number milled.
+func (g *Game) millTop(p PlayerID, n int) int {
 	milled := 0
 	for range n {
-		if len(g.decks[p]) == 0 {
+		if g.over || len(g.decks[p]) == 0 {
 			break
 		}
 		c := g.decks[p][0]
@@ -197,7 +206,7 @@ func (a effectAPI) MillOpponent(n int) (int, error) {
 		g.toGraveyard(p, c)
 		milled++
 	}
-	return milled, nil
+	return milled
 }
 
 // GraveToDeck takes the oldest monster with id out of the owner's graveyard (the Dưới mộ marks

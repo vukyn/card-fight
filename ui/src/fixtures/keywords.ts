@@ -128,6 +128,12 @@ export const KEYWORDS: Keyword[] = [
     explain: "Lá Bẫy úp: kích hoạt khi đối thủ đưa một hiệu ứng vào chuỗi. Bẫy giải quyết trước hiệu ứng nó đáp lại.",
   },
   {
+    id: "opp_draw_effect",
+    label: "Khi đối thủ kích hoạt hiệu ứng rút bài hoặc tìm bài",
+    color: "keyword.opp_draw_effect",
+    explain: "Lá Bẫy úp: kích hoạt khi đối thủ đưa vào chuỗi một hiệu ứng khiến chính họ rút bài hoặc tìm bài từ deck lên tay. Bẫy giải quyết trước hiệu ứng nó đáp lại. Lượt rút bài thường, lấy bài từ mộ, cướp bài trên tay hay hiệu ứng chỉ cho bạn rút bài không tính.",
+  },
+  {
     id: "ally_battle_destroyed",
     label: "Khi quái của bạn bị phá trong chiến đấu",
     color: "keyword.ally_battle_destroyed",

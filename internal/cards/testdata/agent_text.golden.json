@@ -195,6 +195,17 @@
       "text": ""
     },
     {
+      "id": "bottomless_well",
+      "name": "Bottomless Well",
+      "effects": [
+        {
+          "trigger": "opp_draw_effect",
+          "text": "your opponent sends the top 3 cards of their deck to the graveyard."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "brick_house_pig",
       "name": "Brick House Pig",
       "effects": [],
@@ -2132,6 +2143,12 @@
       "id": "opp_effect",
       "label": "On Opponent's Effect",
       "explain": "Face-down Trap: triggers when the opponent adds an effect to the chain. The trap resolves before the effect it answers.",
+      "conditions": []
+    },
+    {
+      "id": "opp_draw_effect",
+      "label": "On Opponent's Draw Effect",
+      "explain": "Face-down Trap: triggers when the opponent adds to the chain an effect by which they draw, or search a card from their deck to their hand. The trap resolves before the effect it answers. The turn's normal draw, taking a card from the graveyard, stealing from a hand and an effect that only makes you draw do not count.",
       "conditions": []
     },
     {
