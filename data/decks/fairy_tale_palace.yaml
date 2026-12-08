@@ -1,11 +1,8 @@
-# Phe Cổ Tích, Cung điện (CRD-027): the princesses call the Prince, the Prince wakes them. Cinderella fetches
-# Prince Charming on her normal summon; Frog Prince sacrifices itself for him. The Prince revives Sleeping
-# Beauty (6/6, attacks only with a Prince on the field) or Snow White from the graveyard each turn; Grave
-# Calling sends one there from the deck. Fairy Godmother summons a princess from the hand each turn. Snow
-# White fills every empty slot with Dwarfs in defense (Enchanted Castle: +2 DEF), bodies for the Hiến tế.
-# The Evil Queen burns 3 a turn and arms Poisoned Apple; Magic Mirror scales with the faction; Glass Slipper
-# gives Bất tử and +3 ATK on Cinderella. Hiến tế copies: 5 (Godmother x2, Beauty x2, Queen), fed by Dwarfs.
-# Mercenaries: Grave Calling, Wayfinding, Lucky Rummage, Guardian Veil, Gust.
+# Phe Cổ Tích, Cung Điện (CRD-017): the princesses call the Prince (Cinderella, Frog Prince), the Prince
+# revives Sleeping Beauty or Snow White, Fairy Godmother summons a princess from the hand, the Evil Queen
+# burns and arms the Poisoned Apple. Gleaning (faction-less) shuffles the fallen back: the faction's own
+# recycling card, Out of the Wolf's Belly, belongs to the forest tale.
+# CRD-035 (2026-12-09): 24 cards, the core at 2-3 copies, 3 faction-less.
 name: Cổ Tích · Cung Điện
 cards:
   - { id: fairy_godmother, count: 2 }
@@ -14,14 +11,12 @@ cards:
   - { id: prince_charming, count: 2 }
   - { id: sleeping_beauty, count: 2 }
   - { id: snow_white, count: 3 }
-  - { id: frog_prince, count: 3 }
-  - { id: glass_slipper, count: 2 }
+  - { id: frog_prince, count: 2 }
+  - { id: glass_slipper, count: 1 }
   - { id: poisoned_apple, count: 2 }
-  - { id: magic_mirror, count: 3 }
+  - { id: magic_mirror, count: 1 }
   - { id: enchanted_castle, count: 2 }
   # mercenaries
-  - { id: grave_calling, count: 1 }
-  - { id: wayfinding, count: 1 }
+  - { id: gleaning, count: 1 }
   - { id: lucky_rummage, count: 1 }
-  - { id: guardian_veil, count: 1 }
   - { id: gust, count: 1 }

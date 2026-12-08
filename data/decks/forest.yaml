@@ -1,11 +1,8 @@
-# Phe Rừng (CRD-009): sturdy walls (Stone Golem, Dark Elf, Thornbush, Treant), Wolf Pup bringing another
-# from the deck, healers (Forest Guardian, Forest Cleric, Forest Rain, Seed of Life) that feed Sylvan
-# Sovereign's damage, and Binding Roots / Forest Labyrinth / Vine Trap to stop attacks. Sylvan Sovereign
-# (Hiến tế 2), Forest Rain (only castable below full HP) and the control spells are single copies so a
-# hand does not brick on them; Forest Labyrinth is limited to 1 anyway. Mercenaries (no faction) fill.
-# The shared cards (EFX-055, 2026-12-01): Cataclysm resets a board the deck cannot hold (it rebuilds
-# from Wolf Pup, Dark Elf and Stone Golem), Warding Charm survives one burst turn, Grave Calling puts
-# Dark Elf in the graveyard early; a third Shadow Assassin adds pressure.
+# Phe Rừng: a defensive forest that heals and turns the healing into damage (Sylvan Sovereign). Wolf Pups
+# replace themselves, Stone Golem leaves Rubble, Dark Elf climbs back from the graveyard, Treant and Forest
+# Guardian trade bodies for HP; Vine Trap, Binding Roots and Forest Labyrinth hold the attackers off.
+# Acorn Keeper takes a Forest monster back to the hand when destroyed. Cataclysm resets a lost board.
+# CRD-035 (2026-12-09): 25 cards, the core at 2-3 copies, 2 faction-less.
 name: Rừng
 cards:
   - { id: wolf_pup, count: 3 }
@@ -16,17 +13,13 @@ cards:
   - { id: treant, count: 1 }
   - { id: forest_cleric, count: 1 }
   - { id: sylvan_sovereign, count: 1 }
+  - { id: acorn_keeper, count: 2 }
   - { id: ancient_forest, count: 1 }
   - { id: forest_rain, count: 1 }
   - { id: binding_roots, count: 1 }
   - { id: forest_labyrinth, count: 1 }
   - { id: seed_of_life, count: 1 }
   - { id: vine_trap, count: 2 }
-  - { id: cataclysm, count: 1 }
-  - { id: warding_charm, count: 1 }
-  - { id: grave_calling, count: 1 }
   # mercenaries
-  - { id: shadow_assassin, count: 3 }
-  - { id: battle_mage, count: 1 }
-  - { id: lucky_rummage, count: 1 }
+  - { id: cataclysm, count: 1 }
   - { id: gust, count: 1 }

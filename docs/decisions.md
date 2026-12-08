@@ -184,6 +184,18 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-035`
+
+**The 13 shipped decks rebuilt thinner: 24-25 cards, at most 3 faction-less, each with a recycling card.** Raised 2026-12-07 by the owner with `RUL-033` ("build lại deck … deck mỏng thì dễ lấy chủ lực lên hơn, ko cần nhiều đánh thuê"), closed 2026-12-09. Spec with every list: `docs/superpowers/specs/2026-12-09-thin-decks-design.md`.
+
+- **Owner decisions (2026-12-09):** about 24 per deck (22-26), the core at 3 copies; at most 3 mercenaries; each deck its own faction's recycling card (`CRD-034`), Gleaning where it does not fit; the measurement split to `CRD-038`; Eighty-One Tribulations cut but recorded for a rework, not written off (`CRD-039`).
+- **Before / after:** every deck 30 → 24 (dragon, knight, palace, growth, swarm, demons, heaven, pilgrims) or 25 (forest, goblin, fairy_tale_forest, crossbow, water); faction-less cards 2-10 → 0-3 (fairy_tale_forest 0).
+- **Cut first:** the watchlist's bricks and weak cards (Eighty-One Tribulations out; Magic Mirror, Hundred-Knot Bamboo, Bo Chinh, 72 Transformations to 1; Heavenly Soldier, White Dragon Horse to 2), then pure bodies and filler mercenaries (Shadow Assassin, Battle Mage, Ancient Guardian, Grave Calling, Fortune Reading, Arcane Ward, Iron Sword, Wayfinding where one environment is run, Sealing Rune, Warding Charm, Blood Resurrection). Kept where they fill a gap: Gust, Lucky Rummage, Guardian Veil, Cataclysm, Nullify, Slime, Gleaning.
+- **Recycling in:** Hatchery Keeper ×2 (dragon), Acorn Keeper ×2 (forest), Goblin Shaman ×2 + Scavenge (goblin), Knight Chaplain ×2 + Oath of Two Blades (knight), Out of the Wolf's Belly ×2 (fairy_tale_forest), Turtle Claw (crossbow ×2, growth, swarm), Book of Life and Death (the three Tây Du decks), Gleaning (palace, crossbow, pilgrims). The palace keeps Prince Charming as its own way back; water keeps Đền Hùng.
+- **Builder's calls:** deck-pulling chains keep their copies (Wolf Pup 3, Baby Goblin 3, the pigs 3/2/3, Dragon Egg 3, Squire 3); Goblin runs no Gust (Goblin Village removes a Spell/Trap).
+- **Guards:** `TestShippedDeckShape` (`internal/cards/deck_shape_test.go`: each deck's exact size, 22-26, at most 3 faction-less, a recycling card); `TestDeckExpansionOrderUnchanged` re-pinned for the four BAS decks; `TestShippedDataLoads` accepts 22-26. Every YAML header rewritten to its list.
+- **Moved:** `docs/card-watchlist.md` copy counts and the closed "no recycling" gap; `docs/factions/shared.md` § Recycling numbers (Acorn Keeper 41, Gleaning 77, Oath 52) and two deck-size notes. Not touched: the agent's lessons, which still name old copy counts until it plays.
+
 ## `CRD-037`
 
 **Three recycling cards on the engine as it was: Goblin Shaman, Knight Chaplain, Out of the Wolf's Belly.** Raised 2026-12-08 out of `CRD-034`, closed 2026-12-09. Spec: `docs/superpowers/specs/2026-12-09-recycling-three-design.md`. No engine or Lua API change.

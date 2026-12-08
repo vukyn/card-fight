@@ -1,28 +1,23 @@
-# Phe Tây Du, Thầy trò thỉnh kinh (CRD-026): Tang Sanzang (0/4, Khiêu khích) draws the attacks and gives Sun
-# Wukong, Zhu Bajie and Sha Wujing +2 ATK; White Dragon Horse needs him on the field. Golden Headband takes 2 ATK
-# off the opponent's best attacker and locks it while Tang stands. Sha Wujing draws when destroyed; 72
-# Transformations cancels an attack on a Tây Du monster. Ruyi Jingu Bang and
-# Peach of Immortality pay off on Wukong; Eighty-One Tribulations turns the losses into cards. Hiến tế copies: 3
-# (Wukong x2, Bajie). Mercenaries: Wayfinding (fetches Flower-Fruit Mountain), Guardian Veil, Lucky Rummage,
-# and three bodies with no cost (CRD-030): Slime x2 (sacrifice fodder for Wukong / Bajie), Battle Mage (a 5 DEF wall).
-# CRD-030 cut Flowing Sand River x2 and one Golden Headband (weak in play, the agent's lessons).
+# Phe Tây Du, Thầy trò thỉnh kinh (CRD-026): Tang Sanzang (0/4, Khiêu khích) draws the attacks and gives
+# Sun Wukong, Zhu Bajie and Sha Wujing +2 ATK; White Dragon Horse needs him on the field. Golden Headband
+# weakens the best attacker; Ruyi Jingu Bang and Peach of Immortality pay off on Wukong. Book of Life and
+# Death returns the fallen to the hand, Gleaning shuffles them back. Slime is sacrifice fodder.
+# CRD-035 (2026-12-09): 24 cards, the core at 2-3 copies, 3 faction-less.
 name: Tây Du · Thầy Trò Thỉnh Kinh
 cards:
   - { id: tang_sanzang, count: 3 }
   - { id: sun_wukong, count: 2 }
   - { id: zhu_bajie, count: 1 }
   - { id: sha_wujing, count: 3 }
-  - { id: white_dragon_horse, count: 3 }
-  - { id: heavenly_soldier, count: 3 }
+  - { id: white_dragon_horse, count: 2 }
+  - { id: heavenly_soldier, count: 2 }
   - { id: golden_headband, count: 1 }
   - { id: ruyi_jingu_bang, count: 2 }
   - { id: peach_of_immortality, count: 2 }
-  - { id: seventy_two_transformations, count: 2 }
-  - { id: eighty_one_tribulations, count: 1 }
+  - { id: seventy_two_transformations, count: 1 }
   - { id: flower_fruit_mountain, count: 1 }
+  - { id: book_of_life_and_death, count: 1 }
   # mercenaries
-  - { id: wayfinding, count: 1 }
-  - { id: guardian_veil, count: 1 }
+  - { id: gleaning, count: 1 }
+  - { id: slime, count: 1 }
   - { id: lucky_rummage, count: 1 }
-  - { id: slime, count: 2 }
-  - { id: battle_mage, count: 1 }

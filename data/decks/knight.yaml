@@ -1,11 +1,8 @@
-# Phe Hiệp sĩ (CRD-009): cost-free bodies (Squire, Knight's Page, Cavalier) that grow into the Hiến tế 1
-# knights: a Squire with 2 counters becomes Elite Swordsman or Dark Knight from the hand or the deck,
-# so those stay in the deck as targets. Knight Commander (needs one Elite Swordsman and one Dark Knight
-# sacrificed, never Triệu hồi ĐB), Knighting Ceremony (needs a Squire) and Declaration of War are single
-# copies so a hand does not brick on them. Mercenaries (no faction) fill the curve.
-# The shared cards (EFX-055, 2026-12-01): Blood Resurrection brings back Elite Swordsman and Dark Knight
-# together (Knight Commander's two sacrifices), Arcane Ward guards Dark Knight, Fortune Reading digs
-# without a discard, Guardian Veil keeps a Squire alive until it grows.
+# Phe Hiệp sĩ: Squires grow Good or Evil counters and evolve into Elite Swordsman / Dark Knight; Knight's
+# Page brings a Squire when destroyed; Cavalier breaks walls. Knight Commander lands with both epics, or
+# earlier through Oath of Two Blades. Knight Chaplain shuffles a fallen Knight back and, for an epic, calls a
+# Squire.
+# CRD-035 (2026-12-09): 24 cards, the core at 2-3 copies, 2 faction-less.
 name: Hiệp sĩ
 cards:
   - { id: squire, count: 3 }
@@ -14,16 +11,12 @@ cards:
   - { id: elite_swordsman, count: 2 }
   - { id: dark_knight, count: 2 }
   - { id: knight_commander, count: 1 }
+  - { id: knight_chaplain, count: 2 }
+  - { id: oath_of_two_blades, count: 1 }
   - { id: knights_shield, count: 1 }
   - { id: knighting_ceremony, count: 1 }
   - { id: knights_challenge, count: 2 }
   - { id: declaration_of_war, count: 1 }
-  - { id: blood_resurrection, count: 1 }
-  - { id: arcane_ward, count: 1 }
-  - { id: fortune_reading, count: 1 }
-  - { id: guardian_veil, count: 1 }
   # mercenaries
-  - { id: shadow_assassin, count: 3 }
-  - { id: slime, count: 1 }
-  - { id: battle_mage, count: 2 }
   - { id: gust, count: 1 }
+  - { id: guardian_veil, count: 1 }

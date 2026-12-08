@@ -166,9 +166,11 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-032` | done | Card numbers run faction by faction inside each series (engine.Factions order, faction-less last), YAML in number order, and the catalog and deck builder gained a Series filter, closed 2026-12-06 |
 | `CRD-033` | done | Ancient Forest (BAS 29) was a bare +1 ATK for Forest on both fields; now your Forest monsters +1 ATK / +2 DEF and each of your heals 1 more (environment `heal_bonus`), closed 2026-12-06; unmeasured in play |
 | `CRD-034` | done | Recycling cards: 10 fixed 2026-12-08 (one way back from the graveyard per faction, plus Gleaning and Oath of Two Blades), all shipped by 2026-12-09 (`EFX-092`, `EFX-093`, `CRD-037`); the 4 decks that lacked one still need them added (`CRD-035`) |
-| `CRD-035` | open | Rebuild the shipped decks for the 20-30 rule (`RUL-033`): thinner, few mercenaries |
+| `CRD-035` | done | The 13 shipped decks rebuilt thinner, closed 2026-12-09: 24-25 cards (was 30), at most 3 faction-less (was 2-10), each with a recycling card; Eighty-One Tribulations cut (rework `CRD-039`); measuring them is `CRD-038` |
 | `CRD-036` | open | Stall / wall decks have no answer to burn and pings (Battle Mage, Nightmare Room: a ping for 3); nothing designed |
 | `CRD-037` | done | Goblin Shaman (BAS 25), Knight Chaplain (BAS 53) and Out of the Wolf's Belly (MYT 92) shipped on the engine as it was, with art, closed 2026-12-09; Goblin Rally's id list gained the Shaman |
+| `CRD-038` | open | Measure the 13 thinner decks of `CRD-035` (about 10 games each, one pilot, the `CRD-030` method) |
+| `CRD-039` | open | Rework Eighty-One Tribulations (dead in play, no deck runs it since `CRD-035`) |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -327,17 +329,23 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-12-05 out of `CRD-028` for Barren Waste / Đồng Hoang (environment, no aura: the side with more monsters cannot attack; at the end of a turn with equal counts it destroys itself). `attacks_locked` (Forest Labyrinth, `RUL-015`) is a fixed lock on the opponent.
       → `internal/engine/`, `docs/mechanics.md`.
 
-- [ ] `CRD-035` **The shipped decks are built for exactly 30 cards with many mercenaries.**
-      Raised 2026-12-07 by the owner with `RUL-033`: "build lại deck … deck mỏng thì dễ lấy chủ lực lên hơn, ko cần nhiều đánh thuê". `RUL-033` shipped 2026-12-07, so the decks may now hold 20-30 cards.
-      **To do:** rebuild the 13 shipped decks (`data/decks/*.yaml`) thinner, each core card at 2-3 copies, few faction-less cards; keep one deck per play style. Watch the cards in `docs/card-watchlist.md` while cutting (brick cards are the first to go). Then measure: the `CRD-030` plan (about 10 games, one pilot) applies to each changed deck.
-      → `data/decks/*.yaml`, `internal/cards` (deck pins), `docs/factions/*.md` (deck lists).
-
 - [ ] `CRD-036` **A stall / wall deck has no answer to burn and pings.**
       Raised 2026-12-08 out of `CRD-025`, when the owner chose "give stall decks an answer" over changing Battle Mage ("không đổi lá"). Nothing designed, nothing measured.
       **The evidence** is `CRD-025`'s: one bo3 game (`runs/20261201-233157`, 26 turns) won by Battle Mage pings alone, 17 activations, 34 damage, against Taunt walls that never let an attack through. Since then the burn cards of `CRD-028` shipped (Ember Imp, Fireball, Volcanic Burst, Bitter Fruit, Backfire, Nightmare Room), and with Nightmare Room (`EFX-089`) each Battle Mage ping deals 3.
       **Today's answers:** Warding Charm stops a turn of damage; Sealing Rune / Nullify negate one activation; Silencing Seal and Royal Edict (`EFX-080`) turn monster effects off for a while; Gust and Typhoon remove a Nightmare Room or Bitter Fruit. None is a lasting answer a wall deck runs for this.
       **Open:** what the answer is (a card for the wall factions, a faction-less one, or a rule), designed with the `card-design` skill (story first, register check in `docs/card-design.md`), then measured in play against a Battle Mage + burn deck.
       → `docs/card-design.md`, `docs/card-watchlist.md`, `docs/factions/*.md`, `data/cards/`.
+
+- [ ] `CRD-038` **The thinner shipped decks of `CRD-035` are not measured.**
+      Raised 2026-12-09 out of `CRD-035`, when the owner split the measurement from the rebuild. The 13 decks went from 30 cards (2-10 faction-less) to 24-25 (0-3), and each now runs a recycling card; no game has been played with them.
+      **To do:** the `CRD-030` method per changed deck: about 10 games, one pilot (Claude), win rate read from `agent/lessons/games.md` against the deck's record before 2026-12-09; a deck under 35% gets a list change (watch `docs/card-watchlist.md`), the rest keep their lists.
+      ⚠️ Games before 2026-12-09 were played with the 30-card lists: do not count them as the new decks'.
+      → `agent/lessons/games.md`, `data/decks/*.yaml`, `docs/card-watchlist.md`.
+
+- [ ] `CRD-039` **Eighty-One Tribulations is dead in play and no deck runs it.**
+      Raised 2026-12-09 by the owner when `CRD-035` cut it from `tay_du_pilgrims` and `tay_du_demons`: "ghi nhận lại để tối ưu chứ ko phải lá chết luôn của phe". It needs 9 own Tây Du monsters destroyed to draw 3; the lessons saw 1 counter in g25 and 6 in g26 (`docs/card-watchlist.md`).
+      **To do:** rework it with the `card-design` skill (register check), e.g. a smaller threshold with a smaller reward or a counter on any own monster destroyed; then put it back in a Tây Du deck and measure.
+      → `data/cards/myt.yaml`, `data/cards/effects/eighty_one_tribulations.lua`, `docs/card-watchlist.md`.
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.
