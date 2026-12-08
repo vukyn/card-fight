@@ -5,6 +5,7 @@ import (
 
 	"github.com/vukyn/card-fight/internal/cards"
 	"github.com/vukyn/card-fight/internal/engine"
+	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
 // EFX-089: Nightmare Room (MYT 111) adds 1 to each effect damage the opponent takes while it stands.
@@ -49,4 +50,42 @@ func TestNightmareRoomRaisesVolcanicBurst(t *testing.T) {
 		dmg[1].Player != 1 || dmg[1].Amount != 1 || dmg[1].Card == nil || dmg[1].Card.ID != "nightmare_room" {
 		t.Fatalf("damage events %+v, want 5 from volcanic_burst then 1 from nightmare_room", dmg)
 	}
+}
+
+// Lua API v68: a script reads ctx.damage's total, the Room's extra included. The probe deals 2
+// (3 lost under the Room), then deals what the first call returned: 3 more plus 1, 7 in all.
+func TestNightmareRoomDamageReturnSeenByScript(t *testing.T) {
+	src := "function on_cast(ctx)\n  local n = ctx.damage(2)\n  ctx.damage(n)\nend\n"
+	meta := map[string]cards.CardMeta{"burner": {Effects: &cards.EffectsMeta{Script: "s.lua", Triggers: []string{cards.TriggerCast}}}}
+	r, err := Load(writeScript(t, "s.lua", src), meta, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	room, _ := loadReal(t)
+	burner := engine.Card{ID: "burner", Name: "Burner", Type: engine.CardTypeSpell, Spell: engine.SpellInstant,
+		Effects: []engine.Effect{{Trigger: cards.TriggerCast, Text: "x"}}}
+	rules := engine.DefaultRuleset()
+	rules.StartHand, rules.MaxHand = 9, 12
+	rules.DeckMin, rules.DeckMax = 10, 10
+	var d0 []engine.Card
+	for range 5 {
+		d0 = append(d0, room["nightmare_room"], burner)
+	}
+	for seed := int64(1); seed < 500; seed++ {
+		g, err := engine.New(rules, [2][]engine.Card{d0, cardsOf(pad, 10)}, seed, engine.WithEffects(r))
+		if err != nil {
+			t.Fatal(err)
+		}
+		enginetest.Start(t, g)
+		if g.Current() != 0 || handOf(g, 0, "nightmare_room") < 0 || handOf(g, 0, "burner") < 0 {
+			continue
+		}
+		playHand(t, g, 0, "nightmare_room", "cast:%d")
+		playHand(t, g, 0, "burner", "cast:%d")
+		if hp := g.View(0).Opponent.HP; hp != rules.StartHP-7 {
+			t.Fatalf("opponent hp %d, want %d (3, then the returned 3 plus 1)", hp, rules.StartHP-7)
+		}
+		return
+	}
+	t.Fatal("no seed deals both cards to the first player")
 }

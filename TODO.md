@@ -114,7 +114,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-086` | open | A trap trigger on the opponent's draw or search effect (Bottomless Well) |
 | `EFX-087` | done | `ctx.discard_hand(player)` (Lua API v62) empties a hand into the graveyard; Clean Slate ships (MYT 98: both discard, each redraws as many, max 5), with art, closed 2026-12-07; unmeasured in play |
 | `EFX-088` | done | `ctx.damage` in an instant spell's `on_cast` (Lua API v60), closed 2026-12-07; Fireball ships as BAS 68, Volcanic Burst (pay 2 HP as a cost) as MYT 96 |
-| `EFX-089` | done | Card data `continuous.opp_effect_damage_bonus`: while it stands, each effect damage the opponent takes is followed by that much more as its own damage event (copies stack; battle damage, HP costs and warded hits excluded; no loop), closed 2026-12-08; Nightmare Room ships as MYT 111 |
+| `EFX-089` | done | Card data `continuous.opp_effect_damage_bonus`: while it stands, each effect damage the opponent takes is followed by that much more as its own damage event (copies stack; battle damage, HP costs and warded hits excluded; no loop); Lua API v68: `ctx.damage` / `ctx.lose_hp` return the total HP lost, closed 2026-12-08; Nightmare Room ships as MYT 111 |
 | `EFX-090` | done | Card data `continuous.opp_heal_to_damage`: while it stands, the opponent's heals become damage of what they would gain (damage path, no `heal` event, no `on_heal`), closed 2026-12-07; Bitter Fruit ships as MYT 99 |
 | `EFX-091` | done | An `ally_battle_destroyed` trap may return `damage = 1..9` (Lua API v66); Backfire ships (MYT 109: 3 damage when your monster is destroyed in battle), with art, closed 2026-12-07; unmeasured in play |
 | `RUL-001` | done | Enforce the 5-card hand limit |

@@ -47,9 +47,9 @@ func TestNightmareRoomAddsOneToEffectDamage(t *testing.T) {
 	g := setup(t)
 	putRoom(g, 0, 0)
 	start := len(g.log)
-	// Fireball's 3 lands, then the Room's 1 as its own event; ctx.damage still reports the base.
-	if got := burnAPI(g, 0).Damage(3); got != 3 || g.hp[1] != g.rules.StartHP-4 || g.hp[0] != g.rules.StartHP {
-		t.Fatalf("Damage returned %d, hp %v; want 3 and seat 1 down 4", got, g.hp)
+	// Fireball's 3 lands, then the Room's 1 as its own event; ctx.damage reports the total (v68).
+	if got := burnAPI(g, 0).Damage(3); got != 4 || g.hp[1] != g.rules.StartHP-4 || g.hp[0] != g.rules.StartHP {
+		t.Fatalf("Damage returned %d, hp %v; want 4 and seat 1 down 4", got, g.hp)
 	}
 	if got, want := roomDamage(g.log[start:]), []string{"1:3:fireball", "1:1:nightmare_room"}; !slices.Equal(got, want) {
 		t.Fatalf("damage events %v, want %v", got, want)
@@ -224,8 +224,8 @@ func TestNightmareRoomOpponentSelfDamage(t *testing.T) {
 	ctrl := PlayerID(1)
 	api := effectAPI{g: g, hook: hookTurnStart, owner: 1, slot: 0, trigger: TriggerControllerTurnStart, controller: &ctrl, card: Card{ID: "molten_giant"}}
 	start := len(g.log)
-	if got := api.LoseHP(2); got != 2 || g.hp[1] != g.rules.StartHP-3 {
-		t.Fatalf("LoseHP %d, hp %d; want 2 reported and 3 lost", got, g.hp[1])
+	if got := api.LoseHP(2); got != 3 || g.hp[1] != g.rules.StartHP-3 {
+		t.Fatalf("LoseHP %d, hp %d; want 3 reported and lost", got, g.hp[1])
 	}
 	if got, want := roomDamage(g.log[start:]), []string{"1:2:molten_giant", "1:1:nightmare_room"}; !slices.Equal(got, want) {
 		t.Fatalf("damage events %v, want %v", got, want)
@@ -244,5 +244,44 @@ func TestNightmareRoomRaisesBitterFruit(t *testing.T) {
 	}
 	if got, want := roomDamage(g.log[start:]), []string{"1:4:bitter_fruit", "1:1:nightmare_room"}; !slices.Equal(got, want) {
 		t.Fatalf("damage events %v, want %v", got, want)
+	}
+}
+
+// Lua API v68: ctx.damage returns the total HP the opponent lost, every Room's extra included;
+// 0 when a ward stopped the base.
+func TestNightmareRoomDamageReturnsTotal(t *testing.T) {
+	for _, c := range []struct {
+		name  string
+		rooms int
+		ward  bool
+		want  int
+	}{
+		{"one room", 1, false, 3},
+		{"two rooms", 2, false, 4},
+		{"warded", 1, true, 0},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			g := setup(t)
+			for z := range c.rooms {
+				putRoom(g, 0, z)
+			}
+			if c.ward {
+				g.setWard(1, WardDamage)
+			}
+			if got := burnAPI(g, 0).Damage(2); got != c.want || g.hp[1] != g.rules.StartHP-c.want {
+				t.Fatalf("Damage(2) = %d, hp %d; want %d lost and returned", got, g.hp[1], c.want)
+			}
+		})
+	}
+}
+
+// The return is capped by what HP the opponent had: an extra that ends the game counts only the HP removed.
+func TestNightmareRoomDamageReturnCappedAtHP(t *testing.T) {
+	g := setup(t)
+	putRoom(g, 0, 0)
+	putRoom(g, 0, 1)
+	g.hp[1] = 3
+	if got := burnAPI(g, 0).Damage(2); got != 3 || g.hp[1] != 0 || !g.over {
+		t.Fatalf("Damage(2) = %d, hp %d, over %v; want 3 (all HP) and game over", got, g.hp[1], g.over)
 	}
 }
