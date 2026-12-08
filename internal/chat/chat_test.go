@@ -960,6 +960,17 @@ func TestDescribeGraveToDeck(t *testing.T) {
 	}
 }
 
+// TestDescribeGraveToHand: a graveyard card taken into the hand reads as a sentence naming the public card (EFX-092).
+func TestDescribeGraveToHand(t *testing.T) {
+	m := defaultMatch(t)
+	mai := engine.Card{Name: "Mai An Tiem"}
+	handIdx := 2
+	got, ok := describeEvent(m, match.Entry{Event: engine.Event{Type: engine.EvGraveToHand, Player: m.Agent, Turn: 7, Card: &mai, HandIdx: &handIdx}})
+	if want := "lượt 7 · Claude lấy Mai An Tiem từ mộ lên tay"; !ok || got != want {
+		t.Fatalf("got %q ok=%v, want %q", got, ok, want)
+	}
+}
+
 // TestChatPromptBoardByOwner (AGT-021): the prompt names who "Claude" is and lists each side's
 // field by owner, from the human's view; a face-down card is only counted.
 func TestChatPromptBoardByOwner(t *testing.T) {

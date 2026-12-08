@@ -154,6 +154,10 @@ export function boardEffects(step: Step, you: PlayerId): BoardEffect[] {
 				// It lands at a random place, like a Thu hồi return: `hand_idx`, sent only to its owner (EFX-021).
 				effects.push({ kind: "draw", owner, card: entry.card, handIdx: entry.hand_idx });
 				break;
+			case "grave_to_hand":
+				// A graveyard card taken into the hand (EFX-092) arrives like a searched one: public card, `hand_idx` for its owner only.
+				effects.push({ kind: "draw", owner, card: entry.card, handIdx: entry.hand_idx });
+				break;
 			case "grave_to_deck":
 				if (entry.card) effects.push({ kind: "graveToDeck", owner, card: entry.card });
 				break;
