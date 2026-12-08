@@ -128,7 +128,7 @@ func (g *Game) answerThirdSummon(id string) {
 	g.startChain(&link{kind: linkTrap, controller: answerer, card: c, trigger: TriggerOppThirdSummon, slot: -1, zone: z,
 		resolve: func(g *Game) {
 			g.emit(Event{Player: answerer, Type: EvEffect, Card: &c, Detail: TriggerOppThirdSummon})
-			g.runThirdSummon(answerer, c, TriggerOppThirdSummon, false)
+			g.runThirdSummon(answerer, c, TriggerOppThirdSummon, nil)
 			g.spendFiredTrap(answerer, z, s)
 		},
 		onNegate: func(g *Game) { g.spendFiredTrap(answerer, z, s) },
@@ -140,6 +140,8 @@ func (g *Game) answerThirdSummon(id string) {
 // it, the once-per-turn hand-trap mark is set, and the card starts a chain the turn player may
 // answer. When its link resolves it emits effect (detail from_hand) and applies its result;
 // negated, it does nothing. An index that no longer holds a Từ tay monster does nothing.
+// The card is remembered by its graveyard index (a Dưới mộ source, kept aligned by dropGraveMark
+// while the link holds it), so summon_self revives exactly this copy.
 func (g *Game) answerThirdSummonHand(answerer PlayerID, is string) {
 	i, err := strconv.Atoi(is)
 	hand := g.hands[answerer]
@@ -148,28 +150,37 @@ func (g *Game) answerThirdSummonHand(answerer PlayerID, is string) {
 	}
 	c := hand[i]
 	g.hands[answerer] = slices.Delete(slices.Clone(hand), i, i+1)
+	// -1 when the card vanished on the way (a created card): summon_self then finds nothing.
+	gs := &graveSource{owner: answerer, idx: -1, card: c}
+	if !c.Created {
+		gs.idx = len(g.discard[answerer])
+	}
+	g.graveSrcs = append(g.liveGraveSrcs(), gs)
 	g.toGraveyard(answerer, c)
 	g.emit(Event{Player: answerer, Type: EvHandTrap, Card: &c})
 	g.handTrapUsed[answerer] = true
-	g.startChain(&link{kind: linkHand, controller: answerer, card: c, trigger: TriggerFromHand, slot: -1, zone: -1,
+	g.startChain(&link{kind: linkHand, controller: answerer, card: c, trigger: TriggerFromHand, slot: -1, zone: -1, grave: gs,
 		resolve: func(g *Game) {
 			g.emit(Event{Player: answerer, Type: EvEffect, Card: &c, Detail: TriggerFromHand})
-			g.runThirdSummon(answerer, c, TriggerFromHand, true)
+			g.runThirdSummon(answerer, c, TriggerFromHand, gs)
 		},
 	})
 }
 
 // runThirdSummon runs owner's card c's third-summon hook and applies its result: for a hand card
-// (hand) sacrifice_board, then summon_self, then opp_token; for a trap sacrifice_board, then
-// destroy_summoned. A key the card's kind may not return is ignored; an error applies nothing.
-func (g *Game) runThirdSummon(owner PlayerID, c Card, trigger string, hand bool) {
+// (grave, its graveyard copy, is set) sacrifice_board, then summon_self, then opp_token; for a trap
+// sacrifice_board, then destroy_summoned. An error, or a key the card's kind may not return
+// (destroy_summoned on a hand card, summon_self or opp_token on a trap), refuses the whole result:
+// nothing applies.
+func (g *Game) runThirdSummon(owner PlayerID, c Card, trigger string, grave *graveSource) {
 	te, ok := g.effects.(ThirdSummonEffects)
 	if !ok || g.over {
 		return
 	}
 	api := effectAPI{g: g, hook: hookTrap, owner: owner, card: c, slot: -1, trigger: trigger}
 	res, err := te.OnTriggerThirdSummon(api, owner, c, g.thirdSummonInfo())
-	if err != nil {
+	hand := grave != nil
+	if err != nil || (hand && res.DestroySummoned) || (!hand && (res.SummonSelf || res.OppToken != "")) {
 		return
 	}
 	if res.SacrificeBoard {
@@ -177,7 +188,7 @@ func (g *Game) runThirdSummon(owner PlayerID, c Card, trigger string, hand bool)
 	}
 	if hand {
 		if res.SummonSelf {
-			g.summonFromGrave(owner, c)
+			g.summonFromGrave(grave)
 		}
 		if res.OppToken != "" {
 			g.giveOppToken(owner, res.OppToken, res.OppTokenCard)
@@ -225,16 +236,14 @@ func (g *Game) sacrificeBoard(owner PlayerID) {
 	}
 }
 
-// summonFromGrave Special Summons owner's card c from owner's graveyard (its newest copy) to
-// owner's first free slot in attack stance. Nothing happens when it is no longer there, the field
-// is full or the card may not be special-summoned there.
-func (g *Game) summonFromGrave(owner PlayerID, c Card) {
+// summonFromGrave Special Summons the graveyard card gs names to its owner's first free slot in
+// attack stance. Nothing happens when that copy is no longer there, the field is full or the card
+// may not be special-summoned there.
+func (g *Game) summonFromGrave(gs *graveSource) {
+	owner, i := gs.owner, gs.idx
 	free := g.freeSlots(owner)
-	i := len(g.discard[owner]) - 1
-	for i >= 0 && g.discard[owner][i].ID != c.ID {
-		i--
-	}
-	if g.over || len(free) == 0 || i < 0 || g.specialSummonRefusal(owner, g.discard[owner][i], nil) != "" {
+	if g.over || len(free) == 0 || i < 0 || i >= len(g.discard[owner]) || g.discard[owner][i].ID != gs.card.ID ||
+		g.specialSummonRefusal(owner, g.discard[owner][i], nil) != "" {
 		return
 	}
 	card := g.discard[owner][i]
@@ -257,25 +266,17 @@ func (g *Game) giveOppToken(owner PlayerID, id string, tok Card) {
 	g.placeEffectUnit(opp, free[0], StanceAttack, c, "", owner)
 }
 
-// destroySummoned destroys by effect every unit the turn player controls that was summoned this
-// turn, slot order, each re-checked first: an equip's immunity and a destroy ward keep it
-// (destroyByEffect), a Bất tử save keeps it (protect event, the save counted), any other is
-// destroyed. It stops on game over.
+// destroySummoned destroys by effect (destroyByEffect: an equip's immunity and a destroy ward keep
+// a unit, Bất tử never does) every unit the turn player controls that was summoned this turn, slot
+// order, each re-checked first. It stops on game over.
 func (g *Game) destroySummoned() {
 	tp := g.current
 	for _, t := range g.snapshotUnits(func(_ PlayerID, u *Unit) bool { return u.SummonedTurn == g.turn }, tp) {
 		if g.over {
 			return
 		}
-		if g.fields[t.p][t.slot] != t.u {
-			continue
+		if g.fields[t.p][t.slot] == t.u {
+			g.destroyByEffect(t.p, t.slot)
 		}
-		if !g.effectImmune(t.p, t.slot) && !g.destroyWarded(t.p) && g.effectiveUndying(t.p, t.slot) > t.u.UndyingUsed {
-			t.u.UndyingUsed++
-			c, slot := t.u.Card, t.slot
-			g.emit(Event{Player: t.p, Type: EvProtect, Card: &c, Slot: &slot})
-			continue
-		}
-		g.destroyByEffect(t.p, t.slot)
 	}
 }

@@ -351,8 +351,8 @@ func TestThirdSummonHandAnswer(t *testing.T) {
 }
 
 // TestThirdSummonTrapDestroysThisTurnsSummons: a set trap answers with destroy_summoned: every
-// unit the turn player controls summoned this turn is destroyed by effect (Bất tử saves one);
-// older units stay.
+// unit the turn player controls summoned this turn is destroyed by effect, Bất tử included (it
+// never stops an effect destroy); older units stay.
 func TestThirdSummonTrapDestroysThisTurnsSummons(t *testing.T) {
 	g, f, _ := thirdGame(t, 1)
 	g.spells[1][0] = &SpellSlot{Card: starsTrap(), EquipTo: -1, FaceDown: true, SetTurn: 1}
@@ -385,22 +385,28 @@ func TestThirdSummonTrapDestroysThisTurnsSummons(t *testing.T) {
 			left = append(left, u.Card.ID)
 		}
 	}
-	if !reflect.DeepEqual(left, []string{"owl", "old", "brave"}) {
-		t.Fatalf("seat 0 field %v, want owl, old, brave", left)
+	if !reflect.DeepEqual(left, []string{"owl", "old"}) {
+		t.Fatalf("seat 0 field %v, want owl, old", left)
 	}
-	if n := len(eventsOf(evs, EvProtect)); n != 1 {
-		t.Fatalf("%d protect events, want 1", n)
+	if n := len(eventsOf(evs, EvProtect)); n != 0 {
+		t.Fatalf("%d protect events, want 0", n)
 	}
-	if n := len(eventsOf(evs, EvDestroy)); n < 3 {
-		t.Fatalf("%d destroy events, want the 3 tokens", n)
+	var destroyed []string
+	for _, e := range eventsOf(evs, EvDestroy) {
+		if e.Zone == "" {
+			destroyed = append(destroyed, e.Card.ID)
+		}
+	}
+	if !reflect.DeepEqual(destroyed, []string{"brave", "imp_token", "imp_token", "imp_token"}) {
+		t.Fatalf("destroyed %v, want brave and the 3 tokens", destroyed)
 	}
 	if g.spells[1][0] != nil || !slices.ContainsFunc(g.discard[1], func(c Card) bool { return c.ID == "stars" }) {
 		t.Fatalf("trap not spent: zone %v graveyard %v", g.spells[1][0], g.discard[1])
 	}
 }
 
-// TestThirdSummonKeysRefusedElsewhere: the hand-only keys do nothing on a trap's link,
-// destroy_summoned does nothing on a hand link, and a result with an error applies nothing.
+// TestThirdSummonKeysRefusedElsewhere: a hand-only key on a trap's link, or destroy_summoned on a
+// hand link, refuses the whole result (its valid keys too); a result with an error applies nothing.
 func TestThirdSummonKeysRefusedElsewhere(t *testing.T) {
 	board := func(g *Game) []string {
 		var out []string
@@ -414,11 +420,11 @@ func TestThirdSummonKeysRefusedElsewhere(t *testing.T) {
 		return out
 	}
 
-	// A trap returning summon_self and opp_token.
+	// A trap returning sacrifice_board (valid) with opp_token (hand only): the whole result is refused.
 	g, f, _ := thirdGame(t, 1)
 	g.spells[1][0] = &SpellSlot{Card: starsTrap(), EquipTo: -1, FaceDown: true, SetTurn: 1}
 	f.result = func(Card, LinkInfo) (ThirdSummonResult, error) {
-		return ThirdSummonResult{SummonSelf: true, OppToken: "star_token", OppTokenCard: starToken()}, nil
+		return ThirdSummonResult{SacrificeBoard: true, OppToken: "star_token", OppTokenCard: starToken()}, nil
 	}
 	summonToken(t, g, 0, 4)
 	summonToken(t, g, 0, 5)
@@ -430,10 +436,26 @@ func TestThirdSummonKeysRefusedElsewhere(t *testing.T) {
 		t.Fatalf("board %v, want %v unchanged", got, before)
 	}
 
-	// A hand card returning destroy_summoned.
+	// A trap returning destroy_summoned (valid) with summon_self (hand only).
+	g, f, _ = thirdGame(t, 1)
+	g.spells[1][0] = &SpellSlot{Card: starsTrap(), EquipTo: -1, FaceDown: true, SetTurn: 1}
+	f.result = func(Card, LinkInfo) (ThirdSummonResult, error) {
+		return ThirdSummonResult{DestroySummoned: true, SummonSelf: true}, nil
+	}
+	summonToken(t, g, 0, 4)
+	summonToken(t, g, 0, 5)
+	mustApply(t, g, 0, "activate:field:0")
+	before = board(g)
+	mustApply(t, g, 1, "choose:trap:0")
+	skipChain(t, g)
+	if got := board(g); !reflect.DeepEqual(got, before) {
+		t.Fatalf("board %v, want %v unchanged", got, before)
+	}
+
+	// A hand card returning sacrifice_board and summon_self (valid) with destroy_summoned (trap only).
 	g, f, _ = thirdGame(t, 1, cometCard())
 	f.result = func(Card, LinkInfo) (ThirdSummonResult, error) {
-		return ThirdSummonResult{DestroySummoned: true}, nil
+		return ThirdSummonResult{SacrificeBoard: true, SummonSelf: true, DestroySummoned: true}, nil
 	}
 	summonToken(t, g, 0, 4)
 	summonToken(t, g, 0, 5)
@@ -473,5 +495,40 @@ func TestThirdSummonKeysRefusedElsewhere(t *testing.T) {
 	skipChain(t, g)
 	if len(f.seen) != 0 || len(f.gates) != 0 {
 		t.Fatalf("third-summon hooks ran in a chain window: gates %+v links %+v", f.gates, f.seen)
+	}
+}
+
+// TestThirdSummonSummonSelfRevivesAnsweringCopy: summon_self revives the answering card itself,
+// not a newer same-id copy that sacrifice_board sent to the graveyard after it.
+func TestThirdSummonSummonSelfRevivesAnsweringCopy(t *testing.T) {
+	answering := cometCard()
+	answering.Printing = "foil"
+	g, f, _ := thirdGame(t, 1, answering)
+	f.result = func(Card, LinkInfo) (ThirdSummonResult, error) {
+		return ThirdSummonResult{SacrificeBoard: true, SummonSelf: true}, nil
+	}
+	fieldCopy := cometCard()
+	fieldCopy.Printing = "normal"
+	g.fields[1][0] = &Unit{Card: fieldCopy, Stance: StanceDefense, SummonedTurn: 1}
+	summonToken(t, g, 0, 4)
+	summonToken(t, g, 0, 5)
+	mustApply(t, g, 0, "activate:field:0")
+	skipChain(t, g)
+	if !isThirdSummon(g.decision) {
+		t.Fatalf("decision %+v", g.decision)
+	}
+	mustApply(t, g, 1, "choose:hand:0")
+	skipChain(t, g)
+	var revived []string
+	for _, u := range g.fields[1] {
+		if u != nil {
+			revived = append(revived, u.Card.ID+":"+u.Card.Printing)
+		}
+	}
+	if !reflect.DeepEqual(revived, []string{"omen:foil"}) {
+		t.Fatalf("seat 1 field %v, want the answering foil omen", revived)
+	}
+	if len(g.discard[1]) != 1 || g.discard[1][0].Printing != "normal" {
+		t.Fatalf("seat 1 graveyard %+v, want only the sacrificed normal copy", g.discard[1])
 	}
 }

@@ -643,7 +643,8 @@ type TrapResult struct {
 // hand card only) puts one token of that id on the opponent's field, OppTokenCard being that token
 // as the effects layer built it (its ID must equal OppToken). DestroySummoned (a trap only)
 // destroys every unit the turn player controls that was summoned this turn. A key on the wrong
-// kind of card is ignored by the engine (the effects layer reports it as a script error).
+// kind of card refuses the whole result: nothing applies (the effects layer reports it as a script
+// error).
 type ThirdSummonResult struct {
 	SacrificeBoard, SummonSelf, DestroySummoned bool
 	OppToken                                    string
