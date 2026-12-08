@@ -182,6 +182,7 @@ should not copy it.
 | a monster that adds a counter to a named spell (Mỗi lượt +1 Bolt); a monster that boosts that spell's damage (+2) and summons the first when destroyed | Golden Turtle / Thần Kim Quy; An Duong Vuong / An Dương Vương | Lạc Hồng | shipped (`EFX-062`, MYT 14-15) |
 | continuous, scripted, Elixir (max 3): +1 at the End, Mỗi lượt spends 1 (in cost) for 3 HP or +2 ATK this turn, lasts 3 turns | Alchemy Furnace / Lò Luyện Đan | Tây Du | shipped (`EFX-062`, MYT 63) |
 | continuous, scripted, trigger Khi quái của bạn bị phá (`ally_destroyed`): +1 Nạn (Tribulation, max 9) per own Tây Du monster destroyed; at 9 draw 3 and retire to the graveyard (`ctx.retire`, no destroy event); never expires | Eighty-One Tribulations / 81 Kiếp Nạn | Tây Du | shipped (`EFX-069`, MYT 68) |
+| continuous, 3 turns: when your faction monster is destroyed, it goes from the graveyard to your hand (`on_ally_destroyed`, `ctx.grave_to_hand`) | Book of Life and Death / Sổ Sinh Tử | Tây Du | *planned* (`EFX-092`, MYT 117) |
 
 ### Instant spells
 
@@ -198,6 +199,10 @@ should not copy it.
 | extra attack | Declaration of War |
 | counters on a named unit | Dragon Heart, Knighting Ceremony |
 | revive from the graveyard | Dragon Tomb (faction, HP); Blood Resurrection (any, HP, no battle) |
+| revive a named pair: one of two, both while a third named card stands | Out of the Wolf's Belly / Thoát Khỏi Bụng Sói (Cổ Tích, *planned* `CRD-037`, MYT 116) |
+| graveyard → hand (`ctx.grave_to_hand`): up to 2 of a faction; a named spell, else a faction monster | Scavenge / Hôi Của (Goblin), Turtle Claw / Móng Thần Kim Quy (Lạc Hồng) (*planned* `EFX-092`, BAS 74, MYT 115) |
+| shuffle 3 graveyard monsters into the deck, then draw 2 (needs 3 there) | Gleaning / Mót Lúa (*planned* `EFX-092`, BAS 76) |
+| send two named monsters from the hand or field to the graveyard and pay 5 HP: Special Summon a "Chỉ Triệu hồi thường" monster from the hand or deck (`special_by_tag`), no Battle phase | Oath of Two Blades / Lời Thề Song Kiếm (Hiệp sĩ, *planned* `EFX-093`, BAS 77) |
 | summon from the deck | Goblin Rally (empty field only) |
 | timed buff: +ATK this turn (more with no equip) | Golden Bamboo / Tre Đằng Ngà (`EFX-059`) |
 | DEF buff until the end of the opponent's turn, with a stance change by effect (one choice per unit) | Fifty Up, Fifty Down / 50 Lên Non, 50 Xuống Biển (`EFX-059`) |
@@ -218,6 +223,7 @@ Common and fine to reuse with a different twist; listed so a faction does not le
 - **Bị phá → summon the next one** (chains): Slime, Wolf Pup, Dragon Egg, Knight's Page, Elite Swordsman, White Bone Demon;
   Little Red Riding Hood → Huntsman, the three pigs (straw → wood → brick; Brick shipped with `EFX-070`), shipped `CRD-011` (Straw House Pig MYT 76, Wood House Pig MYT 77; Brick House Pig MYT 69).
 - **Bị phá / Xuống mộ → draw or heal or damage:** Goblin Scout, Thornbush, Coconut Boy, Sha Wujing / Sa Tăng, Minor Demon; Grandmother (shipped `CRD-011`, MYT 75).
+- **Back from the graveyard (`CRD-034`, planned):** Khi được Triệu hồi thường → a named card to the hand (Hatchery Keeper, BAS 71), Bị phá → another faction monster to the hand (Acorn Keeper, BAS 72) (`EFX-092`); Mỗi lượt sacrifice itself → 2 faction monsters revived in Defense (Goblin Shaman, BAS 73), Mỗi lượt shuffle a faction monster into the deck, a Squire from the deck for a named one (Knight Chaplain, BAS 75) (`CRD-037`).
 - **Khi tấn công −DEF / −ATK:** Elf Archer, Cavalier (−3 DEF), Dark Knight (−1/−1), Knight Commander (−2/−2), Erlang Shen; Big Bad Wolf (−4 DEF), Huntsman (shipped `CRD-011`, MYT 72, 74). Since `RUL-026` a win over a Defense monster deals no HP damage, so the −DEF cards (Elf Archer, Cavalier, Erlang Shen, Huntsman) only help kill; their value is the kill, not damage.
 - **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage), Red Boy (damage); Bull Demon King (+ATK, `EFX-056`, MYT 58); Big Bad Wolf (heal, shipped `CRD-011`, MYT 72).
 - **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage; Ember Imp, 1 per opponent monster, max 3, shipped `CRD-029`), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch, Guanyin, Fairy Godmother, Prince Charming; Frog Prince sacrifices itself for the Prince, `CRD-017`), pay 2 HP for 3 damage (Evil Queen), tokens (Sun Wukong), pay HP for an extra attack (Dark Knight 3 HP, Nezha 2 HP), Thu hồi an opponent's monster to its owner's hand (Princess Iron Fan, `EFX-060`).
@@ -230,6 +236,7 @@ Common and fine to reuse with a different twist; listed so a faction does not le
 - **Hand traps (`RUL-030`, trigger `from_hand`, once per seat per turn, the card goes to the graveyard):** Moth Spirit / Hồn Bướm Đêm (MYT 102, negates a Spell), Hush Crow / Quạ Câm (MYT 103, `deck_lock`: no effect move from deck to hand until the turn ends), Night Owl / Cú Mèo Canh Đêm (MYT 104, opponent's turn only, `summon_draw` 2: draw 1 per opponent Special Summon, tokens counted, max 2). New mechanics: **hand trap** (`from_hand` window), **deck lock** (`deck_lock` result, hand-only), **summon draw** (`summon_draw` result, hand-only), **opponent Special Summon trigger** (`opp_special_summon`, continuous spells; the count is `EFX-078`'s to reuse). Keeping one in hand has value; they answer only a link, never an attack.
 - **Onto the opponent's field (Kaiju role, planned `CRD-028`):** River Serpent (MYT 95: sacrifice 1 of theirs, `summon_opp`; Cự Thú, one per field, free to your field against a Cự Thú, `EFX-076`), Molten Giant (BAS 67: sacrifice 2 of theirs; its controller loses 2 HP each turn, `EFX-077`); both shipped 2026-12-06. **Hand-trap punisher (Nibiru role, shipped 2026-12-08):** Omen Comet (MYT 111, `special_only`: on the opponent's third summon of a turn it sacrifices every monster on both fields, returns itself from the graveyard to your field and gives the opponent a Star Shard token; `EFX-078`, `EFX-079`). New mechanics: **third-summon window** (`third_summon`, a per-turn summon count `Game.summons`), **opp_third_summon trap trigger**, the result keys **sacrifice_board**, **summon_self**, **opp_token**, **destroy_summoned**, and an opt-in gate for `from_hand` cards there (`ctx.event.kind == "third_summon"`).
 - **Summon restrictions (`EFX-061`):** `summon_by_tag` (the card enters only through a `summon_card` run by a card with that tag, never Normal Summoned, Set or any other special summon: Mi Nuong, summoned by the Nine-* gifts, tag `offering`) and `one_per_field` on a monster (Mi Nuong; a second copy is refused while one stands on the owner's field).
+- **A named way past "Chỉ Triệu hồi thường" (`EFX-093`, planned):** `special_by_tag` beside `no_special_summon` lets only a `summon_card` run by a card with that tag in (Knight Commander, tag `oath`, by Oath of Two Blades).
 
 ## Mistakes caught (log)
 

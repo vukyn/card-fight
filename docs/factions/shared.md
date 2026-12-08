@@ -171,3 +171,40 @@ All seven shipped: Typhoon and Ember Imp as MYT 93, 94 (`CRD-029`); Backfire as 
 - Combos: Battle Mage + Nightmare Room pings for 3; Bitter Fruit turns Borrowed Luck's "the opponent heals 2" and the heal decks (Rừng, Zhu Bajie) into damage; Ember Imp punishes swarms and, unlike Battle Mage, may still attack.
 - Not repeats: Gust destroys one Phép/Bẫy on either field for free; Typhoon all of the opponent's for 4 HP. Ember Imp scales with the opponent's monsters (Battle Mage is a flat 2 instead of attacking).
 
+
+### Recycling (`CRD-034`)
+
+Owner approved 2026-12-08: every faction gets a way back from the graveyard in its own style, plus one faction-less card in Yu-Gi-Oh's Pot of Avarice role. Graveyard → deck also guards against deck-out (`RUL-032`) and matters more with thin decks (`RUL-033`). The faction cards are listed in each faction's file under **Planned cards**; the faction-less one is here.
+
+| card | type · rarity · ATK/DEF · cost | effect | needs |
+| --- | --- | --- | --- |
+| Gleaning / Mót Lúa | instant spell · rare | Chỉ dùng khi mộ của bạn có ít nhất 3 quái. Kích hoạt: chọn 3 quái trong mộ của bạn, xáo vào deck, rồi rút 2 lá. *(EN: Only while your graveyard holds 3+ monsters. Shuffle 3 monsters from your graveyard into your deck, then draw 2.)* | `EFX-092` (`grave_to_deck` in a cast; BAS 76, beside Blood Resurrection) |
+
+The whole list (10 cards):
+
+| card | faction | series · no | needs |
+| --- | --- | --- | --- |
+| Hatchery Keeper / Người Giữ Tổ Rồng | Rồng | BAS 71 | `EFX-092` |
+| Acorn Keeper / Sóc Giữ Hạt | Rừng | BAS 72 | `EFX-092` |
+| Goblin Shaman / Goblin Pháp Sư | Goblin | BAS 73 | ✓ (`CRD-037`) |
+| Scavenge / Hôi Của | Goblin | BAS 74 | `EFX-092` |
+| Knight Chaplain / Tuyên Uý Hiệp Sĩ | Hiệp sĩ | BAS 75 | ✓ (`CRD-037`) |
+| Gleaning / Mót Lúa | — | BAS 76 | `EFX-092` |
+| Oath of Two Blades / Lời Thề Song Kiếm | Hiệp sĩ | BAS 77 | `EFX-093` |
+| Turtle Claw / Móng Thần Kim Quy | Lạc Hồng | MYT 115 | `EFX-092` |
+| Out of the Wolf's Belly / Thoát Khỏi Bụng Sói | Cổ Tích | MYT 116 | ✓ (`CRD-037`) |
+| Book of Life and Death / Sổ Sinh Tử | Tây Du | MYT 117 | `EFX-092` |
+
+- **Counts:** common 3, rare 5, epic 2, legendary 0; monsters 4, spells 6 (instant 5, continuous 1); no trap, environment, equip or token. By destination: graveyard → hand 5, → field 2, → deck 2, plus Oath of Two Blades (hand or field → graveyard, a summon from the hand or deck).
+- **Buildable today (3):** Goblin Shaman, Knight Chaplain, Out of the Wolf's Belly (`CRD-037`). **Wait on `EFX-092` (6):** Hatchery Keeper, Acorn Keeper, Scavenge, Turtle Claw, Book of Life and Death, Gleaning. **Wait on `EFX-093` (1):** Oath of Two Blades.
+- **The four decks with no recycling card** each get one: `goblin` (Goblin Shaman, Scavenge), `fairy_tale_forest` (Out of the Wolf's Belly), `tay_du_pilgrims` (Book of Life and Death, Gleaning), `lac_hong_crossbow` (Turtle Claw, Gleaning).
+- **Owner decisions** (2026-12-08):
+  1. graveyard → hand is wanted (`EFX-092`);
+  2. a spell may come back from the graveyard (Turtle Claw takes back the Divine Crossbow), so `grave_cards` gains a `kind` key;
+  3. Knight Chaplain keeps its free Squire;
+  4. Gleaning keeps 3 back, draw 2, rare, as BAS 76;
+  5. the cast permission for `grave_to_deck` merges into `EFX-092`, one Lua API bump;
+  6. Book of Life and Death lasts 3 turns, epic, instead of a per-turn limit.
+- **Oath of Two Blades** was added by the owner the same day, for an earlier Knight Commander at a high price; its numbers are in `docs/factions/knight.md`.
+- **Not repeats:** no card took graveyard → hand before; the five that do differ by moment (Khi được Triệu hồi thường, Bị phá, instant spell, a continuous spell listening to destroys) and by target. Goblin Shaman differs from Guanyin (sacrifices itself, two Goblins, Defense, King and Queen excluded); Out of the Wolf's Belly from Prince Charming (a spell, two named cards, the second gated by the Huntsman); Knight Chaplain and Gleaning from Hung Temple (a monster with a Squire bonus; faction-less, three at once, then a draw). Oath of Two Blades is the only spell that lifts a "Chỉ Triệu hồi thường".
+- **Free summons stay bounded:** Goblin Shaman excludes King, Queen and itself (two Shamans would loop); Out of the Wolf's Belly summons a 1/3 and a 0/3; Knight Chaplain only a Squire; Acorn Keeper excludes itself.
