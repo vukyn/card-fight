@@ -283,6 +283,8 @@ const config = defineConfig({
 						// Khi đối thủ Triệu hồi ĐB (EFX-082): watchtower olive, a lookout on the opponent's side of the field.
 						opp_special_summon: { text: { value: "#55661c" }, textOnDark: { value: "#cbe07f" } },
 						// Khi quái của bạn bị phá trong chiến đấu (a trap's trigger, EFX-064): crimson-rose, the red end of the trap family.
+						// Khi đối thủ Triệu hồi lá thứ 3 (a trap's trigger, EFX-078): comet indigo, a night-sky blue clear of the plum `opp_summon` and the violet `opp_effect`.
+						opp_third_summon: { text: { value: "#2b3f9e" }, textOnDark: { value: "#a9b8f5" } },
 						ally_battle_destroyed: { text: { value: "#a32d3c" }, textOnDark: { value: "#f19aa5" } },
 					},
 					// Faction (Phe) text colours, same convention as `keyword` (the API names the pair). `textOnDark` is

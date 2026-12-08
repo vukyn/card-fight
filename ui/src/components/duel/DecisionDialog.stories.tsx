@@ -449,6 +449,46 @@ export const HandTrapWindow: Story = {
 	},
 };
 
+// EFX-078: Claude's third summon of the turn opens a window for you; Omen Comet in hand and a set Falling Stars answer it.
+const fallingStars: Card = {
+	...sealingRune,
+	id: "falling_stars",
+	name: "Falling Stars",
+	effects: [{ trigger: "opp_third_summon", text: "phá mọi quái đối thủ đã Triệu hồi trong lượt này." }],
+};
+const thirdSummonCatalog: Record<string, CardInfo> = {
+	...handTrapCatalog,
+	omen_comet: handTrapInfo("omen_comet", "Omen Comet", 6, 2, "Từ tay, khi đối thủ Triệu hồi lá thứ 3 trong lượt: hiến tế mọi quái trên sân cả hai bên, rồi Triệu hồi ĐB lá này lên sân bạn."),
+};
+const thirdSummonWindow: Decision = {
+	decider: 0,
+	card: sealingRune,
+	trigger: "opp_third_summon",
+	private: true,
+	window: "third_summon",
+	options: [
+		{ id: "trap:0", label: "Falling Stars" },
+		{ id: "hand:2", label: "Omen Comet", label_en: "Omen Comet", card: "omen_comet" },
+		{ id: "skip", label: "Bỏ qua" },
+	],
+};
+
+/** EFX-078: the third-summon window is titled "Phản hồi Triệu hồi lá thứ 3" and lists the trap, the hand card and Bỏ qua. */
+export const ThirdSummonWindow: Story = {
+	args: { decision: thirdSummonWindow, spells: [{ card: fallingStars, equip_to: -1, face_down: true }, null, null], catalog: thirdSummonCatalog },
+	play: async ({ args }) => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Phản hồi Triệu hồi lá thứ 3" });
+		await expect(options(dialog).map((button) => button.textContent)).toEqual(["Falling Stars", "Omen Comet", "Bỏ qua"]);
+		await expect(dialog.querySelector("[data-hand-hint]")).toHaveTextContent("Từ tay: bỏ 1 lá từ tay vào mộ để phản hồi (mỗi lượt 1 lá).");
+		await expect(dialog.querySelector("[data-chain-subtitle]")).toBeNull();
+		await waitFor(() => expect(options(dialog)[0]).toHaveFocus());
+		await userEvent.keyboard("{ArrowDown}");
+		await waitFor(() => expect(detailText()).toContain("Omen Comet"));
+		await userEvent.keyboard("{Enter}");
+		await expect(args.onChoose).toHaveBeenCalledWith("hand:2");
+	},
+};
+
 /** No deadline (an old server): no countdown at all. */
 export const ChainWindowNoDeadline: Story = {
 	args: { decision: chainWindow, chain: openChain, spells: runeSpells },

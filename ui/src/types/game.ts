@@ -269,10 +269,10 @@ export interface Decision {
    * trap against the attack just declared (`card` is then a blank `{type: "trap"}`); `redirect` picks a redirected
    * attack's new target; `place` (WEB-023) asks where an effect's summon lands, the slot (`slot:<n>`) then the stance
    * (`attack` / `defense`), with `card` the card being placed; `chain` (RUL-018, `trigger` `opp_effect`, private)
-   * asks whether to answer the chain's newest link with a set trap (`card` is that link's card); `summon_source` (EFX-070, private) asks the trap's owner where its summon comes from (`hand` / `deck`; `card` is the fired trap). Absent for an
+   * asks whether to answer the chain's newest link with a set trap (`card` is that link's card); `third_summon` (EFX-078, trigger `opp_third_summon`, private) asks the non-turn player whether to answer the turn player's third summon of the turn with a set trap or a hand card (`card` is a blank trap); `summon_source` (EFX-070, private) asks the trap's owner where its summon comes from (`hand` / `deck`; `card` is the fired trap). Absent for an
    * effect's decision.
    */
-  window?: "trap" | "redirect" | "place" | "chain" | "summon_source" | "deflect" | "purge";
+  window?: "trap" | "redirect" | "place" | "chain" | "third_summon" | "summon_source" | "deflect" | "purge";
 }
 
 /** One link of the open chain (RUL-018); every link's card is public. */

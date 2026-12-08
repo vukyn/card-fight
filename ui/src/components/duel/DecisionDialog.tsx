@@ -95,6 +95,8 @@ export function DecisionDialog({ decision, catalog, keywords, factions, tags, on
 	// A chain window (RUL-018) fires a set trap like a trap window does, so it shares the card detail.
 	const chainWindow = shown?.window === "chain";
 	const newestLink = chain?.at(-1);
+	// The third-summon window (EFX-078) lists its trap and hand cards like a chain window, without a chain.
+	const thirdSummonWindow = shown?.window === "third_summon";
 	const trapWindow = shown?.window === "trap";
 	// A summon trap's window (EFX-033) answers a Triệu hồi thường, not an attack.
 	const summonWindow = trapWindow && shown?.trigger === "opp_summon";
@@ -105,8 +107,8 @@ export function DecisionDialog({ decision, catalog, keywords, factions, tags, on
 	const focusedOption = shown?.options.find((option) => option.id === focusedId);
 	const namedOption = focusedOption ?? (focusedId === undefined ? shown?.options.find((option) => option.card !== undefined) : undefined);
 	// A chain window also lists the hand cards that can answer (RUL-030, `hand:<idx>`, each with its face): the detail follows the focused one.
-	const hasHandOption = chainWindow && !!shown?.options.some((option) => option.id.startsWith("hand:"));
-	const detailCard = chainWindow
+	const hasHandOption = (chainWindow || thirdSummonWindow) && !!shown?.options.some((option) => option.id.startsWith("hand:"));
+	const detailCard = chainWindow || thirdSummonWindow
 		? (trapCard(spells, focusedId) ?? optionCard(catalog, focusedOption) ?? trapCard(spells, firstTrap) ?? optionCard(catalog, shown?.options.find((option) => option.card !== undefined)))
 		: trapWindow
 			? (trapCard(spells, focusedId) ?? trapCard(spells, firstTrap))
@@ -146,7 +148,7 @@ export function DecisionDialog({ decision, catalog, keywords, factions, tags, on
 					<Dialog.Content data-decision bg="panel.bg" color="panel.fg" borderWidth="1px" borderColor="table.zoneLine" maxW="xl" onKeyDown={onKeyDown}>
 						<Dialog.Header>
 							<Dialog.Title>
-								{shown && (chainWindow ? "Phản hồi hiệu ứng" : summonWindow ? "Phản hồi Triệu hồi thường" : battleWindow ? "Phản hồi quái bị phá" : trapWindow ? "Phản hồi đòn tấn công" : shown.window === "place" ? `Đặt ${shown.card.name}` : shown.window === "summon_source" ? `Triệu hồi từ ${shown.card.name}` : shown.window === "deflect" ? `Chuyển đòn tấn công (${shown.card.name})` : shown.window === "purge" ? `Đưa quái vào mộ (${shown.card.name})` : `Hiệu ứng ${shown.card.name}${shown.trigger ? ` · ${keywordLabel(shown.trigger, keywords)}` : ""}`)}
+								{shown && (chainWindow ? "Phản hồi hiệu ứng" : thirdSummonWindow ? "Phản hồi Triệu hồi lá thứ 3" : summonWindow ? "Phản hồi Triệu hồi thường" : battleWindow ? "Phản hồi quái bị phá" : trapWindow ? "Phản hồi đòn tấn công" : shown.window === "place" ? `Đặt ${shown.card.name}` : shown.window === "summon_source" ? `Triệu hồi từ ${shown.card.name}` : shown.window === "deflect" ? `Chuyển đòn tấn công (${shown.card.name})` : shown.window === "purge" ? `Đưa quái vào mộ (${shown.card.name})` : `Hiệu ứng ${shown.card.name}${shown.trigger ? ` · ${keywordLabel(shown.trigger, keywords)}` : ""}`)}
 							</Dialog.Title>
 							{chainWindow && newestLink && (
 								<Text data-chain-subtitle fontSize="sm" color="panel.muted">

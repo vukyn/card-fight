@@ -157,4 +157,10 @@ export const KEYWORDS: Keyword[] = [
     color: "keyword.opp_special_summon",
     explain: "Lá Phép Liên tục: chạy mỗi khi đối thủ Triệu hồi ĐB một quái (mọi lần triệu hồi không phải Triệu hồi thường, kể cả token), sau khi quái đó lên sân.",
   },
+  {
+    id: "opp_third_summon",
+    label: "Khi đối thủ Triệu hồi lá thứ 3",
+    color: "keyword.opp_third_summon",
+    explain: "Lá Bẫy: úp trên field, kích hoạt khi đối thủ Triệu hồi quái thứ 3 trong lượt của họ (Triệu hồi thường, Triệu hồi ĐB và token đều tính, mỗi quái tính 1). Mỗi lượt chỉ mở một lần, sau khi lần triệu hồi đó và mọi hiệu ứng nó gây ra đã giải quyết xong. Bẫy không kích hoạt trong lượt nó được úp.",
+  },
 ];
