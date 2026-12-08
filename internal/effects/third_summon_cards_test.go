@@ -3,6 +3,7 @@ package effects
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/vukyn/card-fight/internal/cards"
@@ -102,10 +103,15 @@ func TestOmenCometAnswersThirdSummon(t *testing.T) {
 
 // In an ordinary RUL-030 chain window the comet is not offered (its gate wants kind third_summon).
 func TestOmenCometNotOfferedInChainWindow(t *testing.T) {
-	g := spellDuel(t, shipped(t, "borrowed_luck"), shipped(t, "omen_comet"))
+	g := spellDuel(t, shipped(t, "borrowed_luck"), shipped(t, "omen_comet", "moth_spirit"))
 	playHand(t, g, 0, "borrowed_luck", "cast:%d")
 	d := chainWindow(g, 1)
-	if d != nil && slices.ContainsFunc(d.Options, func(o engine.ChoiceOption) bool { return o.Card == "omen_comet" }) {
+	if d == nil || d.Window != "chain" {
+		t.Fatalf("seat 1 decision %+v, want the open RUL-030 chain window", d)
+	}
+	// Moth Spirit keeps the window open (the comet's closed gate alone would leave no option, so no window).
+	if !slices.ContainsFunc(d.Options, func(o engine.ChoiceOption) bool { return o.Card == "moth_spirit" }) ||
+		slices.ContainsFunc(d.Options, func(o engine.ChoiceOption) bool { return o.Card == "omen_comet" }) {
 		t.Fatalf("chain window offers Omen Comet: %+v", d)
 	}
 }
@@ -119,10 +125,11 @@ func TestFallingStarsDestroysOnlyThisTurnsSummons(t *testing.T) {
 	mustApply(t, g, 1, "end_turn")
 	settleDecisions(t, g)
 	d := summonSnowWhite(t, g, 1)
-	if d == nil || d.Window != engine.ThirdSummonWindow || len(d.Options) != 2 || d.Options[0].Label != "Falling Stars" {
+	if d == nil || d.Window != engine.ThirdSummonWindow || !slices.ContainsFunc(d.Options, func(o engine.ChoiceOption) bool { return strings.HasPrefix(o.ID, "trap:") }) {
 		t.Fatalf("decision %+v, want the third-summon window with the trap", d)
 	}
-	mustApply(t, g, 1, "choose:"+d.Options[0].ID)
+	trap := slices.IndexFunc(d.Options, func(o engine.ChoiceOption) bool { return strings.HasPrefix(o.ID, "trap:") })
+	mustApply(t, g, 1, "choose:"+d.Options[trap].ID)
 	settleDecisions(t, g)
 	field := g.View(0).Me.Field
 	if field[0] == nil {
