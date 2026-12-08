@@ -310,7 +310,8 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
     reactions and does not add to the turn player's summon count.
   - `destroy_summoned = true` (trap only): every unit the turn player controls that was summoned this turn is destroyed
     through the ordinary effect-destroy path (Bị phá fires; wards and equip immunity apply; **Bất tử does not save**).
-    A unit that changed control or left the field is not hit.
+    A unit summoned this turn that left the field or passed to the other player is not hit; one the other player
+    summoned this turn that the turn player then took control of is hit.
 - Engine: `engine.ThirdSummonEffects{CanTriggerThirdSummon, OnTriggerThirdSummon}`, `engine.ThirdSummonResult`; absent =
   the window never opens. Cards: Omen Comet (`{ sacrifice_board = true, summon_self = true, opp_token =
   "star_shard_token" }`), Falling Stars (`{ destroy_summoned = true }`, no gate).
