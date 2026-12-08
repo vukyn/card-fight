@@ -1819,6 +1819,25 @@ func TestPromptNightmareRoom(t *testing.T) {
 	}
 }
 
+// TestPromptBottomlessWell: the agent learns that its draw and search effects can be answered by
+// Bottomless Well, and what that costs (EFX-086).
+func TestPromptBottomlessWell(t *testing.T) {
+	m := newTestMatch(t, "m-bottomless-well")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"`opp_draw_effect`", "Bottomless Well", "makes **that opponent** draw or search", "only makes the other player draw (Heaven's Bounty, Nullify's draw)", "top 3", "before** the draw resolves", "the Draw phase", "stealing from a hand"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptNegation: the agent learns what a negated monster loses and keeps, Silencing Seal's
 // cost and reach, and Royal Edict's battle-damage drawback (EFX-080).
 func TestPromptNegation(t *testing.T) {

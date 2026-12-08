@@ -43,7 +43,7 @@ func TestCleanSlateData(t *testing.T) {
 	if c.Name != "Clean Slate" || m.NameVI != "Làm Lại Từ Đầu" || m.Series.Code != "MYT" || m.No != 98 || m.Rarity != "rare" || c.Faction != "" || !r.Handles("clean_slate") {
 		t.Fatalf("identity %+v meta %+v", c, m)
 	}
-	want := []engine.Effect{{Trigger: "cast", Text: "Both players discard their whole hand, then each draws as many cards as they discarded (max 5)."}}
+	want := []engine.Effect{{Trigger: "cast", Text: "Both players discard their whole hand, then each draws as many cards as they discarded (max 5).", Draws: true}}
 	if !c.IsSpell() || c.Spell != engine.SpellInstant || !slices.Equal(c.Effects, want) {
 		t.Fatalf("kind %q effects %+v", c.Spell, c.Effects)
 	}

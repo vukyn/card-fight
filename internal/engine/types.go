@@ -263,9 +263,14 @@ func FactionLabel(id string) (string, bool) {
 
 // Effect is one effect of a card: Trigger is when it fires ("destroyed", "graveyard",
 // "kill", "per_turn", "from_graveyard", "on_field"), Text its rules text (body only).
+//
+// Draws (EFX-086) is card data: the line draws or searches a card from a deck to a hand. Only
+// the engine reads it (an opp_draw_effect trap answers a link whose line carries it); it is never
+// serialised, so no view, MCP result or prompt carries it.
 type Effect struct {
 	Trigger string `json:"trigger"`
 	Text    string `json:"text"`
+	Draws   bool   `json:"-"`
 }
 
 // HasTrigger reports whether the card has an effect with this trigger.
@@ -399,6 +404,9 @@ const (
 	// TriggerFromHand (Từ tay, RUL-030): a monster in its owner's hand, answering an opponent's link
 	// in a chain; the card is spent to the graveyard, at most one per player per turn.
 	TriggerFromHand = "from_hand"
+	// TriggerOppDrawEffect (Khi đối thủ kích hoạt hiệu ứng rút bài hoặc tìm bài, EFX-086): a set trap, answering
+	// an opponent's link whose effect line is labelled as drawing or searching (Effect.Draws).
+	TriggerOppDrawEffect = "opp_draw_effect"
 	// TriggerAllyBattleDestroyed (Khi quái của bạn bị phá trong chiến đấu) is a set trap, after one of
 	// its owner's monsters was destroyed in battle by a monster that survived (EFX-064).
 	TriggerAllyBattleDestroyed = "ally_battle_destroyed"

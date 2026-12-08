@@ -106,6 +106,7 @@ var triggerHooks = map[string]string{
 	cards.TriggerAttacked:            hookTrap,
 	cards.TriggerOppSummon:           hookTrap,
 	cards.TriggerOppEffect:           hookTrap,
+	cards.TriggerOppDrawEffect:       hookTrap,
 	cards.TriggerFromHand:            hookTrap,
 	cards.TriggerAllyBattleDestroyed: hookTrap,
 	cards.TriggerOppThirdSummon:      hookTrap,
@@ -281,8 +282,8 @@ func matchTriggers(proto *lua.FunctionProto, triggers []string) error {
 	if castGate && !slices.Contains(triggers, cards.TriggerCast) {
 		return fmt.Errorf("script defines %s but the card lists no %s effect", hookCastGate, cards.TriggerCast)
 	}
-	if trapGate && !slices.Contains(triggers, cards.TriggerAttacked) && !slices.Contains(triggers, cards.TriggerOppSummon) && !slices.Contains(triggers, cards.TriggerOppEffect) && !slices.Contains(triggers, cards.TriggerAllyBattleDestroyed) && !slices.Contains(triggers, cards.TriggerFromHand) && !slices.Contains(triggers, cards.TriggerOppThirdSummon) {
-		return fmt.Errorf("script defines %s but the card lists no %s, %s, %s, %s, %s or %s effect", hookTrapGate, cards.TriggerAttacked, cards.TriggerOppSummon, cards.TriggerOppEffect, cards.TriggerAllyBattleDestroyed, cards.TriggerFromHand, cards.TriggerOppThirdSummon)
+	if trapGate && !slices.Contains(triggers, cards.TriggerAttacked) && !slices.Contains(triggers, cards.TriggerOppSummon) && !slices.Contains(triggers, cards.TriggerOppEffect) && !slices.Contains(triggers, cards.TriggerOppDrawEffect) && !slices.Contains(triggers, cards.TriggerAllyBattleDestroyed) && !slices.Contains(triggers, cards.TriggerFromHand) && !slices.Contains(triggers, cards.TriggerOppThirdSummon) {
+		return fmt.Errorf("script defines %s but the card lists no %s, %s, %s, %s, %s, %s or %s effect", hookTrapGate, cards.TriggerAttacked, cards.TriggerOppSummon, cards.TriggerOppEffect, cards.TriggerOppDrawEffect, cards.TriggerAllyBattleDestroyed, cards.TriggerFromHand, cards.TriggerOppThirdSummon)
 	}
 	defined := "no trigger hook"
 	if len(have) > 0 {
@@ -771,6 +772,13 @@ func (r *Runner) CanTriggerChain(api engine.EffectAPI, owner engine.PlayerID, ca
 	return r.canTriggerLink(cards.TriggerOppEffect, api, owner, card, ev)
 }
 
+// CanTriggerDrawChain runs an opp_draw_effect trap's optional can_trigger gate (EFX-086), as
+// CanTriggerChain does with ctx.trigger "opp_draw_effect". The engine asks only for a link whose
+// line draws or searches.
+func (r *Runner) CanTriggerDrawChain(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) bool {
+	return r.canTriggerLink(cards.TriggerOppDrawEffect, api, owner, card, ev)
+}
+
 // CanTriggerHand runs a Từ tay monster's optional can_trigger gate for a chain link (RUL-030), as
 // CanTriggerChain does with ctx.trigger "from_hand".
 func (r *Runner) CanTriggerHand(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) bool {
@@ -817,6 +825,12 @@ func (r *Runner) gateLink(trigger string, noHook bool, api engine.EffectAPI, own
 // logged (rate-limited) and counts as {}. It is read-only: the engine applies the result.
 func (r *Runner) OnTriggerChain(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) engine.ChainTrapResult {
 	return r.onTriggerLink(cards.TriggerOppEffect, api, owner, card, ev)
+}
+
+// OnTriggerDrawChain runs an opp_draw_effect trap's on_trigger hook (EFX-086), as OnTriggerChain
+// does with ctx.trigger "opp_draw_effect": the same result shape and the same rules.
+func (r *Runner) OnTriggerDrawChain(api engine.EffectAPI, owner engine.PlayerID, card engine.Card, ev engine.LinkInfo) engine.ChainTrapResult {
+	return r.onTriggerLink(cards.TriggerOppDrawEffect, api, owner, card, ev)
 }
 
 // OnTriggerHand runs a Từ tay monster's on_trigger hook once its link resolves (RUL-030), as
@@ -906,6 +920,7 @@ func (r *Runner) OnTriggerThirdSummon(api engine.EffectAPI, owner engine.PlayerI
 }
 
 var _ engine.ChainTrapEffects = (*Runner)(nil)
+var _ engine.DrawChainTrapEffects = (*Runner)(nil)
 var _ engine.HandTrapEffects = (*Runner)(nil)
 var _ engine.ThirdSummonEffects = (*Runner)(nil)
 var _ engine.TrapEffects = (*Runner)(nil)

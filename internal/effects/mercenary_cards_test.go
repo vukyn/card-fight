@@ -33,7 +33,7 @@ func TestMercenaryCardsData(t *testing.T) {
 		if c.Name != w.name || m.NameVI != w.vi || m.Series.Code != "MYT" || m.No != w.no || m.Rarity != w.rarity || c.Faction != "" || !r.Handles(w.id) {
 			t.Errorf("%s identity: %q %q %s %d %q faction %q handled %v", w.id, c.Name, m.NameVI, m.Series.Code, m.No, m.Rarity, c.Faction, r.Handles(w.id))
 		}
-		if !slices.Equal(c.Effects, []engine.Effect{{Trigger: w.trigger, Text: w.text}}) {
+		if !slices.Equal(c.Effects, []engine.Effect{{Trigger: w.trigger, Text: w.text, Draws: w.id == "shared_fortune" || w.id == "blood_price"}}) {
 			t.Errorf("%s effects %+v", w.id, c.Effects)
 		}
 		if w.spell != (c.IsSpell() && c.Spell == engine.SpellInstant) {

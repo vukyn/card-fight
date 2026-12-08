@@ -106,6 +106,9 @@ type effectYAML struct {
 	Trigger string  `yaml:"trigger"`
 	Text    string  `yaml:"text"`
 	TextEN  *string `yaml:"text_en"` // English twin of Text; pointer tells absent from blank
+	// Draws labels a line that draws or searches a card from a deck to a hand (EFX-086), so an
+	// opp_draw_effect trap may answer it. Engine-only (engine.Effect.Draws), never serialised.
+	Draws bool `yaml:"draws"`
 }
 
 // Effect triggers a card may declare.
@@ -140,6 +143,9 @@ const (
 	TriggerOppSummon = engine.TriggerOppSummon
 	// TriggerOppEffect: the effect of a trap set face down, run when the opponent puts an effect on the chain (RUL-018). Traps only.
 	TriggerOppEffect = engine.TriggerOppEffect
+	// TriggerOppDrawEffect: the effect of a trap set face down, run when the opponent puts an effect
+	// on the chain whose line is labelled draws (EFX-086). Traps only.
+	TriggerOppDrawEffect = engine.TriggerOppDrawEffect
 	// TriggerFromHand: Từ tay, the effect of a monster in the hand, run when it answers an opponent's link in a chain (RUL-030). Monsters only.
 	TriggerFromHand = engine.TriggerFromHand
 	// TriggerAllyBattleDestroyed: the effect of a trap set face down, run when one of its owner's monsters is destroyed in battle (EFX-064). Traps only.
@@ -161,7 +167,7 @@ const (
 )
 
 // Triggers lists every valid effect trigger.
-var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerOppTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerOppEffect, TriggerEquipDestroyed, TriggerEquipAttached, TriggerAllyBattleDestroyed, TriggerAllyDestroyed, TriggerLeave, TriggerControllerTurnStart, TriggerFromHand, TriggerOppSpecialSummon, TriggerOppThirdSummon}
+var Triggers = []string{TriggerDestroyed, TriggerGraveyard, TriggerKill, TriggerPerTurn, TriggerFromGraveyard, TriggerOnField, TriggerTurnEnd, TriggerTurnStart, TriggerOppTurnStart, TriggerAttack, TriggerCast, TriggerAttacked, TriggerSummoned, TriggerHeal, TriggerOppSummon, TriggerOppEffect, TriggerEquipDestroyed, TriggerEquipAttached, TriggerAllyBattleDestroyed, TriggerAllyDestroyed, TriggerLeave, TriggerControllerTurnStart, TriggerFromHand, TriggerOppSpecialSummon, TriggerOppThirdSummon, TriggerOppDrawEffect}
 
 // bodyRepeatsKeyword reports whether text starts with a keyword label followed
 // by ":" (case-insensitive), or with "Khi bị phá".
@@ -626,7 +632,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 			if trap {
 				card.Type = engine.CardTypeTrap
 				if c.Effects == nil || !(len(c.Effects.List) == 1 || isWardPair(c.Effects.List)) {
-					return nil, nil, nil, fmt.Errorf("%s: card %q is a trap and needs effects with exactly one %s, %s, %s, %s or %s effect (or the pair %s + %s)", f, c.ID, TriggerAttacked, TriggerOppSummon, TriggerOppEffect, TriggerAllyBattleDestroyed, TriggerOppThirdSummon, TriggerAttacked, TriggerOppEffect)
+					return nil, nil, nil, fmt.Errorf("%s: card %q is a trap and needs effects with exactly one %s, %s, %s, %s, %s or %s effect (or the pair %s + %s)", f, c.ID, TriggerAttacked, TriggerOppSummon, TriggerOppEffect, TriggerOppDrawEffect, TriggerAllyBattleDestroyed, TriggerOppThirdSummon, TriggerAttacked, TriggerOppEffect)
 				}
 			}
 			var effectsMeta *EffectsMeta
@@ -686,8 +692,12 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					} else if !equip && (e.Trigger == TriggerCast) != spell {
 						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for spells only, and a spell lists only it", f, c.ID, e.Trigger)
 					}
-					if (e.Trigger == TriggerAttacked || e.Trigger == TriggerOppSummon || e.Trigger == TriggerOppEffect || e.Trigger == TriggerAllyBattleDestroyed || e.Trigger == TriggerOppThirdSummon) != trap {
-						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for traps only, and a trap lists only %s, %s, %s, %s or %s", f, c.ID, e.Trigger, TriggerAttacked, TriggerOppSummon, TriggerOppEffect, TriggerAllyBattleDestroyed, TriggerOppThirdSummon)
+					if (e.Trigger == TriggerAttacked || e.Trigger == TriggerOppSummon || e.Trigger == TriggerOppEffect || e.Trigger == TriggerOppDrawEffect || e.Trigger == TriggerAllyBattleDestroyed || e.Trigger == TriggerOppThirdSummon) != trap {
+						return nil, nil, nil, fmt.Errorf("%s: card %q trigger %q is for traps only, and a trap lists only %s, %s, %s, %s, %s or %s", f, c.ID, e.Trigger, TriggerAttacked, TriggerOppSummon, TriggerOppEffect, TriggerOppDrawEffect, TriggerAllyBattleDestroyed, TriggerOppThirdSummon)
+					}
+					// A Trên sân line never becomes a chain link, so a draw label on it could never be answered.
+					if e.Draws && e.Trigger == TriggerOnField {
+						return nil, nil, nil, fmt.Errorf("%s: card %q effect %q cannot carry draws (it is never a chain link)", f, c.ID, e.Trigger)
 					}
 					if slices.Contains(effectsMeta.Triggers, e.Trigger) {
 						return nil, nil, nil, fmt.Errorf("%s: card %q lists effect trigger %q twice", f, c.ID, e.Trigger)
@@ -704,7 +714,7 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 					}
 					loc.Effects = append(loc.Effects, localText)
 					effectsMeta.Triggers = append(effectsMeta.Triggers, e.Trigger)
-					card.Effects = append(card.Effects, engine.Effect{Trigger: e.Trigger, Text: e.Text})
+					card.Effects = append(card.Effects, engine.Effect{Trigger: e.Trigger, Text: e.Text, Draws: e.Draws})
 				}
 			}
 			if c.Cost != nil {

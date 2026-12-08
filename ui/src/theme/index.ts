@@ -278,6 +278,9 @@ const config = defineConfig({
 						// Khi đối thủ Triệu hồi thường (a trap's trigger, EFX-033): plum, a darker neighbour of the trap tone.
 						opp_summon: { text: { value: "#7a1f6e" }, textOnDark: { value: "#e3a2da" } },
 						opp_effect: { text: { value: "#4b2a7a" }, textOnDark: { value: "#c7b0ef" } },
+						// Khi đối thủ kích hoạt hiệu ứng rút bài hoặc tìm bài (a trap's trigger, EFX-086): well-water indigo, a deeper
+						// neighbour of `opp_effect`, which answers any effect where this one answers only a draw.
+						opp_draw_effect: { text: { value: "#27306e" }, textOnDark: { value: "#a9b4f2" } },
 						// Từ tay (RUL-030): moth-wing brown, an answer held in the hand rather than set on the field.
 						from_hand: { text: { value: "#5c3d2e" }, textOnDark: { value: "#e4b9a0" } },
 						// Khi đối thủ Triệu hồi ĐB (EFX-082): watchtower olive, a lookout on the opponent's side of the field.

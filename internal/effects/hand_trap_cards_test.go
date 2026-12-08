@@ -34,7 +34,7 @@ func TestHandTrapCardsData(t *testing.T) {
 		if c.IsSpell() || c.ATK != w.atk || c.DEF != w.def {
 			t.Errorf("%s kind/stats: %+v", w.id, c)
 		}
-		if !slices.Equal(c.Effects, []engine.Effect{{Trigger: w.trigger, Text: w.text}}) || m.ViResolved.Effects[0] != w.viText {
+		if !slices.Equal(c.Effects, []engine.Effect{{Trigger: w.trigger, Text: w.text, Draws: w.id == "night_owl"}}) || m.ViResolved.Effects[0] != w.viText {
 			t.Errorf("%s effects %+v vi %+v", w.id, c.Effects, m.ViResolved.Effects)
 		}
 		if got := len(m.Printings); got != 2 {

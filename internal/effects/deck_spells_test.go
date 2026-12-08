@@ -26,7 +26,7 @@ func TestDeckSpellsData(t *testing.T) {
 		card, m := pool[c.id], meta[c.id]
 		if card.Name != c.name || m.NameVI != c.vi || m.No != c.no || m.Rarity != "common" || card.Faction != "" ||
 			card.Spell != engine.SpellInstant || !r.Handles(c.id) ||
-			len(card.Effects) != 1 || card.Effects[0] != (engine.Effect{Trigger: cards.TriggerCast, Text: c.text}) {
+			len(card.Effects) != 1 || card.Effects[0] != (engine.Effect{Trigger: cards.TriggerCast, Text: c.text, Draws: c.id == "wayfinding"}) {
 			t.Errorf("%s: card %+v meta %+v", c.id, card, m)
 		}
 	}

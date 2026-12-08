@@ -93,6 +93,9 @@ Each rule comes from a mistake caught in review (see the log below).
 - [ ] **Never cast for nothing.** A spell or activation gets a gate (`can_cast` / `can_activate`) so it is not
       listed when it would do nothing.
 - [ ] **A legendary always has a `fullart` printing** (same image as `normal`, after `foil`).
+- [ ] **A line by which its activator draws or searches carries `draws: true`** (`EFX-086`), so Bottomless Well
+      can answer it; a line that only makes the opponent draw does not, and its card goes in `drawsLabelExceptions`
+      with the reason. `TestShippedDrawsLabelsMatchScripts` fails per card when the script and the labels disagree.
 
 ## Register of mechanics
 
@@ -121,6 +124,7 @@ first: those are where repeats were found.
 | one trap answering an attack and any opponent chain link (`attacked` + `opp_effect`, one script) | Guardian Veil, Warding Charm | — | shipped (`EFX-055`) |
 | turn ward: your monsters cannot be destroyed this turn (battle and effects; the attack still happens; Hiến tế, Tự huỷ, Thu hồi still remove) | Guardian Veil / Màn Chắn Thiêng | — | shipped (`EFX-055`) |
 | negate any link (monster, spell or trap), then the opponent draws 1 (`opp_draw`, resolves with the negate) | Nullify / Hư Không Hoá | — | shipped (`EFX-055`, limit 2) |
+| answer an opponent's effect by which they draw or search (`opp_draw_effect`, only links whose line carries `draws: true`) and mill the activator before it resolves (`opp_mill`) | Bottomless Well / Giếng Không Đáy | — | shipped (`EFX-086`, MYT 114) |
 | turn ward: you take no damage this turn (battle and effects; HP costs are not damage) | Warding Charm / Bùa Hộ Thân | — | shipped (`EFX-055`) |
 | summon trap: destroy or return to hand | Goblin Trap | Goblin | shipped |
 | summon trap: put to sleep (Phòng thủ + lock through its owner's next turn) | Cursed Spindle / Con Thoi Nguyền Rủa | Cổ Tích | shipped (`EFX-070`) |
@@ -203,7 +207,7 @@ should not copy it.
 | one monster of a tag per field, a foreign one counting for its controller (`tag_limit`); a free Special Summon to your own field while the opponent holds the tag (`summon_free`) | River Serpent / Thuồng Luồng (MYT 95, Cự Thú, `EFX-076`) |
 | an effect at the start of the controller's turn, burning the controller (`controller_turn_start`, `ctx.lose_hp`) | Molten Giant / Khổng Lồ Dung Nham (BAS 67, `EFX-077`) |
 | deck search / mill / look | Wayfinding (environment), Grave Calling (mill), Fortune Reading (top 3, public) |
-| mill the opponent / force the opponent to draw (deck-out, `RUL-032`) | Heaven's Bounty (opponent draws 3, shipped `CRD-029`), Clean Slate (both discard the hand and redraw, max 5, shipped `EFX-087`); Bookworm (summoned, 3), Hungry Ghost (Mỗi lượt, 2), Whirlpool (continuous, 2 per opponent turn) (shipped `EFX-084`, `ctx.mill_opp`); planned (`CRD-028`): Bottomless Well (trap, 3, `EFX-086`) |
+| mill the opponent / force the opponent to draw (deck-out, `RUL-032`) | Heaven's Bounty (opponent draws 3, shipped `CRD-029`), Clean Slate (both discard the hand and redraw, max 5, shipped `EFX-087`); Bookworm (summoned, 3), Hungry Ghost (Mỗi lượt, 2), Whirlpool (continuous, 2 per opponent turn) (shipped `EFX-084`, `ctx.mill_opp`); Bottomless Well (trap, mills 3 when the opponent activates a draw or search, shipped `EFX-086`, MYT 114) |
 | deck search from a monster (Bị phá / Khi được Triệu hồi thường / Mỗi lượt; any card kind; a private step that always opens, card + skip; `EFX-058`) | Kinh Duong Vuong, Cao Lo, Golden & Silver Horn Kings, Hung King XVIII, Taishang Laojun |
 | card tags (`tags`, `engine.Tags`; a group searched by `deck_cards{ tag }`; `EFX-058`) | Lễ vật: Hung King's Offering, Square Rice Cake |
 

@@ -22,7 +22,7 @@ func TestFortuneReadingData(t *testing.T) {
 	if c.Name != "Fortune Reading" || m.NameVI != "Bói Vận Mệnh" || m.No != 62 || m.Rarity != "common" || c.Faction != "" || c.Spell != engine.SpellInstant {
 		t.Errorf("identity: %q %q no %d %q %q %q", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.Spell)
 	}
-	want := []engine.Effect{{Trigger: cards.TriggerCast, Text: fortuneReadingText}}
+	want := []engine.Effect{{Trigger: cards.TriggerCast, Text: fortuneReadingText, Draws: true}}
 	if !slices.Equal(c.Effects, want) || m.Effects == nil || m.Effects.Script != "fortune_reading.lua" {
 		t.Errorf("effects %+v meta %+v", c.Effects, m.Effects)
 	}

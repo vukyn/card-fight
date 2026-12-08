@@ -111,7 +111,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-083` | open | An attack lock on a condition that is read all the time (Barren Waste: the side with more monsters cannot attack; it destroys itself at the end of a turn with equal counts) |
 | `EFX-084` | done | `ctx.mill_opp(n)` (Lua API v65) mills the opponent's top n; continuous spells may list `opp_turn_start`; Bookworm, Hungry Ghost, Whirlpool ship (MYT 106-108) with art; Bottomless Well waits on `EFX-086`, closed 2026-12-07; unmeasured in play |
 | `EFX-085` | done | Card data `continuous.faction_limit` (`one_each` / `one_faction`): summons over the limit are not legal while it stands, a `purge` window sends the excess to the graveyard when it lands, closed 2026-12-07; Law of One and Single Banner ship as BAS 69, 70 |
-| `EFX-086` | open | A trap trigger on the opponent's draw or search effect (Bottomless Well) |
+| `EFX-086` | done | Trap trigger `opp_draw_effect` (Lua API v70) answers only an opponent's link whose line carries the card-data label `draws: true` on lines by which the activator draws or searches (29 shipped cards labelled; a test keeps scripts and labels in step, with an exceptions list for opponent-only draws); chain results take `opp_mill = 1..5`; closed 2026-12-08; Bottomless Well ships as MYT 114 (mills 3 before the draw resolves); unmeasured in play |
 | `EFX-087` | done | `ctx.discard_hand(player)` (Lua API v62) empties a hand into the graveyard; Clean Slate ships (MYT 98: both discard, each redraws as many, max 5), with art, closed 2026-12-07; unmeasured in play |
 | `EFX-088` | done | `ctx.damage` in an instant spell's `on_cast` (Lua API v60), closed 2026-12-07; Fireball ships as BAS 68, Volcanic Burst (pay 2 HP as a cost) as MYT 96 |
 | `EFX-089` | done | Card data `continuous.opp_effect_damage_bonus`: while it stands, each effect damage the opponent takes is followed by that much more as its own damage event (copies stack; battle damage, HP costs and warded hits excluded; no loop); Lua API v68: `ctx.damage` / `ctx.lose_hp` return the total HP lost, closed 2026-12-08; Nightmare Room ships as MYT 111 |
@@ -286,7 +286,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 ## Not done
 
 - [ ] `CRD-014` **The MYT pack is on the shelf but cannot be bought.**
-      Raised 2026-11-29 out of `CRD-006`. `data/packs/myt_booster.yaml` carries `coming_soon: true`: the shop shows it with a "Sắp ra mắt" badge and a disabled `Mở gói`, and `POST /api/packs/myt_booster/open` answers 409. Launch: pack art (`image:` plus an art record, as `pack_bas_booster`), delete `coming_soon`, a pin test for the MYT pool (count, numbering, normal printing first, as `TestBasicPoolHasFiftyFiveCardsNormalFirst` for BAS). Nothing waits any more: the owner dropped the fourth faction (`CRD-012`, 2026-12-05), and Lạc Hồng, Tây Du and Cổ Tích are complete, 89 cards, past the planned 55, so no faction-less filler is needed. The faction-less cards shipped since (`CRD-029`, `EFX-075` and the rest of `CRD-028`, MYT 90-111) are MYT cards, so the pack roll table takes them. ⚠️ The pack's loader checks that every rarity its slots weigh has a card only once `coming_soon` is gone: each rarity (common, rare, epic, legendary) needs at least one MYT card by then.
+      Raised 2026-11-29 out of `CRD-006`. `data/packs/myt_booster.yaml` carries `coming_soon: true`: the shop shows it with a "Sắp ra mắt" badge and a disabled `Mở gói`, and `POST /api/packs/myt_booster/open` answers 409. Launch: pack art (`image:` plus an art record, as `pack_bas_booster`), delete `coming_soon`, a pin test for the MYT pool (count, numbering, normal printing first, as `TestBasicPoolHasFiftyFiveCardsNormalFirst` for BAS). Nothing waits any more: the owner dropped the fourth faction (`CRD-012`, 2026-12-05), and Lạc Hồng, Tây Du and Cổ Tích are complete, 89 cards, past the planned 55, so no faction-less filler is needed. The faction-less cards shipped since (`CRD-029`, `EFX-075` and the rest of `CRD-028`, MYT 90-114) are MYT cards, so the pack roll table takes them. ⚠️ The pack's loader checks that every rarity its slots weigh has a card only once `coming_soon` is gone: each rarity (common, rare, epic, legendary) needs at least one MYT card by then.
       → `data/packs/myt_booster.yaml`, `data/cards/myt.yaml`, `internal/shop` (`TestLoadBasBooster` pins the MYT pack as coming soon), `internal/cards`.
 
 - [ ] `CRD-008` **A card can hold only one faction.**
@@ -315,18 +315,14 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       ⚠️ **A hand trap is an engine change, not a card.** The rule shipped 2026-12-07 as `RUL-030` (`answerChain` takes `hand:<idx>` beside `trap:<zone>`).
       ⚠️ Some roles already have a card: Nullify and Sealing Rune negate, Cataclysm clears, Fortune Reading / Lucky Rummage / Wandering Scholar draw. Check each new card against the register in `docs/card-design.md` so it does not repeat one.
 
-      **Shipped:** 28 cards so far (MYT 90-113, BAS 67-70), each recorded under its own code in `docs/decisions.md` (`CRD-029`, `EFX-075`..`EFX-082`, `EFX-084`, `EFX-085`, `EFX-087`..`EFX-091`, `RUL-030`..`RUL-032`); the Gust upgrade and burn group is complete (Nightmare Room last, `EFX-089`); the card list with what shipped is `docs/factions/shared.md`, the mechanics the register in `docs/card-design.md`.
-      **Designed, waiting on their engine item:** Barren Waste (`EFX-083`), Bottomless Well (`EFX-086`).
+      **Shipped:** 29 cards so far (MYT 90-114, BAS 67-70), each recorded under its own code in `docs/decisions.md` (`CRD-029`, `EFX-075`..`EFX-082`, `EFX-084`..`EFX-091`, `RUL-030`..`RUL-032`); the Gust upgrade and burn group is complete (Nightmare Room last, `EFX-089`), so is the faction-lock and deck-out group (Bottomless Well last, `EFX-086`); the card list with what shipped is `docs/factions/shared.md`, the mechanics the register in `docs/card-design.md`.
+      **Designed, waiting on their engine item:** Barren Waste (`EFX-083`).
       **Open:** the roles in the table with no card yet (design with the `card-design` skill: story first, buildable today or not, register check). New mercenaries ship in MYT (owner, 2026-12-05). Copies in shipped decks and the agent-text golden move with any shipped card.
       → `data/cards/basic.yaml`, `data/cards/effects/`, `docs/card-design.md`, `internal/engine/chain.go`.
 
 - [ ] `EFX-083` **An attack lock cannot depend on the board.**
       Raised 2026-12-05 out of `CRD-028` for Barren Waste / Đồng Hoang (environment, no aura: the side with more monsters cannot attack; at the end of a turn with equal counts it destroys itself). `attacks_locked` (Forest Labyrinth, `RUL-015`) is a fixed lock on the opponent.
       → `internal/engine/`, `docs/mechanics.md`.
-
-- [ ] `EFX-086` **No trap fires on the opponent drawing or searching by an effect.**
-      Raised 2026-12-05 out of `CRD-028` for Bottomless Well / Giếng Không Đáy (the opponent mills 3). `opp_effect` fires on any activation, without its kind.
-      → `internal/engine/`, `docs/lua-api.md`.
 
 - [ ] `CRD-034` **Most decks cannot get anything back from the graveyard.**
       Raised 2026-12-07 by the owner ("các deck thiếu recycle … xuống mộ thì ko còn tài nguyên đánh, khó về lại deck hoặc kéo lên"). The audit is in `docs/card-watchlist.md` § Pool gaps: 7 recycling cards in the pool, none returns a card to the hand, 4 shipped decks (`tay_du_pilgrims`, `goblin`, `fairy_tale_forest`, `lac_hong_crossbow`) have none.

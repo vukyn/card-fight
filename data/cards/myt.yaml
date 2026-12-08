@@ -31,6 +31,7 @@ cards:
       script: coconut_boy.lua
       list:
         - trigger: destroyed
+          draws: true
           text: "Rút 1 lá."
           text_en: "Draw 1 card."
     printings:
@@ -50,6 +51,7 @@ cards:
       script: mai_an_tiem.lua
       list:
         - trigger: turn_end
+          draws: true
           text: "Nếu lượt này không tấn công, rút 1 lá."
           text_en: "If it did not attack this turn, draw 1 card."
     printings:
@@ -70,6 +72,7 @@ cards:
       script: square_rice_cake.lua
       list:
         - trigger: cast
+          draws: true
           text: "Hồi 3 HP, rút 1 lá. Chỉ dùng khi chưa đầy máu."
           text_en: "Heal 3 HP, draw 1 card. Use only while you are below full HP."
     printings:
@@ -92,6 +95,7 @@ cards:
       script: hung_kings_offering.lua
       list:
         - trigger: cast
+          draws: true
           text: "Rút 1 lá. Nếu Hung King XVIII ở trên sân của bạn, hồi 3 HP và rút thêm 1 lá."
           text_en: "Draw 1 card. If Hung King XVIII is on your field, heal 3 HP and draw 1 more card."
     printings:
@@ -495,6 +499,7 @@ cards:
       script: kinh_duong_vuong.lua
       list:
         - trigger: destroyed
+          draws: true
           text: "lấy {card:lac_long_quan} từ deck lên tay."
           text_en: "take {card:lac_long_quan} from your deck to your hand."
     printings:
@@ -514,6 +519,7 @@ cards:
       script: cao_lo.lua
       list:
         - trigger: summoned
+          draws: true
           text: "lấy {card:divine_crossbow} từ deck lên tay."
           text_en: "take {card:divine_crossbow} from your deck to your hand."
     printings:
@@ -534,6 +540,7 @@ cards:
       script: hung_king_xviii.lua
       list:
         - trigger: per_turn
+          draws: true
           text: "trả 2 HP, lấy 1 lá Lễ vật từ deck lên tay."
           text_en: "pay 2 HP, take 1 Offering card from your deck to your hand."
     printings:
@@ -559,6 +566,7 @@ cards:
           text: "lấy ngẫu nhiên 1 lá trên tay đối thủ về tay bạn."
           text_en: "take 1 random card from your opponent's hand into your hand."
         - trigger: leave
+          draws: true
           text: "bạn rút 1 lá."
           text_en: "you draw 1 card."
     printings:
@@ -632,6 +640,7 @@ cards:
           text: "Nếu là Sơn Tinh hoặc Thủy Tinh: Triệu hồi ĐB Mị Nương từ tay hoặc deck."
           text_en: "If it is Son Tinh or Thuy Tinh: Special Summon Mi Nuong from your hand or deck."
         - trigger: kill
+          draws: true
           text: "Khi quái được gắn tiêu diệt quái đối thủ trong chiến đấu: rút 1 lá."
           text_en: "When the equipped monster destroys a monster in battle: draw 1 card."
     printings:
@@ -740,6 +749,7 @@ cards:
           text: "Đặt 1 token {card:egg_sac_token} vào ô trống."
           text_en: "Place 1 {card:egg_sac_token} token on an empty slot."
         - trigger: graveyard
+          draws: true
           text: "Lấy 1 lá Phép hoặc Bẫy Phe Lạc Hồng từ deck lên tay."
           text_en: "Take 1 Lac Hong Spell or Trap from your deck to your hand."
     printings:
@@ -818,6 +828,7 @@ cards:
       script: sha_wujing.lua
       list:
         - trigger: destroyed
+          draws: true
           text: "Rút 1 lá."
           text_en: "Draw 1 card."
     printings:
@@ -922,9 +933,11 @@ cards:
       script: taishang_laojun.lua
       list:
         - trigger: per_turn
+          draws: true
           text: "hiến tế 1 quái khác của bạn, rút 2 lá."
           text_en: "sacrifice 1 of your other monsters, draw 2 cards."
         - trigger: summoned
+          draws: true
           text: "lấy {card:alchemy_furnace} từ deck lên tay."
           text_en: "take {card:alchemy_furnace} from your deck to your hand."
     printings:
@@ -1000,6 +1013,7 @@ cards:
       script: peach_of_immortality.lua
       list:
         - trigger: cast
+          draws: true
           text: "Hồi 4 HP. Nếu {card:sun_wukong} có trên sân của bạn: rút 2 lá."
           text_en: "Heal 4 HP. If {card:sun_wukong} is on your field: draw 2 cards."
     printings:
@@ -1125,6 +1139,7 @@ cards:
       script: minor_demon.lua
       list:
         - trigger: graveyard
+          draws: true
           text: "Rút 1 lá."
           text_en: "Draw 1 card."
     printings:
@@ -1270,6 +1285,7 @@ cards:
       script: purple_gold_gourd.lua
       list:
         - trigger: attacked
+          draws: true
           text: "Thu hồi quái tấn công về deck của chủ nó. Có Kim Giác Ngân Giác trên sân: rút 1 lá."
           text_en: "Recall the attacking monster to its owner's deck. If you have Golden & Silver Horn Kings on the field: draw 1 card."
     printings:
@@ -1365,6 +1381,7 @@ cards:
       script: golden_silver_horn_kings.lua
       list:
         - trigger: summoned
+          draws: true
           text: "lấy {card:purple_gold_gourd} từ deck lên tay."
           text_en: "take {card:purple_gold_gourd} from your deck to your hand."
     printings:
@@ -1429,6 +1446,7 @@ cards:
       script: eighty_one_tribulations.lua
       list:
         - trigger: ally_destroyed
+          draws: true
           text: "nếu đó là quái Phe Tây Du: +1 Nạn. Đủ 9 Nạn: rút 3 lá, rồi phép này vào mộ."
           text_en: "if it is a Journey West monster: +1 Tribulation. At 9 Tribulation: draw 3 cards, then this card goes to the graveyard."
     printings:
@@ -1865,6 +1883,7 @@ cards:
       script: shared_fortune.lua
       list:
         - trigger: cast
+          draws: true
           text: "Rút 1 lá; đối thủ cũng rút 1 lá."
           text_en: "Draw 1 card; your opponent also draws 1 card."
     printings:
@@ -1883,6 +1902,7 @@ cards:
       script: blood_price.lua
       list:
         - trigger: cast
+          draws: true
           text: "Chọn 1: trả 3 HP, rút 1 lá; hoặc trả 5 HP, rút 2 lá."
           text_en: "Choose 1: pay 3 HP, draw 1 card; or pay 5 HP, draw 2 cards."
     printings:
@@ -1995,6 +2015,7 @@ cards:
       script: borrowed_luck.lua
       list:
         - trigger: cast
+          draws: true
           text: "Rút 1 lá. Đối thủ hồi 2 HP."
           text_en: "Draw 1 card. Your opponent heals 2 HP."
     printings:
@@ -2015,6 +2036,7 @@ cards:
       script: clean_slate.lua
       list:
         - trigger: cast
+          draws: true
           text: "Cả hai người bỏ hết bài trên tay vào mộ, rồi mỗi người rút số lá bằng số đã bỏ (tối đa 5)."
           text_en: "Both players discard their whole hand, then each draws as many cards as they discarded (max 5)."
     printings:
@@ -2136,6 +2158,7 @@ cards:
       script: night_owl.lua
       list:
         - trigger: from_hand
+          draws: true
           text: "trong lượt đối thủ, khi đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, mỗi khi đối thủ Triệu hồi ĐB 1 quái, bạn rút 1 lá (tối đa 2)."
           text_en: "during your opponent's turn, when your opponent activates an effect: send this card to the graveyard; until the end of the turn, each time your opponent Special Summons a monster, you draw 1 card (up to 2)."
     printings:
@@ -2159,6 +2182,7 @@ cards:
       script: lookout_tower.lua
       list:
         - trigger: opp_special_summon
+          draws: true
           text: "lần đầu trong mỗi lượt của đối thủ, bạn rút 1 lá."
           text_en: "the first time in each of your opponent's turns, you draw 1 card."
     printings:
@@ -2323,6 +2347,25 @@ cards:
         image: falling_stars.webp
       - style: foil
         image: falling_stars.webp
+  # EFX-086: the mill trap of CRD-028. Answers an opponent's link whose line is labelled draws: true;
+  # the opponent mills 3 before that draw or search resolves.
+  - id: bottomless_well
+    no: 114
+    name: Bottomless Well
+    name_vi: Giếng Không Đáy
+    type: trap
+    rarity: rare
+    effects:
+      script: bottomless_well.lua
+      list:
+        - trigger: opp_draw_effect
+          text: "đối thủ đưa 3 lá trên cùng deck xuống mộ."
+          text_en: "your opponent sends the top 3 cards of their deck to the graveyard."
+    printings:
+      - style: normal
+        image: bottomless_well.webp
+      - style: foil
+        image: bottomless_well.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.

@@ -45,7 +45,7 @@ func TestReadyFactionTextMatchesData(t *testing.T) {
 		if c.ATK != want.atk || c.DEF != want.def {
 			t.Errorf("%s: stats %d/%d, want %d/%d", want.id, c.ATK, c.DEF, want.atk, want.def)
 		}
-		if !slices.Equal(c.Effects, []engine.Effect{{Trigger: want.trigger, Text: want.text}}) || !r.Handles(want.id) {
+		if !slices.Equal(c.Effects, []engine.Effect{{Trigger: want.trigger, Text: want.text, Draws: want.id == "goblin_elder"}}) || !r.Handles(want.id) {
 			t.Errorf("%s: effects %+v handled %v", want.id, c.Effects, r.Handles(want.id))
 		}
 		img := want.id + ".webp"

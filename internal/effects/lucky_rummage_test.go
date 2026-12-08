@@ -70,7 +70,7 @@ func TestLuckyRummageTextMatchesData(t *testing.T) {
 	if !found {
 		t.Fatal("lucky_rummage is not in the pool")
 	}
-	want := []engine.Effect{{Trigger: "cast", Text: luckyRummageText}}
+	want := []engine.Effect{{Trigger: "cast", Text: luckyRummageText, Draws: true}}
 	if !slices.Equal(c.Effects, want) || !r.Handles("lucky_rummage") || !c.IsSpell() || c.Spell != engine.SpellInstant {
 		t.Fatalf("lucky_rummage %+v handled %v", c, r.Handles("lucky_rummage"))
 	}
