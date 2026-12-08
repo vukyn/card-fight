@@ -206,7 +206,7 @@ func ViewEvents(evts []Event, viewer PlayerID) []Event {
 			c := blankTrap()
 			e.Card = &c
 		}
-		if (e.Type == EvReturn || e.Type == EvSearch || e.Type == EvCreate || e.Type == EvSteal) && e.Player != viewer {
+		if (e.Type == EvReturn || e.Type == EvSearch || e.Type == EvGraveToHand || e.Type == EvCreate || e.Type == EvSteal) && e.Player != viewer {
 			e.HandIdx = nil
 		}
 		out[i] = e

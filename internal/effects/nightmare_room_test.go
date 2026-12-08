@@ -8,7 +8,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
-// EFX-089: Nightmare Room (MYT 111) adds 1 to each effect damage the opponent takes while it stands.
+// EFX-089: Nightmare Room (MYT 113) adds 1 to each effect damage the opponent takes while it stands.
 
 func TestNightmareRoomData(t *testing.T) {
 	_, meta, _, err := cards.LoadPool("../../data/cards")
@@ -17,7 +17,7 @@ func TestNightmareRoomData(t *testing.T) {
 	}
 	pool, r := loadReal(t)
 	c, m := pool["nightmare_room"], meta["nightmare_room"]
-	if c.Name != "Nightmare Room" || m.NameVI != "Phòng Ác Mộng" || m.Series.Code != "MYT" || m.No != 111 || m.Rarity != "epic" || c.Faction != "" {
+	if c.Name != "Nightmare Room" || m.NameVI != "Phòng Ác Mộng" || m.Series.Code != "MYT" || m.No != 113 || m.Rarity != "epic" || c.Faction != "" {
 		t.Fatalf("identity: %+v meta %+v", c, m)
 	}
 	if !c.IsSpell() || c.Spell != engine.SpellContinuous || len(c.Effects) != 0 || r.Handles("nightmare_room") {

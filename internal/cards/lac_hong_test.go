@@ -70,9 +70,10 @@ func TestLacHongWaveData(t *testing.T) {
 	if err := yaml.Unmarshal(raw, &file); err != nil {
 		t.Fatal(err)
 	}
-	// The Lạc Hồng cards in file order: MYT 1-36. Since the catalog renumbering (2026-12-06) each series runs faction
-	// by faction (engine.Factions order, faction-less last), so the 36 Lạc Hồng cards are numbered 1 to 36.
-	wantNos := make([]int, 36)
+	// The Lạc Hồng cards in file order: MYT 1-37. Since the catalog renumbering (2026-12-06) each series runs faction
+	// by faction (engine.Factions order, faction-less last), so the 37 Lạc Hồng cards are numbered 1 to 37
+	// (Turtle Claw, EFX-092, closes the block).
+	wantNos := make([]int, 37)
 	for i := range wantNos {
 		wantNos[i] = i + 1
 	}

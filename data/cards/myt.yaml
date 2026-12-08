@@ -772,8 +772,28 @@ cards:
         image: cuoi.webp
       - style: foil
         image: cuoi.webp
-  - id: sun_wukong
+  # EFX-092: Divine Crossbow back from the graveyard, else a Lac Hong monster. Art 2026-12-08, record in data/cards/art/turtle_claw.md.
+  - id: turtle_claw
     no: 37
+    name: Turtle Claw
+    name_vi: Móng Thần Kim Quy
+    type: spell
+    spell: instant
+    rarity: rare
+    faction: lac_hong
+    effects:
+      script: turtle_claw.lua
+      list:
+        - trigger: cast
+          text: "Lấy 1 {card:divine_crossbow} từ mộ của bạn lên tay. Nếu mộ không có {card:divine_crossbow}: lấy 1 quái Phe Lạc Hồng từ mộ lên tay."
+          text_en: "Add 1 {card:divine_crossbow} from your graveyard to your hand. If your graveyard has no {card:divine_crossbow}: add 1 Lac Hong monster from your graveyard to your hand instead."
+    printings:
+      - style: normal
+        image: turtle_claw.webp
+      - style: foil
+        image: turtle_claw.webp
+  - id: sun_wukong
+    no: 38
     name: Sun Wukong
     name_vi: Tôn Ngộ Không
     atk: 7
@@ -797,7 +817,7 @@ cards:
       - style: fullart
         image: sun_wukong.webp
   - id: zhu_bajie
-    no: 38
+    no: 39
     name: Zhu Bajie
     name_vi: Trư Bát Giới
     atk: 5
@@ -817,7 +837,7 @@ cards:
       - style: foil
         image: zhu_bajie.webp
   - id: sha_wujing
-    no: 39
+    no: 40
     name: Sha Wujing
     name_vi: Sa Tăng
     atk: 2
@@ -837,7 +857,7 @@ cards:
       - style: foil
         image: sha_wujing.webp
   - id: flowing_sand_river
-    no: 40
+    no: 41
     name: Flowing Sand River
     name_vi: Lưu Sa Hà
     type: trap
@@ -857,7 +877,7 @@ cards:
       - style: fullart
         image: flowing_sand_river.webp
   - id: jade_emperor
-    no: 41
+    no: 42
     name: Jade Emperor
     name_vi: Ngọc Hoàng
     atk: 4
@@ -879,7 +899,7 @@ cards:
       - style: fullart
         image: jade_emperor.webp
   - id: erlang_shen
-    no: 42
+    no: 43
     name: Erlang Shen
     name_vi: Nhị Lang Thần
     atk: 6
@@ -902,7 +922,7 @@ cards:
       - style: foil
         image: erlang_shen.webp
   - id: nezha
-    no: 43
+    no: 44
     name: Nezha
     name_vi: Na Tra
     atk: 4
@@ -922,7 +942,7 @@ cards:
       - style: foil
         image: nezha.webp
   - id: taishang_laojun
-    no: 44
+    no: 45
     name: Taishang Laojun
     name_vi: Thái Thượng Lão Quân
     atk: 1
@@ -946,7 +966,7 @@ cards:
       - style: foil
         image: taishang_laojun.webp
   - id: guanyin
-    no: 45
+    no: 46
     name: Guanyin
     name_vi: Quan Âm Bồ Tát
     atk: 2
@@ -966,7 +986,7 @@ cards:
       - style: foil
         image: guanyin.webp
   - id: heavenly_soldier
-    no: 46
+    no: 47
     name: Heavenly Soldier
     name_vi: Thiên Binh
     atk: 4
@@ -981,7 +1001,7 @@ cards:
       - style: foil
         image: heavenly_soldier.webp
   - id: five_elements_mountain
-    no: 47
+    no: 48
     name: Five Elements Mountain
     name_vi: Ngũ Hành Sơn
     type: spell
@@ -1002,7 +1022,7 @@ cards:
       - style: fullart
         image: five_elements_mountain.webp
   - id: peach_of_immortality
-    no: 48
+    no: 49
     name: Peach of Immortality
     name_vi: Bàn Đào
     type: spell
@@ -1024,7 +1044,7 @@ cards:
       - style: fullart
         image: peach_of_immortality.webp
   - id: heavenly_palace
-    no: 49
+    no: 50
     name: Heavenly Palace
     name_vi: Thiên Đình
     type: spell
@@ -1050,7 +1070,7 @@ cards:
       - style: fullart
         image: heavenly_palace.webp
   - id: heavens_net
-    no: 50
+    no: 51
     name: Heaven's Net
     name_vi: Thiên La Địa Võng
     type: trap
@@ -1070,7 +1090,7 @@ cards:
       - style: fullart
         image: heavens_net.webp
   - id: seventy_two_transformations
-    no: 51
+    no: 52
     name: 72 Transformations
     name_vi: 72 Phép Thần Thông
     type: trap
@@ -1090,7 +1110,7 @@ cards:
       - style: fullart
         image: seventy_two_transformations.webp
   - id: red_boy
-    no: 52
+    no: 53
     name: Red Boy
     name_vi: Hồng Hài Nhi
     atk: 4
@@ -1109,7 +1129,7 @@ cards:
       - style: foil
         image: red_boy.webp
   - id: white_bone_demon
-    no: 53
+    no: 54
     name: White Bone Demon
     name_vi: Bạch Cốt Tinh
     atk: 2
@@ -1128,7 +1148,7 @@ cards:
       - style: foil
         image: white_bone_demon.webp
   - id: minor_demon
-    no: 54
+    no: 55
     name: Minor Demon
     name_vi: Tiểu Yêu
     atk: 2
@@ -1148,7 +1168,7 @@ cards:
       - style: foil
         image: minor_demon.webp
   - id: flower_fruit_mountain
-    no: 55
+    no: 56
     name: Flower-Fruit Mountain
     name_vi: Hoa Quả Sơn
     type: spell
@@ -1174,7 +1194,7 @@ cards:
       - style: fullart
         image: flower_fruit_mountain.webp
   - id: tang_sanzang
-    no: 56
+    no: 57
     name: Tang Sanzang
     name_vi: Đường Tăng
     atk: 0
@@ -1194,7 +1214,7 @@ cards:
       - style: foil
         image: tang_sanzang.webp
   - id: white_dragon_horse
-    no: 57
+    no: 58
     name: White Dragon Horse
     name_vi: Bạch Long Mã
     atk: 3
@@ -1210,7 +1230,7 @@ cards:
       - style: foil
         image: white_dragon_horse.webp
   - id: bull_demon_king
-    no: 58
+    no: 59
     name: Bull Demon King
     name_vi: Ngưu Ma Vương
     atk: 7
@@ -1235,7 +1255,7 @@ cards:
       - style: fullart
         image: bull_demon_king.webp
   - id: ruyi_jingu_bang
-    no: 59
+    no: 60
     name: Ruyi Jingu Bang
     name_vi: Như Ý Kim Cô Bổng
     type: spell
@@ -1256,7 +1276,7 @@ cards:
       - style: fullart
         image: ruyi_jingu_bang.webp
   - id: princess_iron_fan
-    no: 60
+    no: 61
     name: Princess Iron Fan
     name_vi: Thiết Phiến Công Chúa
     atk: 3
@@ -1275,7 +1295,7 @@ cards:
       - style: foil
         image: princess_iron_fan.webp
   - id: purple_gold_gourd
-    no: 61
+    no: 62
     name: Purple-Gold Gourd
     name_vi: Bình Hồ Lô
     type: trap
@@ -1296,7 +1316,7 @@ cards:
       - style: fullart
         image: purple_gold_gourd.webp
   - id: flaming_mountains
-    no: 62
+    no: 63
     name: Flaming Mountains
     name_vi: Hoả Diệm Sơn
     type: spell
@@ -1322,7 +1342,7 @@ cards:
       - style: fullart
         image: flaming_mountains.webp
   - id: alchemy_furnace
-    no: 63
+    no: 64
     name: Alchemy Furnace
     name_vi: Lò Luyện Đan
     type: spell
@@ -1349,7 +1369,7 @@ cards:
       - style: fullart
         image: alchemy_furnace.webp
   - id: spider_web
-    no: 64
+    no: 65
     name: Spider Web
     name_vi: Tơ Nhện
     type: trap
@@ -1369,7 +1389,7 @@ cards:
       - style: fullart
         image: spider_web.webp
   - id: golden_silver_horn_kings
-    no: 65
+    no: 66
     name: Golden & Silver Horn Kings
     name_vi: Kim Giác Ngân Giác
     atk: 4
@@ -1390,7 +1410,7 @@ cards:
       - style: foil
         image: golden_silver_horn_kings.webp
   - id: fiery_golden_eyes
-    no: 66
+    no: 67
     name: Fiery Golden Eyes
     name_vi: Hoả Nhãn Kim Tinh
     type: trap
@@ -1411,7 +1431,7 @@ cards:
         image: fiery_golden_eyes.webp
   # EFX-068: an equip cast on an opponent's monster; art 2026-12-03, record in data/cards/art/golden_headband.md.
   - id: golden_headband
-    no: 67
+    no: 68
     name: Golden Headband
     name_vi: Vòng Kim Cô
     type: spell
@@ -1433,7 +1453,7 @@ cards:
         image: golden_headband.webp
   # EFX-069: a continuous spell counting its owner's destroyed Tây Du monsters; record in data/cards/art/eighty_one_tribulations.md.
   - id: eighty_one_tribulations
-    no: 68
+    no: 69
     name: Eighty-One Tribulations
     name_vi: 81 Kiếp Nạn
     type: spell
@@ -1456,8 +1476,32 @@ cards:
         image: eighty_one_tribulations.webp
       - style: fullart
         image: eighty_one_tribulations.webp
+  # EFX-092: an own Journey West monster destroyed goes back to the hand (on_ally_destroyed, grave_to_hand).
+  # Art 2026-12-08, record in data/cards/art/book_of_life_and_death.md.
+  - id: book_of_life_and_death
+    no: 70
+    name: Book of Life and Death
+    name_vi: Sổ Sinh Tử
+    type: spell
+    spell: continuous
+    rarity: epic
+    faction: tay_du
+    continuous: { turns: 3 }
+    text: "Tồn tại 3 lượt."
+    text_en: "Lasts 3 turns."
+    effects:
+      script: book_of_life_and_death.lua
+      list:
+        - trigger: ally_destroyed
+          text: "nếu đó là quái Phe Tây Du: lấy nó từ mộ lên tay."
+          text_en: "if it is a Journey West monster: add it from your graveyard to your hand."
+    printings:
+      - style: normal
+        image: book_of_life_and_death.webp
+      - style: foil
+        image: book_of_life_and_death.webp
   - id: brick_house_pig
-    no: 69
+    no: 71
     name: Brick House Pig
     name_vi: Heo Nhà Gạch
     atk: 1
@@ -1471,7 +1515,7 @@ cards:
       - style: foil
         image: brick_house_pig.webp
   - id: brick_wall
-    no: 70
+    no: 72
     name: Brick Wall
     name_vi: Bức Tường Gạch
     type: trap
@@ -1491,7 +1535,7 @@ cards:
       - style: fullart
         image: brick_wall.webp
   - id: cursed_spindle
-    no: 71
+    no: 73
     name: Cursed Spindle
     name_vi: Con Thoi Nguyền Rủa
     type: trap
@@ -1512,7 +1556,7 @@ cards:
         image: cursed_spindle.webp
   # CRD-011 section 1 (Rừng sâu): the seven remaining Cổ Tích fairy-tale cards; art supplied 2026-12-04.
   - id: big_bad_wolf
-    no: 72
+    no: 74
     name: Big Bad Wolf
     name_vi: Sói Già
     atk: 7
@@ -1537,7 +1581,7 @@ cards:
       - style: fullart
         image: big_bad_wolf.webp
   - id: little_red_riding_hood
-    no: 73
+    no: 75
     name: Little Red Riding Hood
     name_vi: Cô Bé Quàng Khăn Đỏ
     atk: 1
@@ -1556,7 +1600,7 @@ cards:
       - style: foil
         image: little_red_riding_hood.webp
   - id: huntsman
-    no: 74
+    no: 76
     name: The Huntsman
     name_vi: Người Thợ Săn
     atk: 4
@@ -1575,7 +1619,7 @@ cards:
       - style: foil
         image: huntsman.webp
   - id: grandmother
-    no: 75
+    no: 77
     name: Grandmother
     name_vi: Bà Ngoại
     atk: 0
@@ -1594,7 +1638,7 @@ cards:
       - style: foil
         image: grandmother.webp
   - id: straw_house_pig
-    no: 76
+    no: 78
     name: Straw House Pig
     name_vi: Heo Nhà Rơm
     atk: 1
@@ -1613,7 +1657,7 @@ cards:
       - style: foil
         image: straw_house_pig.webp
   - id: wood_house_pig
-    no: 77
+    no: 79
     name: Wood House Pig
     name_vi: Heo Nhà Gỗ
     atk: 1
@@ -1632,7 +1676,7 @@ cards:
       - style: foil
         image: wood_house_pig.webp
   - id: dark_forest
-    no: 78
+    no: 80
     name: Dark Forest
     name_vi: Khu Rừng Tối
     type: spell
@@ -1657,7 +1701,7 @@ cards:
   # CRD-017 (CRD-011 section 2, Cung điện và lời nguyền): the princesses, the Prince, the Evil Queen and her
   # traps; art 2026-12-04, records in data/cards/art/.
   - id: fairy_godmother
-    no: 79
+    no: 81
     name: Fairy Godmother
     name_vi: Bà Tiên Đỡ Đầu
     atk: 2
@@ -1679,7 +1723,7 @@ cards:
       - style: fullart
         image: fairy_godmother.webp
   - id: evil_queen
-    no: 80
+    no: 82
     name: Evil Queen
     name_vi: Hoàng Hậu Độc Ác
     atk: 5
@@ -1701,7 +1745,7 @@ cards:
       - style: fullart
         image: evil_queen.webp
   - id: cinderella
-    no: 81
+    no: 83
     name: Cinderella
     name_vi: Lọ Lem
     atk: 3
@@ -1720,7 +1764,7 @@ cards:
       - style: foil
         image: cinderella.webp
   - id: prince_charming
-    no: 82
+    no: 84
     name: Prince Charming
     name_vi: Hoàng Tử
     atk: 4
@@ -1739,7 +1783,7 @@ cards:
       - style: foil
         image: prince_charming.webp
   - id: sleeping_beauty
-    no: 83
+    no: 85
     name: Sleeping Beauty
     name_vi: Người Đẹp Ngủ Trong Rừng
     atk: 6
@@ -1754,7 +1798,7 @@ cards:
       - style: foil
         image: sleeping_beauty.webp
   - id: snow_white
-    no: 84
+    no: 86
     name: Snow White
     name_vi: Bạch Tuyết
     atk: 2
@@ -1773,7 +1817,7 @@ cards:
       - style: foil
         image: snow_white.webp
   - id: frog_prince
-    no: 85
+    no: 87
     name: Frog Prince
     name_vi: Hoàng Tử Ếch
     atk: 1
@@ -1792,7 +1836,7 @@ cards:
       - style: foil
         image: frog_prince.webp
   - id: glass_slipper
-    no: 86
+    no: 88
     name: Glass Slipper
     name_vi: Giày Thuỷ Tinh
     type: spell
@@ -1810,7 +1854,7 @@ cards:
       - style: fullart
         image: glass_slipper.webp
   - id: poisoned_apple
-    no: 87
+    no: 89
     name: Poisoned Apple
     name_vi: Táo Độc
     type: trap
@@ -1830,7 +1874,7 @@ cards:
       - style: fullart
         image: poisoned_apple.webp
   - id: magic_mirror
-    no: 88
+    no: 90
     name: Magic Mirror
     name_vi: Gương Thần
     type: trap
@@ -1851,7 +1895,7 @@ cards:
         image: magic_mirror.webp
   # CRD-011, the last Cổ Tích card: an environment aura filtered by stance and to its owner's field.
   - id: enchanted_castle
-    no: 89
+    no: 91
     name: Enchanted Castle
     name_vi: Lâu Đài Phép
     type: spell
@@ -1873,7 +1917,7 @@ cards:
         image: enchanted_castle.webp
   # CRD-029: the first faction-less MYT cards (mercenaries, CRD-028). Art 2026-12-06, records in data/cards/art/.
   - id: shared_fortune
-    no: 90
+    no: 92
     name: Shared Fortune
     name_vi: Lộc Chia Đôi
     type: spell
@@ -1892,7 +1936,7 @@ cards:
       - style: foil
         image: shared_fortune.webp
   - id: blood_price
-    no: 91
+    no: 93
     name: Blood Price
     name_vi: Giá Máu
     type: spell
@@ -1911,7 +1955,7 @@ cards:
       - style: foil
         image: blood_price.webp
   - id: heavens_bounty
-    no: 92
+    no: 94
     name: Heaven's Bounty
     name_vi: Lộc Trời
     type: spell
@@ -1929,7 +1973,7 @@ cards:
       - style: foil
         image: heavens_bounty.webp
   - id: typhoon
-    no: 93
+    no: 95
     name: Typhoon
     name_vi: Cuồng Phong
     type: spell
@@ -1949,7 +1993,7 @@ cards:
       - style: fullart
         image: typhoon.webp
   - id: ember_imp
-    no: 94
+    no: 96
     name: Ember Imp
     name_vi: Tiểu Hoả Quỷ
     atk: 2
@@ -1969,7 +2013,7 @@ cards:
   # Kaiju role (CRD-028, EFX-076): Special Summoned onto the opponent's field by sacrificing one of
   # theirs (RUL-031), free to your own field while they hold a Cự Thú, one Cự Thú per field.
   - id: river_serpent
-    no: 95
+    no: 97
     name: River Serpent
     name_vi: Thuồng Luồng
     atk: 5
@@ -1985,7 +2029,7 @@ cards:
       - style: foil
         image: river_serpent.webp
   - id: volcanic_burst
-    no: 96
+    no: 98
     name: Volcanic Burst
     name_vi: Núi Lửa Phun
     type: spell
@@ -2005,7 +2049,7 @@ cards:
   # EFX-075: the last Upstart-role draw spell of CRD-028; it heals the opponent (ctx.heal_opponent, Lua API v61).
   # Art 2026-12-07, record in data/cards/art/borrowed_luck.md.
   - id: borrowed_luck
-    no: 97
+    no: 99
     name: Borrowed Luck
     name_vi: Vận May Vay Mượn
     type: spell
@@ -2026,7 +2070,7 @@ cards:
   # EFX-087: a forced-draw card of CRD-028 (deck-out with RUL-032): both hands to the graveyard, then redraw.
   # Art 2026-12-07, record in data/cards/art/clean_slate.md.
   - id: clean_slate
-    no: 98
+    no: 100
     name: Clean Slate
     name_vi: Làm Lại Từ Đầu
     type: spell
@@ -2047,7 +2091,7 @@ cards:
   # EFX-090: a floodgate of CRD-028; its lasting effect is card data (continuous.opp_heal_to_damage),
   # no script. Art not made yet: the missing image only logs.
   - id: bitter_fruit
-    no: 99
+    no: 101
     name: Bitter Fruit
     name_vi: Trái Đắng
     type: spell
@@ -2066,7 +2110,7 @@ cards:
   # damage this turn (owner decision 2026-12-07: battle damage only). Art 2026-12-07, record in
   # data/cards/art/royal_edict.md.
   - id: royal_edict
-    no: 100
+    no: 102
     name: Royal Edict
     name_vi: Chiếu Chỉ
     type: spell
@@ -2089,7 +2133,7 @@ cards:
   # every monster on both fields negated while it stands. Art 2026-12-07, record in
   # data/cards/art/silencing_seal.md.
   - id: silencing_seal
-    no: 101
+    no: 103
     name: Silencing Seal
     name_vi: Ấn Phong Ấn
     type: spell
@@ -2109,7 +2153,7 @@ cards:
   # this card goes from the hand to the graveyard and answers it (once per player per turn). Art 2026-12-07,
   # record in data/cards/art/moth_spirit.md.
   - id: moth_spirit
-    no: 102
+    no: 104
     name: Moth Spirit
     name_vi: Hồn Bướm Đêm
     atk: 0
@@ -2128,7 +2172,7 @@ cards:
         image: moth_spirit.webp
   # RUL-030, EFX-082: the deck-lock hand trap. Art 2026-12-07, record in data/cards/art/hush_crow.md.
   - id: hush_crow
-    no: 103
+    no: 105
     name: Hush Crow
     name_vi: Quạ Câm
     atk: 1
@@ -2148,7 +2192,7 @@ cards:
   # RUL-030, EFX-082: the hand trap that punishes a Special Summon plan, opponent's turn only (its can_trigger
   # reads ctx.is_opp_turn(), Lua API v64). Art 2026-12-07, record in data/cards/art/night_owl.md.
   - id: night_owl
-    no: 104
+    no: 106
     name: Night Owl
     name_vi: Cú Mèo Canh Đêm
     atk: 1
@@ -2169,7 +2213,7 @@ cards:
   # EFX-082: the watchtower of CRD-028. Draws on the opponent's first Special Summon of each opponent turn.
   # Art 2026-12-07, record in data/cards/art/lookout_tower.md.
   - id: lookout_tower
-    no: 105
+    no: 107
     name: Lookout Tower
     name_vi: Chòi Canh
     type: spell
@@ -2193,7 +2237,7 @@ cards:
   # EFX-084: mill cards of CRD-028 (deck-out with RUL-032): ctx.mill_opp (Lua API v65).
   # Art 2026-12-07, records in data/cards/art/.
   - id: bookworm
-    no: 106
+    no: 108
     name: Bookworm
     name_vi: Mọt Sách
     atk: 1
@@ -2211,7 +2255,7 @@ cards:
       - style: foil
         image: bookworm.webp
   - id: hungry_ghost
-    no: 107
+    no: 109
     name: Hungry Ghost
     name_vi: Ma Đói
     atk: 2
@@ -2229,7 +2273,7 @@ cards:
       - style: foil
         image: hungry_ghost.webp
   - id: whirlpool
-    no: 108
+    no: 110
     name: Whirlpool
     name_vi: Xoáy Nước
     type: spell
@@ -2252,7 +2296,7 @@ cards:
   # EFX-091: a burn trap of CRD-028 (balanced with Battle Mage, CRD-025): damage in a battle-destroy trap result.
   # Art 2026-12-07, record in data/cards/art/backfire.md.
   - id: backfire
-    no: 109
+    no: 111
     name: Backfire
     name_vi: Phản Hoả
     type: trap
@@ -2271,7 +2315,7 @@ cards:
   # EFX-081: the balance of CRD-028. A step the opponent decides (ctx.offer{ decider = "opponent" }).
   # Art 2026-12-07, record in data/cards/art/scales_of_fate.md.
   - id: scales_of_fate
-    no: 110
+    no: 112
     name: Scales of Fate
     name_vi: Cán Cân Định Mệnh
     type: spell
@@ -2292,7 +2336,7 @@ cards:
   # more, dealt by this card (continuous.opp_effect_damage_bonus), no script. Art not made yet: the
   # missing image only logs.
   - id: nightmare_room
-    no: 111
+    no: 113
     name: Nightmare Room
     name_vi: Phòng Ác Mộng
     type: spell
@@ -2311,7 +2355,7 @@ cards:
   # EFX-078/EFX-079: the Nibiru of CRD-028, a hand answer to the opponent's third summon of a turn.
   # Art 2026-12-08, record in data/cards/art/omen_comet.md.
   - id: omen_comet
-    no: 112
+    no: 114
     name: Omen Comet
     name_vi: Sao Chổi Điềm Dữ
     atk: 6
@@ -2331,7 +2375,7 @@ cards:
         image: omen_comet.webp
   # EFX-078/EFX-079: the trap twin of Omen Comet. Art 2026-12-08, record in data/cards/art/falling_stars.md.
   - id: falling_stars
-    no: 113
+    no: 115
     name: Falling Stars
     name_vi: Mưa Sao Băng
     type: trap
@@ -2350,7 +2394,7 @@ cards:
   # EFX-086: the mill trap of CRD-028. Answers an opponent's link whose line is labelled draws: true;
   # the opponent mills 3 before that draw or search resolves.
   - id: bottomless_well
-    no: 114
+    no: 116
     name: Bottomless Well
     name_vi: Giếng Không Đáy
     type: trap

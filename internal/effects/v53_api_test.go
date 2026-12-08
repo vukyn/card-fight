@@ -23,7 +23,7 @@ func TestGraveToDeckInPerTurnChoice(t *testing.T) {
 }
 
 func TestGraveToDeckRefusedInOtherTriggers(t *testing.T) {
-	for _, trig := range []string{cards.TriggerCast, cards.TriggerDestroyed, cards.TriggerGraveyard, cards.TriggerSummoned} {
+	for _, trig := range []string{cards.TriggerDestroyed, cards.TriggerGraveyard, cards.TriggerSummoned} {
 		head, _ := searchChoiceScript(trig)
 		r, l := loadTriggers(t, strings.Replace(head, "{ private = true }", "{}", 1)+graveToDeckTail, trig)
 		api := &recAPI{}

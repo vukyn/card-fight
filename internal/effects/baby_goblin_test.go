@@ -19,7 +19,7 @@ func TestBabyGoblinTextMatchesData(t *testing.T) {
 	}
 	_, r := loadReal(t)
 	c, m := pool["baby_goblin"], meta["baby_goblin"]
-	if c.Name != "Baby Goblin" || m.NameVI != "Goblin Con" || m.No != 18 || m.Rarity != "common" || c.Faction != "goblin" || c.ATK != 1 || c.DEF != 1 {
+	if c.Name != "Baby Goblin" || m.NameVI != "Goblin Con" || m.No != 19 || m.Rarity != "common" || c.Faction != "goblin" || c.ATK != 1 || c.DEF != 1 {
 		t.Errorf("card %+v meta %+v", c, m)
 	}
 	if !slices.Equal(c.Effects, []engine.Effect{{Trigger: "summoned", Text: babyGoblinText}}) || !r.Handles("baby_goblin") {

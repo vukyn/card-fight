@@ -15,7 +15,7 @@ func TestGoblinTrapData(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, m := pool["goblin_trap"], meta["goblin_trap"]
-	if c.Name != "Goblin Trap" || m.NameVI != "Bẫy Goblin" || m.No != 21 || m.Rarity != "rare" || c.Faction != "goblin" || !c.IsTrap() {
+	if c.Name != "Goblin Trap" || m.NameVI != "Bẫy Goblin" || m.No != 22 || m.Rarity != "rare" || c.Faction != "goblin" || !c.IsTrap() {
 		t.Errorf("identity: %q %q no %d %q %q trap %v", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.IsTrap())
 	}
 	want := []engine.Effect{{Trigger: cards.TriggerOppSummon, Text: "that monster returns to its owner's hand. If you have a Goblin monster on the field, destroy it instead of returning it."}}

@@ -72,6 +72,7 @@ type recAPI struct {
 	deckFilters   []engine.DeckFilter   // DeckCards calls' filters (EFX-058)
 	milled        []string              // Mill calls
 	searched      []string              // Search calls
+	toHand        []string              // GraveToHand calls (EFX-092)
 	toDeck        []string              // GraveToDeck calls (EFX-066)
 	created       []string              // CreateInHand calls (EFX-065)
 	deckErr       error                 // Mill's and Search's error, when set
@@ -122,6 +123,7 @@ type recAPI struct {
 	spellCards []engine.SpellRef // SpellCards' answer
 	graveCards []engine.Card     // GraveCards' answer
 	graveMatch []engine.Presence // the filter per GraveCards call
+	graveKind  []string          // the kind per GraveCards call
 	destroyed  []string          // "<player>:<zone>" per DestroySpell call that succeeded
 	merged     []string          // "<top>:<material>" per Merge call
 	recalled   []string          // "<player>:<slot>:<to>" per Recall call
@@ -260,7 +262,8 @@ func (a *recAPI) Discard(id string) error {
 }
 
 func (a *recAPI) SpellCards() []engine.SpellRef { return a.spellCards }
-func (a *recAPI) GraveCards(match engine.Presence) []engine.Card {
+func (a *recAPI) GraveCards(kind string, match engine.Presence) []engine.Card {
+	a.graveKind = append(a.graveKind, kind)
 	a.graveMatch = append(a.graveMatch, match)
 	return a.graveCards
 }
@@ -366,6 +369,11 @@ func (a *recAPI) Mill(id string) error {
 
 func (a *recAPI) GraveToDeck(id string) error {
 	a.toDeck = append(a.toDeck, id)
+	return a.deckErr
+}
+
+func (a *recAPI) GraveToHand(id string) error {
+	a.toHand = append(a.toHand, id)
 	return a.deckErr
 }
 

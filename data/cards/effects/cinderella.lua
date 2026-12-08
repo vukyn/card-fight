@@ -1,4 +1,4 @@
--- Cinderella (Lọ Lem, MYT 81, CRD-017). Khi được Triệu hồi thường: Special Summon Prince Charming from
+-- Cinderella (Lọ Lem, MYT 83, CRD-017). Khi được Triệu hồi thường: Special Summon Prince Charming from
 -- the hand or the deck. One private step picks the source (it tells where the Prince is); the engine
 -- then asks for the slot and the stance (WEB-023). The step opens whenever a slot is free, even with
 -- no Prince held (then only Bỏ qua), so it tells the opponent nothing.

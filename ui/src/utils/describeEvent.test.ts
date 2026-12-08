@@ -89,6 +89,8 @@ describe("describeEvent", () => {
 		["reveal theirs (EFX-055)", ev({ type: "reveal", player: 1, card: slime, detail: "1" }), 0, "Claude lật lá đầu deck: Slime"],
 		["grave to deck, mine (EFX-066)", ev({ type: "grave_to_deck", player: 0, card: slime }), 0, "Bạn xáo Slime từ mộ vào deck"],
 		["grave to deck, theirs (EFX-066)", ev({ type: "grave_to_deck", player: 1, card: slime }), 0, "Claude xáo Slime từ mộ vào deck"],
+		["grave to hand, mine (EFX-092)", ev({ type: "grave_to_hand", player: 0, card: slime, hand_idx: 2 }), 0, "Bạn lấy Slime từ mộ lên tay"],
+		["grave to hand, theirs (EFX-092)", ev({ type: "grave_to_hand", player: 1, card: slime }), 0, "Claude lấy Slime từ mộ lên tay"],
 		["search (EFX-055)", ev({ type: "search", player: 0, card: slime }), 0, "Bạn lấy Slime từ deck lên tay"],
 		["create (EFX-065)", ev({ type: "create", player: 0, card: slime }), 0, "Bạn tạo 1 lá Slime trên tay"],
 		["expose (EFX-063)", ev({ type: "expose", player: 1, card: slime, zone: "0" }), 0, "Slime của Claude bị lộ"],

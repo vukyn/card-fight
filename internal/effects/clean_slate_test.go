@@ -10,7 +10,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// EFX-087: ctx.discard_hand(player), Lua API v62, only in on_cast; Clean Slate (MYT 98).
+// EFX-087: ctx.discard_hand(player), Lua API v62, only in on_cast; Clean Slate (MYT 100).
 
 func TestDiscardHandSandbox(t *testing.T) {
 	r, l := loadTriggers(t, "function on_cast(ctx) local n = ctx.discard_hand(1) ctx.draw(1, n) end\n", cards.TriggerCast)
@@ -40,7 +40,7 @@ func TestCleanSlateData(t *testing.T) {
 	}
 	pool, r := loadReal(t)
 	c, m := pool["clean_slate"], meta["clean_slate"]
-	if c.Name != "Clean Slate" || m.NameVI != "Làm Lại Từ Đầu" || m.Series.Code != "MYT" || m.No != 98 || m.Rarity != "rare" || c.Faction != "" || !r.Handles("clean_slate") {
+	if c.Name != "Clean Slate" || m.NameVI != "Làm Lại Từ Đầu" || m.Series.Code != "MYT" || m.No != 100 || m.Rarity != "rare" || c.Faction != "" || !r.Handles("clean_slate") {
 		t.Fatalf("identity %+v meta %+v", c, m)
 	}
 	want := []engine.Effect{{Trigger: "cast", Text: "Both players discard their whole hand, then each draws as many cards as they discarded (max 5).", Draws: true}}

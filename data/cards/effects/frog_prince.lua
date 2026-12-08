@@ -1,4 +1,4 @@
--- Frog Prince (Hoàng Tử Ếch, MYT 85, CRD-017). Mỗi lượt: sacrifice it and Special Summon Prince
+-- Frog Prince (Hoàng Tử Ếch, MYT 87, CRD-017). Mỗi lượt: sacrifice it and Special Summon Prince
 -- Charming from the hand or the deck. One private step picks the source (it tells where the Prince is);
 -- the Frog is then sacrificed and the engine asks for the slot (its own freed slot included) and the
 -- stance (WEB-023). The step always opens (Bỏ qua at least), so opening it tells the opponent nothing.

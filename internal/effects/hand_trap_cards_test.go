@@ -10,7 +10,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
-// RUL-030, EFX-082: Moth Spirit, Hush Crow, Night Owl (MYT 102-104, Từ tay) and Lookout Tower (MYT 105).
+// RUL-030, EFX-082: Moth Spirit, Hush Crow, Night Owl (MYT 104-106, Từ tay) and Lookout Tower (MYT 107).
 
 func TestHandTrapCardsData(t *testing.T) {
 	_, meta, _, err := cards.LoadPool("../../data/cards")
@@ -22,9 +22,9 @@ func TestHandTrapCardsData(t *testing.T) {
 		id, name, vi, trigger, text, viText string
 		no, atk, def                        int
 	}{
-		{"moth_spirit", "Moth Spirit", "Hồn Bướm Đêm", "from_hand", "when your opponent uses a Spell: send this card to the graveyard, negate that Spell.", "khi đối thủ dùng 1 lá Phép: bỏ lá này vào mộ, vô hiệu lá Phép đó.", 102, 0, 2},
-		{"hush_crow", "Hush Crow", "Quạ Câm", "from_hand", "if your opponent activates an effect: send this card to the graveyard; until the end of the turn, your opponent cannot add a card from their deck to their hand by an effect.", "nếu đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, đối thủ không thêm được lá nào từ deck lên tay bằng hiệu ứng.", 103, 1, 1},
-		{"night_owl", "Night Owl", "Cú Mèo Canh Đêm", "from_hand", "during your opponent's turn, when your opponent activates an effect: send this card to the graveyard; until the end of the turn, each time your opponent Special Summons a monster, you draw 1 card (up to 2).", "trong lượt đối thủ, khi đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, mỗi khi đối thủ Triệu hồi ĐB 1 quái, bạn rút 1 lá (tối đa 2).", 104, 1, 1},
+		{"moth_spirit", "Moth Spirit", "Hồn Bướm Đêm", "from_hand", "when your opponent uses a Spell: send this card to the graveyard, negate that Spell.", "khi đối thủ dùng 1 lá Phép: bỏ lá này vào mộ, vô hiệu lá Phép đó.", 104, 0, 2},
+		{"hush_crow", "Hush Crow", "Quạ Câm", "from_hand", "if your opponent activates an effect: send this card to the graveyard; until the end of the turn, your opponent cannot add a card from their deck to their hand by an effect.", "nếu đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, đối thủ không thêm được lá nào từ deck lên tay bằng hiệu ứng.", 105, 1, 1},
+		{"night_owl", "Night Owl", "Cú Mèo Canh Đêm", "from_hand", "during your opponent's turn, when your opponent activates an effect: send this card to the graveyard; until the end of the turn, each time your opponent Special Summons a monster, you draw 1 card (up to 2).", "trong lượt đối thủ, khi đối thủ kích hoạt hiệu ứng: bỏ lá này vào mộ; đến hết lượt, mỗi khi đối thủ Triệu hồi ĐB 1 quái, bạn rút 1 lá (tối đa 2).", 106, 1, 1},
 	}
 	for _, w := range cases {
 		c, m := pool[w.id], meta[w.id]
@@ -42,7 +42,7 @@ func TestHandTrapCardsData(t *testing.T) {
 		}
 	}
 	c, m := pool["lookout_tower"], meta["lookout_tower"]
-	if c.Name != "Lookout Tower" || m.NameVI != "Chòi Canh" || m.No != 105 || m.Rarity != "rare" || c.Faction != "" || !r.Handles("lookout_tower") {
+	if c.Name != "Lookout Tower" || m.NameVI != "Chòi Canh" || m.No != 107 || m.Rarity != "rare" || c.Faction != "" || !r.Handles("lookout_tower") {
 		t.Fatalf("lookout_tower identity: %+v meta %+v", c, m)
 	}
 	if !c.IsSpell() || c.Spell != engine.SpellContinuous || c.Continuous.Turns != 3 {

@@ -1,4 +1,4 @@
-# Card effect Lua API (v71)
+# Card effect Lua API (v72)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -127,7 +127,7 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
   through the damage path (`damage` event with the source card, `hp_zero`, game over; a damage ward stops it). Not a
   cost. Returns the HP lost in total (v68, `EFX-089`: any Nightmare Room extra included). Anywhere else `lose_hp` is a script error. Engine
   `engine.ControllerTurnStartEffects{OnControllerTurnStart}`, `EffectAPI.LoseHP`.
-- Card: Molten Giant (`molten_giant`, BAS 67): `ctx.lose_hp(2)`.
+- Card: Molten Giant (`molten_giant`, BAS 71): `ctx.lose_hp(2)`.
 
 ### on_activate and can_activate (`per_turn`, `from_graveyard`)
 
@@ -243,7 +243,7 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
 - `can_trigger` returns a boolean; an error or non-boolean counts as false (logged, rate-limited); no gate = true.
 - An invalid `on_trigger` result (bad shape, unknown key, invalid combination) or an error is logged and counts as
   `{}`; the trap is still spent. A negated trap applies none of its result.
-- `ctx.event` per trigger (public data; slots 0-based; `faction` `""` for a token or a card without one):
+- `ctx.event` per trigger (public data; slots 0-based; `faction` `""` for a token, a created card or a card without one):
   - `attacked`: `{attacker = {slot, id, name, faction, atk, flying}, target = {slot, id, name, faction} or nil}`.
     `atk` = effective ATK; `target` nil for a direct attack; `flying` (boolean) only on the attacker side.
   - `opp_summon`: `{ summoned = {slot, id, name, faction, atk} }`.
@@ -338,7 +338,7 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
   through `Game.destroy` (battle, effect, Tự huỷ); never for Hiến tế, Thu hồi, a Mực nước recall, a Bất tử save or a
   ward. Raised after that card's Bị phá / Xuống mộ; one link per firing spell, zone order; resolves only while the same
   spell is in its zone.
-- `ctx.event.destroyed = {slot, id, name, faction}` (`faction` `""` for a token or a created card).
+- `ctx.event.destroyed = {slot, id, name, faction, owner}` (`faction` `""` for a token or a created card; `owner` 0/1, v72 `EFX-092`, the player whose unit was destroyed).
 - Powers: `on_turn_end`'s on the zone (`draw`, `summon_token`, `add_counter` on the zone, `heal`, `damage` up to 99,
   getters); no `offer`.
 - `ctx.retire()` (no argument; only here, a script error elsewhere or a second time): the spell leaves its zone for its
@@ -398,10 +398,12 @@ Allowed in every hook unless noted.
 - `ctx.spell_cards()`: fresh array of `{player, zone, id, name, face_down}` for every spell/trap on either field
   (`zone` `"0"`..`"2"` or `"env"`; `EffectAPI.SpellCards`). A face-down card lists `id = ""`, `name = ""` for both
   sides unless exposed (then named, `face_down` still true).
-- `ctx.grave_cards{ name | contains | faction }` (`EFX-049`): monsters in the **owner's own** graveyard that match
-  (`Presence.Matches`, never a spell or trap), one `{id, name, no_special_summon, summon_by_tag}` per distinct id,
-  oldest first. One filter key, or an empty table for every monster; any other key or unknown faction is a script
-  error. Allowed in every hook because the graveyard is public. Owner decision: a new call rather than widening
+- `ctx.grave_cards{ kind?, <one filter>? }` (`EFX-049`, `kind` v72 `EFX-092`): cards in the **owner's own** graveyard
+  that match, one `{id, name, count, no_special_summon, summon_by_tag}` per distinct id, oldest first; `count` is the
+  copies of that id in the graveyard (public zone). `kind` is `"monster"` (default; monsters only, `Presence.Matches`),
+  `"spell"`, `"trap"` or `"card"` (any); an unknown or non-string kind is a script error. One filter key (`name`,
+  `contains`, `faction`), or none for every card of that kind; with a non-monster kind the filter matches spells and
+  traps by name, contains or faction too. Any other key, two filters or an unknown faction is a script error. Allowed in every hook because the graveyard is public. Owner decision: a new call rather than widening
   `has_card` / `hand_cards`.
 - `ctx.free_slots(player)`: array of empty 0-based slots, ascending. **Not** in the gates (`can_cast`,
   `can_activate`): gates run while `LegalActions` is listed with public counts only; this narrowing is deliberate.
@@ -459,10 +461,20 @@ Allowed in every hook unless noted.
 - `search` / `mill`: a missing card, wrong kind, bad argument or other hook is a script error and moves nothing
   (`ErrBadDeckMove`).
 - `ctx.grave_to_deck(id)` (`EFX-066`): one non-empty string. **Only** in `on_choice` with
-  `ctx.trigger == "per_turn"`; a script error elsewhere, `on_activate` included. Takes the **oldest** monster with
+  `ctx.trigger == "per_turn"` (and, since v72, `"cast"`); a script error elsewhere, `on_activate` included. Takes the **oldest** monster with
   that id from the owner's graveyard (never spell, trap, token or created card), keeps the Dưới mộ marks aligned
   (`dropGraveMark`), adds it to the deck, shuffles (`g.rng`), emits public `grave_to_deck` {player, card} and
   `shuffle`. Missing card or wrong kind: script error, nothing moves (`ErrBadDeckMove`). After game over: nothing.
+- `ctx.grave_to_hand(id)` (v72, `EFX-092`): one non-empty string. Takes a card with that id from the owner's own
+  graveyard into the hand: any non-token, non-created card (monster, spell or trap; the oldest copy, the **newest**
+  copy in `on_ally_destroyed`, where the card just destroyed is the one wanted), keeps the Dưới mộ marks aligned,
+  inserts it at a random hand position (`g.rng.IntN(len(hand)+1)`). Emits public `grave_to_hand` {player, card,
+  hand_idx}: both seats see the card, `hand_idx` only the owner (`ViewEvents`). Allowed in `on_cast` of an instant
+  spell (its own resolution), in `on_choice` with `ctx.trigger` `cast`, `destroyed`, `graveyard`, `summoned` or
+  `per_turn`, and in a continuous spell's `on_ally_destroyed`; a script error elsewhere. A missing card, or a token or
+  created card (there is no kind restriction otherwise), is a script error and nothing moves (`ErrBadDeckMove`). **Not a draw**: no `draws` label, and Hush Crow's `deck_lock`
+  does not block it (it is not a deck move). Cards: Hatchery Keeper, Acorn Keeper, Scavenge, Turtle Claw and Book of Life and Death
+  (`CRD-034`; Gleaning uses `grave_to_deck` in a cast, not this); Book of Life and Death is a continuous spell and has no cast gate.
 - `ctx.discard(id)`: one string; only `on_choice` with `ctx.trigger == "cast"`. Discards that hand card through
   `toGraveyard`, emits `discard`; its Xuống mộ runs.
 - `ctx.discard_hand(player)` (v62, `EFX-087`): player 0/1; only an instant spell's `on_cast` (a script error elsewhere).
@@ -742,7 +754,7 @@ spent. A negated trap applies nothing.
 - `tag_limit: <tag>` on a monster (`EFX-076`; must be one of its `tags`): a field that holds a unit with that tag
   refuses the card, in every placement that checks `one_per_field` (`fieldRefuses`); a foreign unit counts for its
   controller's field; a `summon_opp` checks after its sacrifices. `summon_free: {opp_tag}` on a monster: the
-  `summon_free` action (`docs/mechanics.md`). Card: River Serpent (`river_serpent`, MYT 95).
+  `summon_free` action (`docs/mechanics.md`). Card: River Serpent (`river_serpent`, MYT 97).
 - `one_per_field: true` on a monster: a summon or placement is refused while the owner's field holds the same id;
   rechecked at `landPlacement`; trap summons check it in `trapSummonZones` and `placeTrapSummon`.
 - Equip data: `def`, `flying`, and `bonus: { name, atk }` (`EquipStats.Bonus`, read in `spellBonus`: extra ATK on
@@ -760,7 +772,7 @@ spent. A negated trap applies nothing.
   while no **other** own unit matches (a token counts by name), `attackActions` lists no attack for it
   (`attackAsleep`); stance changes and activations stay legal; read live. Views carry `attack_asleep`. UI: "Đang
   ngủ" pill (`CounterPills` `asleep`, `counter.asleep`), chip "Chỉ tấn công khi có X trên sân của bạn". Card:
-  Sleeping Beauty (MYT 83, `attack_needs: { name: "Prince Charming" }`, `CRD-017`).
+  Sleeping Beauty (MYT 85, `attack_needs: { name: "Prince Charming" }`, `CRD-017`).
 - Exposed face-down cards (`EFX-063`): visible to the opponent when its zone is `Shown` (`SpellSlot.Shown`, kept
   until the card leaves its zone) or while its side's field holds a unit with `exposes_sets: true`
   (`Card.ExposesSets`, read live; the controller's side). `Game.setVisible(p, z)` is the one check: `Game.side` gives

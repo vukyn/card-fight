@@ -345,6 +345,18 @@ func (pr Presence) Matches(c Card) bool {
 	return pr.Contains != "" && strings.Contains(c.Name, pr.Contains)
 }
 
+// matchesAny is Matches without the monster-only rule (EFX-092: grave_cards with a kind other than
+// monster): name equality, faction (never a token) or contains, on a card of any type.
+func (pr Presence) matchesAny(c Card) bool {
+	if pr.Name != "" {
+		return c.Name == pr.Name
+	}
+	if pr.Faction != "" {
+		return !c.Token && c.Faction == pr.Faction
+	}
+	return pr.Contains != "" && strings.Contains(c.Name, pr.Contains)
+}
+
 // AuraTarget picks the units a Trên sân grant reaches (EFX-056). Token true matches tokens only;
 // Names matches a card whose name equals any entry, tokens included; otherwise the embedded
 // Presence (Name, Faction) decides, and tokens never match a faction.
@@ -720,6 +732,7 @@ const (
 	EvCreate       EventType = "create"        // an effect created a card into the player's hand (EFX-065); the card is public, HandIdx the owner's only
 	EvSteal        EventType = "steal"         // an effect moved a random card from the opponent's hand to the owner's, shown to both (RUL-021)
 	EvGraveToDeck  EventType = "grave_to_deck" // an effect shuffled a monster from the player's graveyard into their deck (EFX-066); public
+	EvGraveToHand  EventType = "grave_to_hand" // an effect took a card from the player's graveyard into their hand (EFX-092); card public, hand_idx the owner's only
 	EvSearch       EventType = "search"        // an effect put a card from the player's deck into their hand, shown to both (EFX-055)
 	EvReveal       EventType = "reveal"        // an effect revealed one of the player's top deck cards to both (EFX-055); Detail its position, 0 = top
 	EvReturn       EventType = "return"        // Thu hồi returned a unit to its owner's hand, or into its owner's deck (Detail "deck", followed by a shuffle); a token vanishes (Detail "token"); Slot the slot it left

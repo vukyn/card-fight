@@ -429,7 +429,7 @@ func TestDeepForestCardData(t *testing.T) {
 		{"dark_forest", "Dark Forest", "Khu Rừng Tối", "epic"},
 	} {
 		card, m := pool[c.id], meta[c.id]
-		if card.Name != c.name || m.NameVI != c.vi || m.Rarity != c.rarity || m.No != 72+no || card.Faction != "fairy_tale" || !r.Handles(c.id) {
+		if card.Name != c.name || m.NameVI != c.vi || m.Rarity != c.rarity || m.No != 74+no || card.Faction != "fairy_tale" || !r.Handles(c.id) {
 			t.Errorf("%s: card %+v meta %+v", c.id, card, m)
 		}
 	}

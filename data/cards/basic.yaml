@@ -234,8 +234,28 @@ cards:
         - trigger: cast
           text: "Trả 3 HP: Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn."
           text_en: "Pay 3 HP: Special Summon 1 Dragon monster from your graveyard."
-  - id: goblin_scout
+  # EFX-092: a graveyard pick to the hand on Normal Summon (ctx.grave_to_hand). Art 2026-12-08, record in data/cards/art/hatchery_keeper.md.
+  - id: hatchery_keeper
     no: 12
+    name: Hatchery Keeper
+    name_vi: Người Giữ Tổ Rồng
+    atk: 1
+    def: 4
+    rarity: common
+    faction: dragon
+    effects:
+      script: hatchery_keeper.lua
+      list:
+        - trigger: summoned
+          text: "lấy 1 {card:dragon_egg} hoặc {card:dragon_whelp} từ mộ của bạn lên tay."
+          text_en: "add 1 {card:dragon_egg} or {card:dragon_whelp} from your graveyard to your hand."
+    printings:
+      - style: normal
+        image: hatchery_keeper.webp
+      - style: foil
+        image: hatchery_keeper.webp
+  - id: goblin_scout
+    no: 13
     name: Goblin Scout
     name_vi: Goblin Trinh Sát
     atk: 2
@@ -257,7 +277,7 @@ cards:
           text: "rút 1 lá."
           text_en: "draw 1 card."
   - id: goblin_warrior
-    no: 13
+    no: 14
     name: Goblin Warrior
     name_vi: Goblin Chiến Binh
     atk: 3
@@ -273,7 +293,7 @@ cards:
       - style: fullart
         image: goblin_warrior.webp
   - id: goblin_queen
-    no: 14
+    no: 15
     name: Goblin Queen
     name_vi: Goblin Nữ Hoàng
     atk: 6
@@ -297,7 +317,7 @@ cards:
       - style: manga
         image: goblin_queen_manga.webp
   - id: goblin_king
-    no: 15
+    no: 16
     name: Goblin King
     name_vi: Goblin Vương
     atk: 8
@@ -322,7 +342,7 @@ cards:
       - style: manga
         image: goblin_king_manga.webp
   - id: goblin_elder
-    no: 16
+    no: 17
     name: Goblin Elder
     name_vi: Goblin Già Làng
     atk: 2
@@ -342,7 +362,7 @@ cards:
       - style: foil
         image: goblin_elder.webp
   - id: goblin_village
-    no: 17
+    no: 18
     name: Goblin Village
     name_vi: Làng Goblin
     type: spell
@@ -365,7 +385,7 @@ cards:
       - style: fullart
         image: goblin_village.webp
   - id: baby_goblin
-    no: 18
+    no: 19
     name: Baby Goblin
     name_vi: Goblin Con
     atk: 1
@@ -384,7 +404,7 @@ cards:
       - style: foil
         image: baby_goblin.webp
   - id: goblin_axe
-    no: 19
+    no: 20
     name: Goblin Axe
     name_vi: Rìu Goblin
     type: spell
@@ -404,7 +424,7 @@ cards:
       - style: fullart
         image: goblin_axe.webp
   - id: goblin_rally
-    no: 20
+    no: 21
     name: Goblin Rally
     name_vi: Hiệu Triệu Khẩn Cấp
     type: spell
@@ -425,7 +445,7 @@ cards:
           text: "Chỉ dùng khi bạn không có quái nào trên sân: Triệu hồi ĐB 2 quái Phe Goblin (trừ King, Queen) từ deck ở thế Phòng thủ."
           text_en: "Use only while you have no monsters on the field: Special Summon 2 Goblin monsters (except King, Queen) from your deck in defense stance."
   - id: goblin_trap
-    no: 21
+    no: 22
     name: Goblin Trap
     name_vi: Bẫy Goblin
     type: trap
@@ -445,7 +465,7 @@ cards:
       - style: fullart
         image: goblin_trap.webp
   - id: goblin_drummer
-    no: 22
+    no: 23
     name: Goblin Drummer
     name_vi: Goblin Đánh Trống
     atk: 1
@@ -463,8 +483,28 @@ cards:
         image: goblin_drummer.webp
       - style: foil
         image: goblin_drummer.webp
+  # EFX-092: up to two Goblin monsters from the graveyard to the hand. Art 2026-12-08, record in data/cards/art/scavenge.md.
+  - id: scavenge
+    no: 24
+    name: Scavenge
+    name_vi: Hôi Của
+    type: spell
+    spell: instant
+    rarity: common
+    faction: goblin
+    effects:
+      script: scavenge.lua
+      list:
+        - trigger: cast
+          text: "Lấy tối đa 2 quái Phe Goblin từ mộ của bạn lên tay."
+          text_en: "Add up to 2 Goblin monsters from your graveyard to your hand."
+    printings:
+      - style: normal
+        image: scavenge.webp
+      - style: foil
+        image: scavenge.webp
   - id: wolf_pup
-    no: 23
+    no: 25
     name: Wolf Pup
     name_vi: Sói Con
     atk: 2
@@ -485,7 +525,7 @@ cards:
           text: "Triệu hồi ĐB 1 {card:wolf_pup} khác từ deck."
           text_en: "Special Summon another {card:wolf_pup} from your deck."
   - id: elf_archer
-    no: 24
+    no: 26
     name: Elf Archer
     name_vi: Tiên Cung Thủ
     atk: 3
@@ -506,7 +546,7 @@ cards:
           text: "quái bị tấn công −3 DEF trong trận này."
           text_en: "the attacked monster gets −3 DEF for this battle."
   - id: dark_elf
-    no: 25
+    no: 27
     name: Dark Elf
     name_vi: Tiên Hắc Ám
     atk: 2
@@ -527,7 +567,7 @@ cards:
           text: "trả 3 HP, Triệu hồi ĐB lá này từ mộ ở thế Phòng thủ."
           text_en: "pay 3 HP, Special Summon this card from your graveyard in defense stance."
   - id: stone_golem
-    no: 26
+    no: 28
     name: Stone Golem
     name_vi: Người Đá
     atk: 2
@@ -548,7 +588,7 @@ cards:
           text: "Triệu hồi ĐB 2 token \"{card:rubble_token}\" 0/2 ở thế Phòng thủ (nếu còn ô trống)."
           text_en: "Special Summon 2 \"{card:rubble_token}\" tokens (0/2) in defense stance (if slots are free)."
   - id: forest_guardian
-    no: 27
+    no: 29
     name: Forest Guardian
     name_vi: Vệ Binh Rừng
     atk: 3
@@ -569,7 +609,7 @@ cards:
       - style: fullart
         image: forest_guardian.webp
   - id: treant
-    no: 28
+    no: 30
     name: Treant
     name_vi: Thần Cây
     atk: 3
@@ -590,7 +630,7 @@ cards:
       - style: fullart
         image: treant.webp
   - id: ancient_forest
-    no: 29
+    no: 31
     name: Ancient Forest
     name_vi: Rừng Cổ Thụ
     type: spell
@@ -613,7 +653,7 @@ cards:
       - style: fullart
         image: ancient_forest.webp
   - id: forest_cleric
-    no: 30
+    no: 32
     name: Forest Cleric
     name_vi: Tu Sĩ Rừng
     atk: 2
@@ -632,7 +672,7 @@ cards:
       - style: foil
         image: forest_cleric.webp
   - id: thornbush
-    no: 31
+    no: 33
     name: Thornbush
     name_vi: Bụi Gai
     atk: 0
@@ -651,7 +691,7 @@ cards:
       - style: foil
         image: thornbush.webp
   - id: forest_rain
-    no: 32
+    no: 34
     name: Forest Rain
     name_vi: Mưa Rừng
     type: spell
@@ -672,7 +712,7 @@ cards:
           text: "Hồi 4 HP."
           text_en: "Heal 4 HP."
   - id: sylvan_sovereign
-    no: 33
+    no: 35
     name: Sylvan Sovereign
     name_vi: Thần Rừng
     atk: 7
@@ -695,7 +735,7 @@ cards:
           text: "đối thủ mất số HP bằng số HP bạn vừa hồi."
           text_en: "the opponent loses HP equal to the HP you just healed."
   - id: binding_roots
-    no: 34
+    no: 36
     name: Binding Roots
     name_vi: Rễ Quấn
     type: spell
@@ -716,7 +756,7 @@ cards:
           text: "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ."
           text_en: "Choose 1 of the opponent's monsters: it cannot attack during the opponent's next turn."
   - id: forest_labyrinth
-    no: 35
+    no: 37
     name: Forest Labyrinth
     name_vi: Mê Cung Rừng Rậm
     type: spell
@@ -734,7 +774,7 @@ cards:
       - style: fullart
         image: forest_labyrinth.webp
   - id: seed_of_life
-    no: 36
+    no: 38
     name: Seed of Life
     name_vi: Hạt Giống Sự Sống
     type: spell
@@ -758,7 +798,7 @@ cards:
           text: "hồi 4 HP."
           text_en: "heal 4 HP."
   - id: vine_trap
-    no: 37
+    no: 39
     name: Vine Trap
     name_vi: Bẫy Dây Leo
     type: trap
@@ -777,8 +817,28 @@ cards:
         image: vine_trap.webp
       - style: fullart
         image: vine_trap.webp
+  # EFX-092: Bị phá, another Forest monster from the graveyard to the hand. Art 2026-12-08, record in data/cards/art/acorn_keeper.md.
+  - id: acorn_keeper
+    no: 40
+    name: Acorn Keeper
+    name_vi: Sóc Giữ Hạt
+    atk: 1
+    def: 3
+    rarity: common
+    faction: forest
+    effects:
+      script: acorn_keeper.lua
+      list:
+        - trigger: destroyed
+          text: "lấy 1 quái Phe Rừng khác (trừ {card:acorn_keeper}) từ mộ của bạn lên tay."
+          text_en: "add 1 other Forest monster (not {card:acorn_keeper}) from your graveyard to your hand."
+    printings:
+      - style: normal
+        image: acorn_keeper.webp
+      - style: foil
+        image: acorn_keeper.webp
   - id: squire
-    no: 38
+    no: 41
     name: Squire
     name_vi: Hiệp Sĩ Tập Sự
     atk: 3
@@ -807,7 +867,7 @@ cards:
           text: "Khi có 2 counter Thiện hoặc Ác: hiến tế lá này, Triệu hồi ĐB {card:elite_swordsman} (Thiện) hoặc {card:dark_knight} (Ác) từ tay hoặc deck."
           text_en: "With 2 Good or 2 Evil counters: sacrifice this card, Special Summon {card:elite_swordsman} (Good) or {card:dark_knight} (Evil) from your hand or deck."
   - id: elite_swordsman
-    no: 39
+    no: 42
     name: Elite Swordsman
     name_vi: Kiếm Sĩ Tinh Nhuệ
     atk: 6
@@ -832,7 +892,7 @@ cards:
       - style: fullart
         image: elite_swordsman.webp
   - id: dark_knight
-    no: 40
+    no: 43
     name: Dark Knight
     name_vi: Hiệp Sĩ Bóng Tối
     atk: 7
@@ -857,7 +917,7 @@ cards:
           text: "trả 3 HP: được tấn công thêm 1 lần."
           text_en: "pay 3 HP: it can attack 1 more time."
   - id: knights_page
-    no: 41
+    no: 44
     name: Knight's Page
     name_vi: Thị Đồng
     atk: 2
@@ -876,7 +936,7 @@ cards:
       - style: foil
         image: knights_page.webp
   - id: cavalier
-    no: 42
+    no: 45
     name: Cavalier
     name_vi: Kỵ Binh
     atk: 5
@@ -895,7 +955,7 @@ cards:
       - style: foil
         image: cavalier.webp
   - id: knights_shield
-    no: 43
+    no: 46
     name: Knight's Shield
     name_vi: Khiên Hiệp Sĩ
     type: spell
@@ -915,7 +975,7 @@ cards:
       - style: fullart
         image: knights_shield.webp
   - id: knighting_ceremony
-    no: 44
+    no: 47
     name: Knighting Ceremony
     name_vi: Lễ Phong Tước
     type: spell
@@ -936,7 +996,7 @@ cards:
           text: "Chọn 1 {card:squire} của bạn: +1 counter Thiện hoặc Ác."
           text_en: "Choose 1 {card:squire} you control: +1 Good or Evil counter."
   - id: knight_commander
-    no: 45
+    no: 48
     name: Knight Commander
     name_vi: Thống Lĩnh Hiệp Sĩ
     atk: 9
@@ -964,7 +1024,7 @@ cards:
           text: "+1 ATK cho mọi quái khác của bạn."
           text_en: "+1 ATK to all your other monsters."
   - id: knights_challenge
-    no: 46
+    no: 49
     name: Knight's Challenge
     name_vi: Lời Thách Đấu
     type: trap
@@ -984,7 +1044,7 @@ cards:
       - style: fullart
         image: knights_challenge.webp
   - id: declaration_of_war
-    no: 47
+    no: 50
     name: Declaration of War
     name_vi: Lời Tuyên Chiến
     type: spell
@@ -1004,8 +1064,30 @@ cards:
         - trigger: cast
           text: "Chọn 1 quái Phe Hiệp sĩ của bạn: nó được tấn công thêm 1 lần lượt này."
           text_en: "Choose 1 of your Knight monsters: it can attack 1 more time this turn."
+  - id: oath_of_two_blades
+    no: 51
+    name: Oath of Two Blades
+    name_vi: Lời Thề Song Kiếm
+    type: spell
+    spell: instant
+    rarity: epic
+    faction: knight
+    tags: [oath]
+    effects:
+      script: oath_of_two_blades.lua
+      list:
+        - trigger: cast
+          text: "Chỉ dùng khi HP của bạn trên 5: trả 5 HP, gửi 1 {card:elite_swordsman} và 1 {card:dark_knight} từ tay hoặc sân của bạn vào mộ, rồi Triệu hồi ĐB 1 {card:knight_commander} từ tay hoặc deck. Lượt này bạn không vào Battle phase."
+          text_en: "Only while your HP is above 5: pay 5 HP, send 1 {card:elite_swordsman} and 1 {card:dark_knight} from your hand or field to the graveyard, then Special Summon 1 {card:knight_commander} from your hand or deck. You skip your Battle phase this turn."
+    printings:
+      - style: normal
+        image: oath_of_two_blades.webp
+      - style: foil
+        image: oath_of_two_blades.webp
+      - style: fullart
+        image: oath_of_two_blades.webp
   - id: slime
-    no: 48
+    no: 52
     name: Slime
     name_vi: Slime
     atk: 1
@@ -1025,7 +1107,7 @@ cards:
           text: "có thể Triệu hồi ĐB 1 {card:slime_token} (ATK 1 / DEF 1)."
           text_en: "you may Special Summon 1 {card:slime_token} (ATK 1 / DEF 1)."
   - id: shadow_assassin
-    no: 49
+    no: 53
     name: Shadow Assassin
     name_vi: Sát Thủ Bóng Đêm
     atk: 5
@@ -1040,7 +1122,7 @@ cards:
       - style: fullart
         image: shadow_assassin.webp
   - id: battle_mage
-    no: 50
+    no: 54
     name: Battle Mage
     name_vi: Pháp Sư Chiến Trận
     atk: 4
@@ -1060,7 +1142,7 @@ cards:
       - style: fullart
         image: battle_mage.webp
   - id: ancient_guardian
-    no: 51
+    no: 55
     name: Ancient Guardian
     name_vi: Vệ Binh Cổ Đại
     atk: 5
@@ -1077,7 +1159,7 @@ cards:
       - style: fullart
         image: ancient_guardian.webp
   - id: phoenix_warrior
-    no: 52
+    no: 56
     name: Phoenix Warrior
     name_vi: Chiến Binh Phượng Hoàng
     atk: 7
@@ -1095,7 +1177,7 @@ cards:
       - style: manga
         image: phoenix_warrior_manga.webp
   - id: lucky_rummage
-    no: 53
+    no: 57
     name: Lucky Rummage
     name_vi: Lục Túi
     type: spell
@@ -1116,7 +1198,7 @@ cards:
           text: "Bỏ 1 lá trên tay, rồi rút 2 lá."
           text_en: "Discard 1 card from your hand, then draw 2 cards."
   - id: iron_sword
-    no: 54
+    no: 58
     name: Iron Sword
     name_vi: Kiếm Sắt
     type: spell
@@ -1134,7 +1216,7 @@ cards:
       - style: fullart
         image: iron_sword.webp
   - id: gust
-    no: 55
+    no: 59
     name: Gust
     name_vi: Gió Lốc
     type: spell
@@ -1154,7 +1236,7 @@ cards:
           text: "Phá 1 lá Phép/Bẫy trên sân."
           text_en: "Destroy 1 Spell/Trap on the field."
   - id: wandering_scholar
-    no: 56
+    no: 60
     name: Wandering Scholar
     name_vi: Học Giả Lang Thang
     atk: 1
@@ -1173,7 +1255,7 @@ cards:
       - style: foil
         image: wandering_scholar.webp
   - id: cataclysm
-    no: 57
+    no: 61
     name: Cataclysm
     name_vi: Đại Thảm Hoạ
     type: spell
@@ -1193,7 +1275,7 @@ cards:
           text: "Phá huỷ toàn bộ quái trên sân."
           text_en: "Destroy all monsters on the field."
   - id: arcane_ward
-    no: 58
+    no: 62
     name: Arcane Ward
     name_vi: Khiên Phép
     type: spell
@@ -1211,7 +1293,7 @@ cards:
       - style: fullart
         image: arcane_ward.webp
   - id: grave_calling
-    no: 59
+    no: 63
     name: Grave Calling
     name_vi: Chiêu Hồn
     type: spell
@@ -1231,7 +1313,7 @@ cards:
           text: "Chọn 1 quái trong deck của bạn, đưa xuống mộ."
           text_en: "Choose 1 monster in your deck and send it to the graveyard."
   - id: wayfinding
-    no: 60
+    no: 64
     name: Wayfinding
     name_vi: Dò Đường
     type: spell
@@ -1252,7 +1334,7 @@ cards:
           text: "Chọn 1 lá Môi trường trong deck của bạn, đưa lên tay."
           text_en: "Choose 1 Environment card in your deck and add it to your hand."
   - id: blood_resurrection
-    no: 61
+    no: 65
     name: Blood Resurrection
     name_vi: Huyết Tế Hồi Sinh
     type: spell
@@ -1272,7 +1354,7 @@ cards:
           text: "Chỉ dùng trong Main 1. Trả 5 HP: Triệu hồi ĐB 1 quái từ mộ của bạn; sau đó có thể trả thêm 5 HP để Triệu hồi ĐB thêm 1 quái. Lượt này bạn không được vào Battle phase."
           text_en: "Use only in Main 1. Pay 5 HP: Special Summon 1 monster from your graveyard; then you may pay 5 more HP to Special Summon 1 more monster. You cannot enter the Battle phase this turn."
   - id: fortune_reading
-    no: 62
+    no: 66
     name: Fortune Reading
     name_vi: Bói Vận Mệnh
     type: spell
@@ -1293,7 +1375,7 @@ cards:
           text: "Lật 3 lá trên cùng deck của bạn cho cả hai bên xem. Bạn có thể chọn 1 lá trong đó đưa lên tay; xào các lá còn lại vào deck."
           text_en: "Reveal the top 3 cards of your deck to both players. You may add 1 of them to your hand; shuffle the rest into your deck."
   - id: sealing_rune
-    no: 63
+    no: 67
     name: Sealing Rune
     name_vi: Bùa Phong Ấn
     type: trap
@@ -1312,7 +1394,7 @@ cards:
       - style: fullart
         image: sealing_rune.webp
   - id: guardian_veil
-    no: 64
+    no: 68
     name: Guardian Veil
     name_vi: Màn Chắn Thiêng
     type: trap
@@ -1337,7 +1419,7 @@ cards:
         image: guardian_veil.webp
         focus_y: 80
   - id: warding_charm
-    no: 65
+    no: 69
     name: Warding Charm
     name_vi: Bùa Hộ Thân
     type: trap
@@ -1359,7 +1441,7 @@ cards:
       - style: fullart
         image: warding_charm.webp
   - id: nullify
-    no: 66
+    no: 70
     name: Nullify
     name_vi: Hư Không Hoá
     type: trap
@@ -1380,7 +1462,7 @@ cards:
   # Kaiju role (CRD-028, EFX-077): only Special Summoned, onto the opponent's field by sacrificing two
   # of theirs (RUL-031); it burns whoever controls it at the start of their turn.
   - id: molten_giant
-    no: 67
+    no: 71
     name: Molten Giant
     name_vi: Khổng Lồ Dung Nham
     atk: 6
@@ -1402,7 +1484,7 @@ cards:
       - style: fullart
         image: molten_giant.webp
   - id: fireball
-    no: 68
+    no: 72
     name: Fireball
     name_vi: Hoả Cầu
     type: spell
@@ -1420,7 +1502,7 @@ cards:
       - style: foil
         image: fireball.webp
   - id: law_of_one
-    no: 69
+    no: 73
     name: Law of One
     name_vi: Luật Độc Tôn
     type: spell
@@ -1435,7 +1517,7 @@ cards:
       - style: foil
         image: law_of_one.webp
   - id: single_banner
-    no: 70
+    no: 74
     name: Single Banner
     name_vi: Cờ Đơn Phe
     type: spell
@@ -1449,28 +1531,27 @@ cards:
         image: single_banner.webp
       - style: foil
         image: single_banner.webp
-  - id: oath_of_two_blades
-    no: 77
-    name: Oath of Two Blades
-    name_vi: Lời Thề Song Kiếm
+  # EFX-092: three graveyard monsters shuffled into the deck (grave_to_deck in a cast), then draw 2.
+  # Art 2026-12-08, record in data/cards/art/gleaning.md.
+  - id: gleaning
+    no: 75
+    name: Gleaning
+    name_vi: Mót Lúa
     type: spell
     spell: instant
-    rarity: epic
-    faction: knight
-    tags: [oath]
+    rarity: rare
     effects:
-      script: oath_of_two_blades.lua
+      script: gleaning.lua
       list:
         - trigger: cast
-          text: "Chỉ dùng khi HP của bạn trên 5: trả 5 HP, gửi 1 {card:elite_swordsman} và 1 {card:dark_knight} từ tay hoặc sân của bạn vào mộ, rồi Triệu hồi ĐB 1 {card:knight_commander} từ tay hoặc deck. Lượt này bạn không vào Battle phase."
-          text_en: "Only while your HP is above 5: pay 5 HP, send 1 {card:elite_swordsman} and 1 {card:dark_knight} from your hand or field to the graveyard, then Special Summon 1 {card:knight_commander} from your hand or deck. You skip your Battle phase this turn."
+          draws: true
+          text: "Chỉ dùng khi mộ của bạn có ít nhất 3 quái. Chọn 3 quái trong mộ của bạn, xáo vào deck, rồi rút 2 lá."
+          text_en: "Only while your graveyard holds 3+ monsters. Shuffle 3 monsters from your graveyard into your deck, then draw 2."
     printings:
       - style: normal
-        image: oath_of_two_blades.webp
+        image: gleaning.webp
       - style: foil
-        image: oath_of_two_blades.webp
-      - style: fullart
-        image: oath_of_two_blades.webp
+        image: gleaning.webp
 tokens:
   - id: slime_token
     name: Baby Slime

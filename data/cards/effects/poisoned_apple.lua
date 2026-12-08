@@ -1,4 +1,4 @@
--- Poisoned Apple (Táo Độc, MYT 87, CRD-017). Khi bị tấn công: while the Evil Queen stands on its
+-- Poisoned Apple (Táo Độc, MYT 89, CRD-017). Khi bị tấn công: while the Evil Queen stands on its
 -- owner's field, destroy the attacking monster.
 local function queen_on_field(ctx)
   for _, u in ipairs(ctx.own_field()) do

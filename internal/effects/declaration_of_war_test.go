@@ -16,7 +16,7 @@ func TestDeclarationOfWarData(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, m := pool["declaration_of_war"], meta["declaration_of_war"]
-	if c.Name != "Declaration of War" || m.NameVI != "Lời Tuyên Chiến" || m.No != 47 || m.Rarity != "rare" || c.Faction != "knight" || c.Spell != engine.SpellInstant {
+	if c.Name != "Declaration of War" || m.NameVI != "Lời Tuyên Chiến" || m.No != 50 || m.Rarity != "rare" || c.Faction != "knight" || c.Spell != engine.SpellInstant {
 		t.Errorf("identity: %q %q no %d %q %q %q", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.Spell)
 	}
 	want := []engine.Effect{{Trigger: cards.TriggerCast, Text: "Choose 1 of your Knight monsters: it can attack 1 more time this turn."}}

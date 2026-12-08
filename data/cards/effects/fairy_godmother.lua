@@ -1,4 +1,4 @@
--- Fairy Godmother (Bà Tiên Đỡ Đầu, MYT 79, CRD-017). Mỗi lượt: Special Summon 1 princess (Cinderella,
+-- Fairy Godmother (Bà Tiên Đỡ Đầu, MYT 81, CRD-017). Mỗi lượt: Special Summon 1 princess (Cinderella,
 -- Snow White or Sleeping Beauty) from the hand. One private step lists the princesses in hand (it names
 -- hand cards); the engine then asks for the slot and the stance (WEB-023). The step opens whenever a
 -- slot is free, even with no princess in hand (then only Bỏ qua), so it tells the opponent nothing.

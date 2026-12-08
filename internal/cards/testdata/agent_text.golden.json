@@ -1,6 +1,17 @@
 {
   "cards": [
     {
+      "id": "acorn_keeper",
+      "name": "Acorn Keeper",
+      "effects": [
+        {
+          "trigger": "destroyed",
+          "text": "add 1 other Forest monster (not Acorn Keeper) from your graveyard to your hand."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "alchemy_furnace",
       "name": "Alchemy Furnace",
       "effects": [
@@ -171,6 +182,17 @@
         }
       ],
       "text": ""
+    },
+    {
+      "id": "book_of_life_and_death",
+      "name": "Book of Life and Death",
+      "effects": [
+        {
+          "trigger": "ally_destroyed",
+          "text": "if it is a Journey West monster: add it from your graveyard to your hand."
+        }
+      ],
+      "text": "Lasts 3 turns."
     },
     {
       "id": "bookworm",
@@ -729,6 +751,17 @@
       "text": "Equip only to a Fairy Tale monster: Undying (1); on Cinderella, also +3 ATK."
     },
     {
+      "id": "gleaning",
+      "name": "Gleaning",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Only while your graveyard holds 3+ monsters. Shuffle 3 monsters from your graveyard into your deck, then draw 2."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "goblin_axe",
       "name": "Goblin Axe",
       "effects": [],
@@ -922,6 +955,17 @@
         {
           "trigger": "cast",
           "text": "Destroy 1 Spell/Trap on the field."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "hatchery_keeper",
+      "name": "Hatchery Keeper",
+      "effects": [
+        {
+          "trigger": "summoned",
+          "text": "add 1 Dragon Egg or Dragon Whelp from your graveyard to your hand."
         }
       ],
       "text": ""
@@ -1538,6 +1582,17 @@
       "text": ""
     },
     {
+      "id": "scavenge",
+      "name": "Scavenge",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Add up to 2 Goblin monsters from your graveyard to your hand."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "sealing_rune",
       "name": "Sealing Rune",
       "effects": [
@@ -1819,6 +1874,17 @@
         {
           "trigger": "cast",
           "text": "Raise the Water Level by 2. When the Water Level rises, every monster with DEF lower than the Water Level is Recalled."
+        }
+      ],
+      "text": ""
+    },
+    {
+      "id": "turtle_claw",
+      "name": "Turtle Claw",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Add 1 Divine Crossbow from your graveyard to your hand. If your graveyard has no Divine Crossbow: add 1 Lac Hong monster from your graveyard to your hand instead."
         }
       ],
       "text": ""

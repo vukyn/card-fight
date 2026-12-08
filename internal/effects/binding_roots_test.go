@@ -24,7 +24,7 @@ func TestBindingRootsTextMatchesData(t *testing.T) {
 		t.Fatal("binding_roots is not in the pool")
 	}
 	m := meta["binding_roots"]
-	if c.Name != "Binding Roots" || m.NameVI != "Rễ Quấn" || m.No != 34 || m.Rarity != "rare" || c.Faction != "forest" || !c.IsSpell() || c.Spell != engine.SpellInstant {
+	if c.Name != "Binding Roots" || m.NameVI != "Rễ Quấn" || m.No != 36 || m.Rarity != "rare" || c.Faction != "forest" || !c.IsSpell() || c.Spell != engine.SpellInstant {
 		t.Fatalf("card %+v meta %+v", c, m)
 	}
 	if !slices.Equal(c.Effects, []engine.Effect{{Trigger: cards.TriggerCast, Text: bindingRootsText}}) || !r.Handles("binding_roots") {

@@ -9,8 +9,8 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// EFX-080: ctx.negate_opponent_monsters(), Lua API v63, only in on_cast; Royal Edict (MYT 100) and
-// Silencing Seal (MYT 101).
+// EFX-080: ctx.negate_opponent_monsters(), Lua API v63, only in on_cast; Royal Edict (MYT 102) and
+// Silencing Seal (MYT 103).
 
 func TestNegateOpponentMonstersSandbox(t *testing.T) {
 	r, l := loadTriggers(t, "function on_cast(ctx) ctx.negate_opponent_monsters() end\n", cards.TriggerCast)
@@ -40,7 +40,7 @@ func TestRoyalEdictAndSilencingSealData(t *testing.T) {
 	}
 	pool, r := loadReal(t)
 	edict, em := pool["royal_edict"], meta["royal_edict"]
-	if edict.Name != "Royal Edict" || em.NameVI != "Chiếu Chỉ" || em.Series.Code != "MYT" || em.No != 100 || em.Rarity != "epic" || edict.Faction != "" || !r.Handles("royal_edict") {
+	if edict.Name != "Royal Edict" || em.NameVI != "Chiếu Chỉ" || em.Series.Code != "MYT" || em.No != 102 || em.Rarity != "epic" || edict.Faction != "" || !r.Handles("royal_edict") {
 		t.Fatalf("royal edict identity %+v meta %+v", edict, em)
 	}
 	want := []engine.Effect{{Trigger: "cast", Text: "Until the end of the turn, negate the effects of every face-up monster on your opponent's field. Your opponent takes no battle damage this turn."}}
@@ -48,7 +48,7 @@ func TestRoyalEdictAndSilencingSealData(t *testing.T) {
 		t.Fatalf("royal edict kind %q effects %+v", edict.Spell, edict.Effects)
 	}
 	seal, sm := pool["silencing_seal"], meta["silencing_seal"]
-	if seal.Name != "Silencing Seal" || sm.NameVI != "Ấn Phong Ấn" || sm.Series.Code != "MYT" || sm.No != 101 || sm.Rarity != "epic" || seal.Faction != "" || r.Handles("silencing_seal") {
+	if seal.Name != "Silencing Seal" || sm.NameVI != "Ấn Phong Ấn" || sm.Series.Code != "MYT" || sm.No != 103 || sm.Rarity != "epic" || seal.Faction != "" || r.Handles("silencing_seal") {
 		t.Fatalf("seal identity %+v meta %+v", seal, sm)
 	}
 	if !seal.IsSpell() || seal.Spell != engine.SpellContinuous || len(seal.Effects) != 0 || seal.Continuous != (engine.ContinuousStats{Turns: 3, CastHP: 4, NegateMonsters: true}) {

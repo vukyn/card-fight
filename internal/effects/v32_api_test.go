@@ -135,7 +135,7 @@ if g[2].id ~= "goblin" or g[2].no_special_summon ~= false then error("goblin fla
 	if l.text() != "" || len(api.graveMatch) != 1 || api.graveMatch[0] != (engine.Presence{}) {
 		t.Fatalf("log %q filters %+v", l.text(), api.graveMatch)
 	}
-	for _, call := range []string{`ctx.grave_cards{ except = {"A"} }`, `ctx.grave_cards{ kind = "monster" }`} {
+	for _, call := range []string{`ctx.grave_cards{ except = {"A"} }`, `ctx.grave_cards{ kind = "weird" }`} {
 		r, l := loadTriggers(t, "function on_cast(ctx) "+call+" end\n", cards.TriggerCast)
 		a := &recAPI{}
 		r.OnCast(a, 0, spellCard())

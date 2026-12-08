@@ -1,4 +1,4 @@
--- Nine-Mane Horse (MYT 63, CRD-022): the wedding gift's shared Khi gắn (see nine_gifts.lua: on Son Tinh or
+-- Nine-Mane Horse (MYT 31, CRD-022): the wedding gift's shared Khi gắn (see nine_gifts.lua: on Son Tinh or
 -- Thuy Tinh, a private step that may Special Summon Mi Nuong from hand or deck), plus its own: the monster it
 -- is attached to may attack 1 more time this turn.
 local BRIDE = "mi_nuong"

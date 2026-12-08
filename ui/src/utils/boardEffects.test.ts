@@ -622,6 +622,22 @@ describe("handArrivals", () => {
 		const flight: BoardEffect = { kind: "graveToDeck", owner: "me", card: card("archer") };
 		expect(handArrivals([flight], 3)).toEqual([]);
 	});
+	it("a graveyard card taken into the hand arrives like a searched one, at its hand_idx (EFX-092)", () => {
+		const before = view({ field: [] }, { field: [] });
+		const step: Step = {
+			entries: [ev(1, { type: "grave_to_hand", player: 1, card: card("archer") }), ev(2, { type: "grave_to_hand", player: 0, card: card("slime"), hand_idx: 1 })],
+			view: before,
+			legal: [],
+			before,
+		};
+		expect(boardEffects(step, 0)).toEqual([
+			{ kind: "draw", owner: "opponent", card: card("archer"), handIdx: undefined, from: "grave" },
+			{ kind: "draw", owner: "me", card: card("slime"), handIdx: 1, from: "grave" },
+		]);
+		// still a hand arrival
+		expect(handArrivals([{ kind: "draw", owner: "me", card: card("slime"), handIdx: 1, from: "grave" }], 3)).toEqual([{ idx: 1, delay: 0 }]);
+	});
+
 	it("leaves the cards already in your hand alone", () => {
 		expect(handArrivals([{ kind: "draw", owner: "me", card: card("knight") }], 4)).toEqual([{ idx: 3, delay: 0 }]);
 	});

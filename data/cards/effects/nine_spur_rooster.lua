@@ -1,4 +1,4 @@
--- Nine-Spur Rooster (MYT 62, CRD-022): the wedding gift's shared Khi gắn (see nine_gifts.lua: on Son Tinh or
+-- Nine-Spur Rooster (MYT 30, CRD-022): the wedding gift's shared Khi gắn (see nine_gifts.lua: on Son Tinh or
 -- Thuy Tinh, a private step that may Special Summon Mi Nuong from hand or deck), plus its own Tiêu diệt: when
 -- the monster it is attached to destroys a monster in battle and survives, its owner draws 1. Its equip data
 -- makes that monster immune to effect destroys.

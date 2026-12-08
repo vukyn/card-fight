@@ -75,13 +75,13 @@ func TestAuraCardsTextMatchesData(t *testing.T) {
 		no                                int
 		effects                           []eff
 	}{
-		{"tang_sanzang", "Tang Sanzang", "Đường Tăng", "tay_du", "tang_sanzang.lua", 56, []eff{
+		{"tang_sanzang", "Tang Sanzang", "Đường Tăng", "tay_du", "tang_sanzang.lua", 57, []eff{
 			{cards.TriggerOnField, "Tôn Ngộ Không, Trư Bát Giới, Sa Tăng của bạn +2 ATK.", "Your Sun Wukong, Zhu Bajie and Sha Wujing get +2 ATK."}}},
-		{"white_dragon_horse", "White Dragon Horse", "Bạch Long Mã", "tay_du", "", 57, nil},
-		{"bull_demon_king", "Bull Demon King", "Ngưu Ma Vương", "tay_du", "bull_demon_king.lua", 58, []eff{
+		{"white_dragon_horse", "White Dragon Horse", "Bạch Long Mã", "tay_du", "", 58, nil},
+		{"bull_demon_king", "Bull Demon King", "Ngưu Ma Vương", "tay_du", "bull_demon_king.lua", 59, []eff{
 			{cards.TriggerKill, "+1 ATK.", "+1 ATK."},
 			{cards.TriggerOnField, "Thiết Phiến Công Chúa và Hồng Hài Nhi của bạn +2 ATK.", "Your Princess Iron Fan and Red Boy get +2 ATK."}}},
-		{"ruyi_jingu_bang", "Ruyi Jingu Bang", "Như Ý Kim Cô Bổng", "tay_du", "", 59, nil},
+		{"ruyi_jingu_bang", "Ruyi Jingu Bang", "Như Ý Kim Cô Bổng", "tay_du", "", 60, nil},
 		{"lac_lord", "Lac Lord", "Lạc Tướng", "lac_hong", "lac_lord.lua", 11, []eff{
 			{cards.TriggerOnField, "+1 ATK cho mỗi token trên sân của bạn.", "+1 ATK for each token on your field."}}},
 		{"bo_chinh", "Bo Chinh", "Bồ Chính", "lac_hong", "bo_chinh.lua", 12, []eff{

@@ -96,8 +96,8 @@ func TestGraveCardsZeroPresenceListsAllMonsters(t *testing.T) {
 	goblin := Card{ID: "goblin", Name: "Goblin"}
 	spell := Card{ID: "spell", Name: "Spell", Type: CardTypeSpell, Spell: SpellInstant}
 	g.discard[0] = []Card{goblin, spell, whelp, goblin}
-	got := graveIDs(effectAPI{g: g, hook: hookCastGate, owner: 0}.GraveCards(Presence{}))
-	if !slices.Equal(got, []string{"goblin", "whelp"}) {
-		t.Fatalf("grave %v, want [goblin whelp]", got)
+	got := graveIDs(effectAPI{g: g, hook: hookCastGate, owner: 0}.GraveCards("", Presence{}))
+	if !slices.Equal(got, []string{"goblin", "whelp", "goblin"}) { // every copy since EFX-092
+		t.Fatalf("grave %v, want [goblin whelp goblin]", got)
 	}
 }

@@ -20,7 +20,7 @@ func TestForestLabyrinthData(t *testing.T) {
 		t.Fatal("forest_labyrinth is not in the pool")
 	}
 	m := meta["forest_labyrinth"]
-	if c.Name != "Forest Labyrinth" || m.NameVI != "Mê Cung Rừng Rậm" || m.No != 35 || m.Rarity != "epic" || c.Faction != "forest" ||
+	if c.Name != "Forest Labyrinth" || m.NameVI != "Mê Cung Rừng Rậm" || m.No != 37 || m.Rarity != "epic" || c.Faction != "forest" ||
 		!c.IsSpell() || c.Spell != engine.SpellContinuous || c.Text != forestLabyrinthText {
 		t.Fatalf("card %+v meta %+v", c, m)
 	}

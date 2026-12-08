@@ -208,7 +208,7 @@ func TestGraveToDeckRefusals(t *testing.T) {
 		"missing card":    {hookChoice, TriggerPerTurn, "zzz"},
 		"spell":           {hookChoice, TriggerPerTurn, "bolt"},
 		"empty id":        {hookChoice, TriggerPerTurn, ""},
-		"cast decision":   {hookChoice, TriggerCast, "a"},
+		"attack decision": {hookChoice, TriggerAttack, "a"},
 		"activate hook":   {hookActivate, TriggerPerTurn, "a"},
 		"options hook":    {hookOptions, TriggerPerTurn, "a"},
 		"summoned choice": {hookChoice, TriggerSummoned, "a"},

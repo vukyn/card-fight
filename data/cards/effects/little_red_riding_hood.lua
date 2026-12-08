@@ -1,4 +1,4 @@
--- Little Red Riding Hood (Cô Bé Quàng Khăn Đỏ, MYT 73, CRD-011). Bị phá: Special Summon the Huntsman
+-- Little Red Riding Hood (Cô Bé Quàng Khăn Đỏ, MYT 75, CRD-011). Bị phá: Special Summon the Huntsman
 -- from the hand or the deck. One private step that always opens, so opening it tells the opponent
 -- nothing about hand or deck: from the hand and from the deck are offered only while that zone holds
 -- the Huntsman, Bỏ qua always. A pick summons him; the engine then asks the slot and the stance (WEB-023).

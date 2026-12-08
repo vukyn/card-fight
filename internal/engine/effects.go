@@ -116,10 +116,14 @@ type EffectAPI interface {
 	// SpellCards lists the Phép/Bẫy and environment cards on both fields, public and read-only,
 	// in every hook: player 0 then 1, zones "0", "1", "2", then "env". The slice is a fresh copy.
 	SpellCards() []SpellRef
-	// GraveCards lists the monsters in the owner's own graveyard that match (Presence.Matches, so
-	// never a spell or trap): the first card of each distinct id, oldest first. The graveyard is
-	// public, so it answers in every hook (EFX-049). The slice is a fresh copy.
-	GraveCards(match Presence) []Card
+	// GraveCards lists the cards of kind in the owner's own graveyard that match, every copy, oldest
+	// first (the sandbox folds copies into one entry with a count). kind "" or "monster" lists
+	// monsters (Presence.Matches); "spell" and "trap" list that card type; "card" lists everything but
+	// tokens and created cards. The zero Presence matches every card of the kind; a non-zero one
+	// applies its name, contains or faction test to cards of that kind. An unknown kind lists
+	// nothing. The graveyard is public, so it answers in every hook (EFX-049, EFX-092). The slice is a
+	// fresh copy.
+	GraveCards(kind string, match Presence) []Card
 	// Phase is the game's current phase. Read-only, answers in every hook (v32).
 	Phase() Phase
 	// Current is the player whose turn it is. Read-only, answers in every hook (v64).
@@ -159,9 +163,16 @@ type EffectAPI interface {
 	MillOpponent(n int) (int, error)
 	// GraveToDeck shuffles the oldest monster with id from the owner's graveyard into their deck
 	// (EFX-066): a public grave_to_deck event, then shuffle. Only in on_choice of a per_turn
-	// decision; a missing card, a non-monster or any other hook moves nothing and is an error
+	// or cast decision; a missing card, a non-monster or any other hook moves nothing and is an error
 	// (ErrBadDeckMove). After game over it does nothing.
 	GraveToDeck(id string) error
+	// GraveToHand moves the oldest card with id from the owner's graveyard into their hand at a
+	// random position (EFX-092; the newest copy under ally_destroyed): a public grave_to_hand event
+	// whose hand_idx only the owner keeps. A monster, spell or trap qualifies, never a token or a
+	// created card. Only in an instant's on_cast, in on_choice of a cast, destroyed, graveyard, summoned
+	// or per_turn decision, or in ally_destroyed; a missing card or any other hook moves nothing and is an error
+	// (ErrBadDeckMove). A deck_lock does not stop it. After game over it does nothing.
+	GraveToHand(id string) error
 	// Recall sends the unit of player in slot back to its owner's hand or deck (Thu hồi, EFX-060):
 	// not a destroy. Only in OnChoice of a per_turn or cast decision (ErrBadRecall elsewhere, for
 	// a bad player or destination, or an empty slot); after game over it does nothing.
@@ -494,7 +505,9 @@ type AttackMod struct {
 // AttackSide is one monster of a declared attack as a trap sees it: its slot, card id, name,
 // faction ("" for a token) and, for the attacker, its effective ATK.
 type AttackSide struct {
-	Slot              int
+	Slot int
+	// Owner is the player whose card it is (a foreign unit stands on the other seat's field, RUL-021).
+	Owner             int
 	ID, Name, Faction string
 	ATK               int
 	// Flying is the unit's effective Bay, an equip's grant included (EFX-064, EFX-061); a trap reads it on the attacker.
@@ -894,18 +907,35 @@ func (a effectAPI) HandCards(match Presence, except []string) []Card {
 	return out
 }
 
-func (a effectAPI) GraveCards(match Presence) []Card {
+func (a effectAPI) GraveCards(kind string, match Presence) []Card {
 	if !validPlayer(a.owner) {
 		return nil
 	}
-	// The zero Presence means every monster (v32); Presence.Matches itself stays strict.
+	var kindOK func(Card) bool
+	switch kind {
+	case "", "monster":
+		kindOK = Card.IsMonster
+	case "spell":
+		kindOK = Card.IsSpell
+	case "trap":
+		kindOK = Card.IsTrap
+	case "card":
+		kindOK = func(c Card) bool { return !c.Token && !c.Created }
+	default:
+		return nil
+	}
+	// The zero Presence means every card of the kind (v32). For monsters a filter is Presence.Matches
+	// itself; for the other kinds the same name / contains / faction test runs on that kind's cards.
 	all := match == Presence{}
+	monsters := kind == "" || kind == "monster"
 	var out []Card
 	for _, c := range a.g.discard[a.owner] {
-		if all && !c.IsMonster() {
+		switch {
+		case all && !kindOK(c):
 			continue
-		}
-		if !all && !match.Matches(c) || slices.ContainsFunc(out, func(o Card) bool { return o.ID == c.ID }) {
+		case !all && monsters && !match.Matches(c):
+			continue
+		case !all && !monsters && (!kindOK(c) || !match.matchesAny(c)):
 			continue
 		}
 		out = append(out, c)
