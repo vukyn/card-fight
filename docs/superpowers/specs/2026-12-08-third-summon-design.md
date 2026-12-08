@@ -9,7 +9,7 @@ trap) and Falling Stars / Mưa Sao Băng (a trap). Both wait on two engine items
 
 - `EFX-078`: nothing counts the turn player's summons, and nothing opens a window when the count reaches 3. The
   RUL-030 hand-trap window opens only after a chain link, and a plain summon is not a link.
-- `EFX-079`: nothing sacrifices every monster on both fields. `destroy_all_monsters` destroys (Bị phá, Bất tử).
+- `EFX-079`: nothing sacrifices every monster on both fields. `destroy_all_monsters` destroys (Bị phá fires).
 
 `EFX-079` has no card without `EFX-078`, so the owner chose to build both and ship both cards (answer 1: "gộp").
 
@@ -62,7 +62,7 @@ trap) and Falling Stars / Mưa Sao Băng (a trap). Both wait on two engine items
      fires the turn player's `opp_special_summon` reactions like any token the owner gives away; it does not add to the
      turn player's summon count.
    - `destroy_summoned = true` (trap link only, answer 5): destroy every unit the turn player controls whose
-     `summoned_turn` is the current turn, through the effect-destroy path (Bị phá, Bất tử, wards and immunity apply).
+     `summoned_turn` is the current turn, through the effect-destroy path (Bị phá fires; wards and immunity apply; Bất tử does not save, as for every destroying effect).
      A unit summoned this turn that changed control or left the field is not hit; a `summon_opp` unit the turn player
      landed on the answerer's own field is not hit (the turn player does not control it).
    - Order inside one result: `sacrifice_board`, then `summon_self`, then `opp_token`.
