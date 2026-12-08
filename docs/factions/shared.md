@@ -84,14 +84,14 @@ All three shipped: Shared Fortune and Blood Price as MYT 92, 93 (`CRD-029`), Bor
 
 ### Kaiju and Nibiru roles (`CRD-028`)
 
-Owner approved 2026-12-05 (MYT): two Kaiju-style board breakers that swap an opponent's monster for one of yours, and two Nibiru-style punishers of a turn with many summons (a hand-trap monster and a trap with a near role). The two Cự Thú cards shipped 2026-12-06 (`RUL-031`, `EFX-076`, `EFX-077`): River Serpent as MYT 97, Molten Giant as BAS 70 (owner); the Điềm dữ cards shipped 2026-12-08 (`EFX-078`, `EFX-079`): Omen Comet as MYT 114, Falling Stars as MYT 115.
+Owner approved 2026-12-05 (MYT): two Kaiju-style board breakers that swap an opponent's monster for one of yours, and two Nibiru-style punishers of a turn with many summons (a hand-trap monster and a trap with a near role). The two Cự Thú cards shipped 2026-12-06 (`RUL-031`, `EFX-076`, `EFX-077`): River Serpent as MYT 97, Molten Giant as BAS 71 (owner); the Điềm dữ cards shipped 2026-12-08 (`EFX-078`, `EFX-079`): Omen Comet as MYT 114, Falling Stars as MYT 115.
 
 **1. Cự Thú** (break a board by giving the opponent a body: Yu-Gi-Oh's Kaiju, Lava Golem)
 
 | lá | loại · độ hiếm · ATK/DEF · cost | hiệu ứng | cần |
 |---|---|---|---|
 | River Serpent / Thuồng Luồng | quái · rare · 5/6 | Cự Thú. Có thể Triệu hồi ĐB từ tay lên sân đối thủ (dưới quyền đối thủ) bằng cách hiến tế 1 quái của đối thủ. Nếu đối thủ có quái Cự Thú: có thể Triệu hồi ĐB lá này lên sân bạn, không cần hiến tế. Mỗi sân chỉ 1 quái Cự Thú. | ✓ shipped (MYT 97) |
-| Molten Giant / Khổng Lồ Dung Nham | quái · epic · 6/6 · chỉ Triệu hồi ĐB | Triệu hồi ĐB từ tay lên sân đối thủ (dưới quyền đối thủ) bằng cách hiến tế 2 quái của đối thủ. Đầu lượt của người điều khiển nó: người đó mất 2 HP. | ✓ shipped (BAS 70) |
+| Molten Giant / Khổng Lồ Dung Nham | quái · epic · 6/6 · chỉ Triệu hồi ĐB | Triệu hồi ĐB từ tay lên sân đối thủ (dưới quyền đối thủ) bằng cách hiến tế 2 quái của đối thủ. Đầu lượt của người điều khiển nó: người đó mất 2 HP. | ✓ shipped (BAS 71) |
 
 **2. Điềm dữ** (punish a turn with three summons: Yu-Gi-Oh's Nibiru)
 
@@ -139,7 +139,7 @@ Owner approved 2026-12-05 (MYT): two faction locks (There Can Be Only One, Rival
 
 **1. Khoá phe**
 
-Both shipped 2026-12-07 as BAS 72, 73 (`EFX-085`; the owner moved them from MYT to BAS): Law of One (`faction_limit: one_each`) and Single Banner (`one_faction`), card data, no script. Owner decisions 2026-12-07: a forbidden summon is not in `legal`, a control change is not blocked, the purge sends like a sacrifice (Xuống mộ fires, no Bị phá), and Single Banner purges too.
+Both shipped 2026-12-07 as BAS 73, 74 (`EFX-085`; the owner moved them from MYT to BAS): Law of One (`faction_limit: one_each`) and Single Banner (`one_faction`), card data, no script. Owner decisions 2026-12-07: a forbidden summon is not in `legal`, a control change is not blocked, the purge sends like a sacrifice (Xuống mộ fires, no Bị phá), and Single Banner purges too.
 
 **2. Mill**
 
@@ -151,7 +151,7 @@ Both shipped 2026-12-07 as BAS 72, 73 (`EFX-085`; the owner moved them from MYT 
 | lá | loại · độ hiếm | hiệu ứng | cần |
 |---|---|---|---|
 
-All eight shipped: Bookworm, Hungry Ghost and Whirlpool as MYT 108-110 (`EFX-084`); Heaven's Bounty as MYT 94 (`CRD-029`), Clean Slate as MYT 100 (`EFX-087`, "(tối đa 5)" added: `ctx.draw` draws at most 5); Law of One and Single Banner as BAS 72, 73 (`EFX-085`); Bottomless Well as MYT 116 (`EFX-086`: trap trigger `opp_draw_effect`, which answers only a line labelled `draws: true` in the card data; the mill lands before the draw, so the opponent draws the card under the 3 milled).
+All eight shipped: Bookworm, Hungry Ghost and Whirlpool as MYT 108-110 (`EFX-084`); Heaven's Bounty as MYT 94 (`CRD-029`), Clean Slate as MYT 100 (`EFX-087`, "(tối đa 5)" added: `ctx.draw` draws at most 5); Law of One and Single Banner as BAS 73, 74 (`EFX-085`); Bottomless Well as MYT 116 (`EFX-086`: trap trigger `opp_draw_effect`, which answers only a line labelled `draws: true` in the card data; the mill lands before the draw, so the opponent draws the card under the 3 milled).
 
 - **Owner decisions** (2026-12-05): all eight approved; the faction locks last 5 turns (not forever, as There Can Be Only One does); an effect draw from an empty deck loses (`RUL-032`).
 - Rough pace: a 30-card deck holds 26 after the opening 4; with Hungry Ghost the opponent loses 3 cards a turn (its 2 + their draw), about 8-9 turns to deck-out. ⚠️ Hungry Ghost is the same stall-and-grind shape as Battle Mage: Battle Mage stays as it is (`CRD-025`, refused 2026-12-08), so watch both under `CRD-036` (an answer for stall decks).
@@ -165,7 +165,7 @@ Owner approved 2026-12-05 (MYT): a stronger Gust at an HP price, and six effect-
 | lá | loại · độ hiếm · ATK/DEF | hiệu ứng | cần |
 |---|---|---|---|
 
-All seven shipped: Typhoon and Ember Imp as MYT 95, 96 (`CRD-029`); Backfire as MYT 111 (`EFX-091`); Fireball as BAS 71 and Volcanic Burst (pay 2 HP as a cost, like Typhoon) as MYT 98 (`EFX-088`); Bitter Fruit as MYT 101 (`EFX-090`: the would-be gain is dealt as damage, a damage ward stops it, no `on_heal`); Nightmare Room as MYT 113 (`EFX-089`: card data `opp_effect_damage_bonus: 1`, its own damage event after each effect damage that lands, copies stack; battle damage, HP costs and a warded hit get nothing).
+All seven shipped: Typhoon and Ember Imp as MYT 95, 96 (`CRD-029`); Backfire as MYT 111 (`EFX-091`); Fireball as BAS 72 and Volcanic Burst (pay 2 HP as a cost, like Typhoon) as MYT 98 (`EFX-088`); Bitter Fruit as MYT 101 (`EFX-090`: the would-be gain is dealt as damage, a damage ward stops it, no `on_heal`); Nightmare Room as MYT 113 (`EFX-089`: card data `opp_effect_damage_bonus: 1`, its own damage event after each effect damage that lands, copies stack; battle damage, HP costs and a warded hit get nothing).
 
 - **Owner decisions** (2026-12-05): Typhoon costs 4 HP (not a discard, not both fields free); all six burn cards approved; balanced together with Battle Mage, since they feed the same stall-and-burn plan: the answer for stall decks is now `CRD-036` (Battle Mage unchanged, `CRD-025` refused 2026-12-08).
 - **Owner decisions** (2026-12-08, Nightmare Room): copies stack (+1 each); every effect damage the opponent actually takes counts, whatever dealt it (their own effects too); battle damage, HP paid as a cost, a warded hit and the extra itself do not; one extra per damage event, after the base lands.
@@ -186,7 +186,7 @@ The whole list (10 cards). Numbers keep the `CRD-032` order: a new card goes at 
 | Goblin Shaman / Goblin Pháp Sư | Goblin | BAS, at build | ✓ (`CRD-037`) |
 | Scavenge / Hôi Của | Goblin | BAS 24 | ✓ shipped (`EFX-092`) |
 | Knight Chaplain / Tuyên Uý Hiệp Sĩ | Hiệp sĩ | BAS, at build | ✓ (`CRD-037`) |
-| Gleaning / Mót Lúa | — | BAS 74 | ✓ shipped (`EFX-092`) |
+| Gleaning / Mót Lúa | — | BAS 75 | ✓ shipped (`EFX-092`) |
 | Oath of Two Blades / Lời Thề Song Kiếm | Hiệp sĩ | BAS 51 | ✓ shipped (`EFX-093`) |
 | Turtle Claw / Móng Thần Kim Quy | Lạc Hồng | MYT 37 | ✓ shipped (`EFX-092`) |
 | Out of the Wolf's Belly / Thoát Khỏi Bụng Sói | Cổ Tích | MYT, at build | ✓ (`CRD-037`) |

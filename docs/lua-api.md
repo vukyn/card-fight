@@ -127,7 +127,7 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
   through the damage path (`damage` event with the source card, `hp_zero`, game over; a damage ward stops it). Not a
   cost. Returns the HP lost in total (v68, `EFX-089`: any Nightmare Room extra included). Anywhere else `lose_hp` is a script error. Engine
   `engine.ControllerTurnStartEffects{OnControllerTurnStart}`, `EffectAPI.LoseHP`.
-- Card: Molten Giant (`molten_giant`, BAS 70): `ctx.lose_hp(2)`.
+- Card: Molten Giant (`molten_giant`, BAS 71): `ctx.lose_hp(2)`.
 
 ### on_activate and can_activate (`per_turn`, `from_graveyard`)
 
