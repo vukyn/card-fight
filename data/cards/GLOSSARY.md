@@ -124,6 +124,7 @@ Vietnamese one, not a summary.
 |---|---|---|
 | `offering` | Lễ vật | Offering |
 | `kaiju` | Cự Thú | Kaiju |
+| `oath` | Lời thề | Oath |
 
 ## Counter kinds
 

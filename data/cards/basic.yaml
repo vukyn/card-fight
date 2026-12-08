@@ -946,6 +946,7 @@ cards:
     cost:
       sacrifice_all: [{ name: Elite Swordsman }, { name: Dark Knight }]
     no_special_summon: true
+    special_by_tag: oath
     printings:
       - style: normal
         image: knight_commander.webp
@@ -1448,6 +1449,28 @@ cards:
         image: single_banner.webp
       - style: foil
         image: single_banner.webp
+  - id: oath_of_two_blades
+    no: 77
+    name: Oath of Two Blades
+    name_vi: Lời Thề Song Kiếm
+    type: spell
+    spell: instant
+    rarity: epic
+    faction: knight
+    tags: [oath]
+    effects:
+      script: oath_of_two_blades.lua
+      list:
+        - trigger: cast
+          text: "Chỉ dùng khi HP của bạn trên 5: trả 5 HP, gửi 1 {card:elite_swordsman} và 1 {card:dark_knight} từ tay hoặc sân của bạn vào mộ, rồi Triệu hồi ĐB 1 {card:knight_commander} từ tay hoặc deck. Lượt này bạn không vào Battle phase."
+          text_en: "Only while your HP is above 5: pay 5 HP, send 1 {card:elite_swordsman} and 1 {card:dark_knight} from your hand or field to the graveyard, then Special Summon 1 {card:knight_commander} from your hand or deck. You skip your Battle phase this turn."
+    printings:
+      - style: normal
+        image: oath_of_two_blades.webp
+      - style: foil
+        image: oath_of_two_blades.webp
+      - style: fullart
+        image: oath_of_two_blades.webp
 tokens:
   - id: slime_token
     name: Baby Slime

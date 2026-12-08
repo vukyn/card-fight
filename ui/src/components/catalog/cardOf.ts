@@ -23,6 +23,7 @@ export function cardOf(info: CardInfo): Card {
 		...(info.self_destruct && info.self_destruct.length > 0 && { self_destruct: info.self_destruct }),
 		// Summon and attack rules printed from the card data: a monster with no effect (River Serpent) has only these.
 		...(info.no_special_summon && { no_special_summon: true }),
+		...(info.special_by_tag && { special_by_tag: info.special_by_tag }),
 		...(info.summon_to && { summon_to: info.summon_to }),
 		...(info.special_only && { special_only: true }),
 		...(info.summon_opp && { summon_opp: info.summon_opp }),

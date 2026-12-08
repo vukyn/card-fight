@@ -1889,3 +1889,23 @@ func TestPromptFactionLimit(t *testing.T) {
 		}
 	}
 }
+
+// TestPromptOathOfTwoBlades: the agent learns that Knight Commander may be Special Summoned by an
+// Oath card only (special_by_tag), what Oath of Two Blades does, and how to answer its private steps
+// (EFX-093).
+func TestPromptOathOfTwoBlades(t *testing.T) {
+	m := newTestMatch(t, "m-oath")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"`special_by_tag`", "Oath of Two Blades", "only by an Oath card", "Blood Resurrection", "`choose:slot:<n>`", "`choose:hand`", "`choose:deck`", "Battle phase"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}

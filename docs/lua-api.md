@@ -1,4 +1,4 @@
-# Card effect Lua API (v70)
+# Card effect Lua API (v71)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -210,7 +210,7 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
   `opp_field()`, `create_card`, `destroy_all_monsters`, `skip_battle`, `reveal_top`, and `damage` (v60, `EFX-088`:
   Fireball, Volcanic Burst; not in `can_cast` or `cost`).
 - `can_cast`: optional read-only gate (`engine.CastGate`). `draw`, `summon_token` and `free_slots` raise;
-  `own_field()` answers. An error or non-boolean counts as false. No `can_cast` = castable. `can_cast` without a
+  `own_field()`, `deck_cards` and (v71) `has_card` answer. An error or non-boolean counts as false. No `can_cast` = castable. `can_cast` without a
   `cast` effect is a load error.
 
 ### Equips: on_attached and on_equip_destroyed
@@ -429,7 +429,8 @@ Allowed in every hook unless noted.
   `on_turn_end`, `on_turn_start`, `on_activate`, `on_cast`, every `on_choice`, `on_leave`, equip hooks.
 - `ctx.has_card(zone, id)` (`EFX-006`): `zone` `"hand"`, `"deck"` or `"grave"`, the **owner's own** only; true when
   at least one card with that id is there. Only in `choice_options` / `on_choice` of a private decision and in a
-  trap's `can_trigger` (hand/deck); a script error elsewhere, and the engine answers false. Sees monsters only:
+  trap's `can_trigger` (hand/deck) and, since **v71** (`EFX-093`), in `can_cast` (the owner's own hand and deck, as
+  `deck_cards`: only the owner sees its `legal`); a script error elsewhere, and the engine answers false. Sees monsters only:
   check a spell or trap with `deck_cards{ name }`.
 - `ctx.hand_cards{ name | contains | faction, except }` (`EFX-008`): owner's hand cards whose name equals `name`,
   contains `contains` (1-40 chars) or whose faction is `faction` (an unknown id is a script error), minus the
@@ -531,7 +532,8 @@ Allowed in every hook unless noted.
     take keeps `dropGraveMark`); a card gone meanwhile moves nothing. The next step opens before other queued offers.
     A script's own Bỏ qua comes before the placement. Long forms still work.
 - Summon refusals: `no_special_summon` and `summon_by_tag` cards are refused by `summon_card` / `summon_self`
-  (`ErrBadSummon`, `specialSummonRefusal`) except a `summon_card` run by a card with the matching tag; a
+  (`ErrBadSummon`, `specialSummonRefusal`) except a `summon_card` run by a card with the matching tag (`summon_by_tag`,
+  or `special_by_tag` beside `no_special_summon`, `EFX-093`); a
   `one_per_field` monster is refused while the owner's field holds the same id (rechecked at `landPlacement`).
 - `ctx.sacrifice_self()`: `on_choice`, and `on_activate` as `per_turn` (the activating unit, no decision), and
   `cost`. Sacrifices the source unit through `sacrificeUnit` (Xuống mộ fires, no Bị phá, no `destroy`), freeing its
@@ -541,7 +543,9 @@ Allowed in every hook unless noted.
   `destroy`; a token vanishes; **Bất tử does not stop it**). Returns its printed DEF. `on_choice` of a `per_turn`
   decision only. The source itself, an empty or out-of-range slot are script errors. With no source unit (an
   environment's decision) every own unit is valid; unit-only calls (`sacrifice_self` and the like) still fail
-  cleanly there. Treant, Goblin Village.
+  cleanly there. Treant, Goblin Village. **v71** (`EFX-093`): also `on_choice` with `ctx.trigger == "cast"` (a cast
+  has no source unit, so every own unit is valid); still a script error in `on_cast`, `can_cast`, `cost`,
+  `choice_options` and every other trigger's `on_choice`. Oath of Two Blades.
 - `ctx.merge(top_slot, material_slot)` (`RUL-022`): own field, 0-based, both occupied, different, neither already
   merged. Only `on_choice` with `ctx.trigger == "cast"`. A bad argument, refused merge or other hook is a script
   error, nothing moves. After game over: nothing. `EffectAPI.Merge`. Card: Hundred-Knot Bamboo.
@@ -785,6 +789,11 @@ spent. A negated trap applies nothing.
 One line per card the API sections name for rules.
 
 - Lucky Rummage: `discard` in a cast choice (private).
+- Oath of Two Blades (v71, `EFX-093`): `can_cast` reads `has_card` (hand, deck) and `own_field()`; `cost` =
+  `pay_hp(5)` + `skip_battle()`; private steps `es`, `dk` / `dk:e`, `kc` / `kc:d` / `kc:ed` (the suffix names the
+  hand materials still owed); `sacrifice(slot)` / `discard(id)` in the cast `on_choice`, then the short-form
+  `summon_card(zone, "knight_commander")`, allowed because the spell carries tag `oath` (Knight Commander's
+  `special_by_tag`). Details in `docs/mechanics.md`.
 - Dragon Tomb: `can_cast` = HP > 3, a free slot (`#own_field() < max_field()`), a Phe Rồng monster in the graveyard;
   `on_cast` pays 3 HP, two public steps with no skip (`card`), then `summon_card("grave", id)` with placement steps.
 - Grave Calling / Wayfinding: gate needs a deck card of the kind; one private step `card:<id>` (at most 15 by name)

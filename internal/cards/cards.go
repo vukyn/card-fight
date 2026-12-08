@@ -231,6 +231,9 @@ type cardYAML struct {
 	SummonTo string `yaml:"summon_to"`
 	// SummonByTag (EFX-061): a tag id; the monster enters only through a summon_card of a card with it.
 	SummonByTag string `yaml:"summon_by_tag"`
+	// SpecialByTag (EFX-093): a tag id beside no_special_summon; a summon_card of a card with it may
+	// still Triệu hồi ĐB the monster.
+	SpecialByTag string `yaml:"special_by_tag"`
 	// SummonOpp (RUL-031): `{sacrifice: 1-3}`, Special Summon from the hand onto the opponent's field
 	// by sacrificing that many of their monsters. Monsters only.
 	SummonOpp *summonOppYAML `yaml:"summon_opp"`
@@ -865,6 +868,17 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				}
 				card.SummonByTag = tag
 			}
+			if tag := strings.TrimSpace(c.SpecialByTag); tag != "" {
+				switch {
+				case !c.NoSpecialSummon:
+					return nil, nil, nil, fmt.Errorf("%s: card %q special_by_tag needs no_special_summon", f, c.ID)
+				case c.SummonTo != "" || strings.TrimSpace(c.SummonByTag) != "":
+					return nil, nil, nil, fmt.Errorf("%s: card %q special_by_tag cannot go with summon_to or summon_by_tag", f, c.ID)
+				case !engine.ValidTag(tag):
+					return nil, nil, nil, fmt.Errorf("%s: card %q special_by_tag %q is not a known tag", f, c.ID, tag)
+				}
+				card.SpecialByTag = tag
+			}
 			needs, err := parsePresence(f, c.ID, "attack_needs", c.AttackNeeds)
 			if err != nil {
 				return nil, nil, nil, err
@@ -1009,6 +1023,8 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 		bad = "summon_to"
 	case c.SummonByTag != "":
 		bad = "summon_by_tag"
+	case c.SpecialByTag != "":
+		bad = "special_by_tag"
 	case c.SummonOpp != nil:
 		bad = "summon_opp"
 	case c.SpecialOnly:

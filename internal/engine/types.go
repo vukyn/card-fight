@@ -74,6 +74,9 @@ type Card struct {
 	// the field only through a summon_card run by a card carrying that tag. Every other
 	// special summon (trap, summon_self) refuses it.
 	SummonByTag string `json:"summon_by_tag,omitempty"`
+	// SpecialByTag (EFX-093) names a tag id on a NoSpecialSummon card: a summon_card run by a card
+	// carrying that tag may Triệu hồi ĐB it; every other special summon still refuses it.
+	SpecialByTag string `json:"special_by_tag,omitempty"`
 	// AttackNeeds (EFX-072) lets the unit attack only while another unit on its owner's field
 	// matches (Presence.Matches, as Hiện diện); nil = no condition.
 	AttackNeeds *Presence `json:"attack_needs,omitempty"`

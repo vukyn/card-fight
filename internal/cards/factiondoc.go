@@ -207,6 +207,9 @@ func factionDocEffectCell(card engine.Card, meta CardMeta) string {
 	}
 	if card.SummonTo == engine.SummonToOpponent {
 		parts = append(parts, "Chỉ "+keywordLabel("normal_summon")+" lên sân đối thủ; đối thủ điều khiển.")
+	} else if card.NoSpecialSummon && card.SpecialByTag != "" {
+		// EFX-093: one tag's cards may still Special Summon it.
+		parts = append(parts, "Chỉ "+keywordLabel("normal_summon")+", hoặc "+keywordLabel("special_summon")+" bằng lá "+tagLabel(card.SpecialByTag)+".")
 	} else if card.NoSpecialSummon {
 		parts = append(parts, "Chỉ "+keywordLabel("normal_summon")+".")
 	}

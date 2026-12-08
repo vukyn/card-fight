@@ -1377,6 +1377,17 @@
       "text": ""
     },
     {
+      "id": "oath_of_two_blades",
+      "name": "Oath of Two Blades",
+      "effects": [
+        {
+          "trigger": "cast",
+          "text": "Only while your HP is above 5: pay 5 HP, send 1 Elite Swordsman and 1 Dark Knight from your hand or field to the graveyard, then Special Summon 1 Knight Commander from your hand or deck. You skip your Battle phase this turn."
+        }
+      ],
+      "text": ""
+    },
+    {
       "id": "omen_comet",
       "name": "Omen Comet",
       "effects": [

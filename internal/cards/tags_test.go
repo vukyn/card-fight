@@ -49,8 +49,8 @@ func TestShippedOfferingCards(t *testing.T) {
 
 func TestLiveTags(t *testing.T) {
 	got := LiveTags()
-	// EFX-076 adds Cự Thú (River Serpent).
-	if len(got) != 2 || got[0].ID != "offering" || got[0].Label != "Lễ vật" || got[0].LabelEN != "Offering" ||
+	// EFX-076 adds Cự Thú (River Serpent), EFX-093 Lời thề (Oath of Two Blades).
+	if len(got) != 3 || got[2].ID != "oath" || got[2].Label != "Lời thề" || got[2].LabelEN != "Oath" || got[0].ID != "offering" || got[0].Label != "Lễ vật" || got[0].LabelEN != "Offering" ||
 		got[1].ID != "kaiju" || got[1].Label != "Cự Thú" || got[1].LabelEN != "Kaiju" {
 		t.Fatalf("got %+v", got)
 	}

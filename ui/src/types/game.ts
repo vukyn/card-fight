@@ -35,6 +35,8 @@ export interface Card {
   };
   /** "Chỉ Triệu hồi thường": never Triệu hồi ĐB, only a normal summon with its cost paid (RUL-016). Absent when false. */
   no_special_summon?: boolean;
+  /** EFX-093: beside no_special_summon, a card with this tag may still Special Summon it. Absent otherwise. */
+  special_by_tag?: string;
   /** RUL-021: "opponent" = the normal summon lands on the opponent's field, under their control. Absent otherwise. */
   summon_to?: "opponent";
   /** RUL-031: Special Summon from the hand onto the opponent's field by sacrificing `sacrifice` of their monsters. */

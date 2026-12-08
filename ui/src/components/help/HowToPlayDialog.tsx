@@ -459,7 +459,7 @@ function SummonSection({ catalog, keywords }: CatalogProps & { keywords?: Keywor
 							<b>Hiến tế (1 &quot;A&quot; + 1 &quot;B&quot;)</b>: phải hiến tế mỗi yêu cầu một quái khác nhau khớp đúng yêu cầu đó (Knight Commander: 1 Elite Swordsman và 1 Dark Knight). Ở loại giá này, quái tính 2 vật hiến tế vẫn chỉ trả được một yêu cầu.
 						</>,
 						<>
-							<b>Chỉ Triệu hồi thường</b>: lá này không bao giờ được Triệu hồi ĐB (hiệu ứng nào gọi nó lên cũng không được); chỉ lên field bằng lượt summon từ tay, trả đủ giá.
+							<b>Chỉ Triệu hồi thường</b>: lá này không bao giờ được Triệu hồi ĐB (hiệu ứng nào gọi nó lên cũng không được); chỉ lên field bằng lượt summon từ tay, trả đủ giá. Ngoại lệ: lá ghi thêm &quot;hoặc Triệu hồi ĐB bằng lá Lời thề&quot; (Knight Commander) còn được Triệu hồi ĐB bằng hiệu ứng của một lá nhóm Lời thề (Oath of Two Blades), và chỉ bằng lá đó.
 						</>,
 						<>
 							<b>Trả máu</b>: HP phải lớn hơn số máu phải trả, nên trả máu không bao giờ kết thúc ván. Máu trả không phải sát thương.
@@ -712,6 +712,7 @@ function EffectsSection({ catalog, keywords }: CatalogProps & { keywords?: Keywo
 							"Dragon Heart (Tim Rồng, lá Phép Dùng ngay): chọn 1 Dragon Whelp của bạn, +1 counter Trưởng thành. Chỉ dùng được khi có Dragon Whelp trên sân. Quyết định công khai, không có bỏ qua.",
 							"Dragon Tomb (Long Mộ, lá Phép Dùng ngay): trả 3 HP, rồi Triệu hồi ĐB 1 quái Phe Rồng từ mộ của bạn. Chỉ dùng được khi HP của bạn lớn hơn 3, mộ của bạn có quái Phe Rồng và còn ô trống. Hai bước công khai (chọn lá trong mộ, rồi ô và thế), không có bỏ qua.",
 							"Blood Resurrection (Huyết Tế Hồi Sinh, lá Phép Dùng ngay): trả 5 HP, Triệu hồi ĐB 1 quái từ mộ của bạn; sau đó có thể trả thêm 5 HP để Triệu hồi ĐB thêm 1 quái (lá thứ hai tuỳ chọn). Chỉ dùng được trong Main 1, khi HP của bạn lớn hơn 5, còn ô trống và mộ có quái hồi sinh được (lá Chỉ Triệu hồi thường thì không). Lượt này bạn không được vào Battle phase. Các bước đều công khai.",
+							"Oath of Two Blades (Lời Thề Song Kiếm, lá Phép Dùng ngay, Phe Hiệp sĩ): chỉ dùng khi HP của bạn lớn hơn 5, có 1 Elite Swordsman và 1 Dark Knight trên tay hoặc trên sân, 1 Knight Commander trên tay hoặc trong deck, và còn chỗ cho nó (một vật liệu trên sân giải phóng ô của nó). Trả 5 HP và mất Battle phase lượt này (kể cả khi lá bị vô hiệu), gửi hai vật liệu vào mộ rồi Triệu hồi ĐB Knight Commander. Các bước là bước riêng: khi trên sân có vật liệu, bạn chọn gửi bản trên sân hay bản trên tay; nơi lấy Knight Commander (tay hoặc deck) luôn được hỏi.",
 							"Fortune Reading (Bói Vận Mệnh, lá Phép Dùng ngay): lật 3 lá trên cùng deck của bạn cho cả hai người chơi xem, chọn công khai 1 lá lấy lên tay (hoặc Bỏ qua), rồi deck được xáo lại. Chỉ dùng được khi deck còn ít nhất 3 lá.",
 							"Declaration of War (Lời Tuyên Chiến, lá Phép Dùng ngay): chọn 1 quái Phe Hiệp sĩ của bạn, nó được tấn công thêm 1 lần trong lượt này. Chỉ dùng được khi có quái Phe Hiệp sĩ (token không tính) của bạn trên sân. Lựa chọn công khai, không có Bỏ qua. Dùng ở Main 1, trước battle.",
 							"Goblin Axe (Rìu Goblin, Trang bị Phe Goblin): quái được gắn +2 ATK cho mỗi quái Phe Goblin khác của bạn trên sân (tối đa +4). Chỉ gắn được cho quái Phe Goblin.",

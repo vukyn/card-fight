@@ -110,6 +110,10 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?
 	// RUL-021: a summon-to-opponent card names where it lands and who controls it.
 	if (card.summon_to === "opponent") {
 		out.push({ id: "normal_summon", text: `Chỉ ${keywordLabel("normal_summon", keywords)} lên sân đối thủ; đối thủ điều khiển` });
+	} else if (card.no_special_summon && card.special_by_tag) {
+		// EFX-093: one tag's cards may still Special Summon it.
+		const label = tagLabel(card.special_by_tag, tags) ?? card.special_by_tag;
+		out.push({ id: "normal_summon", text: `Chỉ ${keywordLabel("normal_summon", keywords)}, hoặc ${keywordLabel("special_summon", keywords)} bằng lá ${label}` });
 	} else if (card.no_special_summon) {
 		out.push({ id: "normal_summon", text: `Chỉ ${keywordLabel("normal_summon", keywords)}` });
 	}
