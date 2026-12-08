@@ -22,7 +22,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
   - `heal` = "Khi hồi máu" (`EFX-045`): a trigger on monsters only.
   - `equip_destroyed` = "Khi quái được gắn bị phá" (`EFX-048`): equip trigger, when its monster is destroyed. `equip_attached` = "Khi gắn" (`EFX-061`).
   - `cast` = "Kích hoạt" (`RUL-011`): trigger of a spell. `attacked` = "Khi bị tấn công" (`RUL-012`): trigger of a trap.
-  - `opp_effect` = "Khi đối thủ kích hoạt hiệu ứng" (`RUL-018`): trap that answers a chain link. `opp_draw_effect` = "Khi đối thủ kích hoạt hiệu ứng rút bài hoặc tìm bài" (`EFX-086`): trap that answers only a link whose line draws or searches (`draws: true`). `ally_battle_destroyed` = "Khi quái của bạn bị phá trong chiến đấu" (`EFX-064`): trap that answers an own monster's battle destroy.
+  - `opp_effect` = "Khi đối thủ kích hoạt hiệu ứng" (`RUL-018`): trap that answers a chain link. `opp_draw_effect` = "Khi đối thủ kích hoạt hiệu ứng rút bài hoặc tìm bài" (`EFX-086`): trap that answers only a link whose line draws or searches (`draws: true`). `ally_battle_destroyed` = "Khi quái của bạn bị phá trong chiến đấu" (`EFX-064`): trap that answers an own monster's battle destroy. `opp_third_summon` = "Khi đối thủ Triệu hồi lá thứ 3" (`EFX-078`): trap that answers the third-summon window.
   - `summoned` = "Khi được Triệu hồi thường" (`EFX-039`): a monster's own Triệu hồi thường.
   - Also live: `opp_turn_start` (`EFX-071`), `leave` (`RUL-021`).
 - `self_destruct` also carries `conditions` (`[{id,label,label_en}]`: sau khi đánh, cuối lượt của mình, cuối lượt đối phương, khi hết bài trên tay, khi bị nhắm đến), served by `GET /api/keywords` and listed by the rules guide.
@@ -419,7 +419,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 
 `RUL-012`.
 
-- **Card data.** `type: trap`: no `spell:` kind, no ATK/DEF, no monster keys, never a token; it may carry `faction`. It has `effects.script` and an `effects.list` of exactly one effect whose trigger is `attacked`, `opp_summon`, `opp_effect`, `opp_draw_effect` (`EFX-086`) or `ally_battle_destroyed`.
+- **Card data.** `type: trap`: no `spell:` kind, no ATK/DEF, no monster keys, never a token; it may carry `faction`. It has `effects.script` and an `effects.list` of exactly one effect whose trigger is `attacked`, `opp_summon`, `opp_effect`, `opp_draw_effect` (`EFX-086`), `ally_battle_destroyed` or `opp_third_summon` (`EFX-078`), or the pair `attacked` + `opp_effect` (a ward trap).
   - One pair is allowed (`EFX-055` cards 3 and 4): `attacked` + `opp_effect` together, one script for both.
   - No effect, another trigger or any other two effects is a load error.
 - **Set.** Legal action `set:<hand>` (type `set`) in the owner's own Main 1 / Main 2, no decision open or queued, while a Phép/Bẫy zone is free.
