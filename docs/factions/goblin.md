@@ -32,5 +32,5 @@ Recycling cards (`CRD-034`): each faction gets a way back from the graveyard, in
 **Bầy lũ không bao giờ hết** (goblins fall like flies and keep coming back); both are for the `goblin` deck, which has no recycling card today
 | card | type · rarity · ATK/DEF · cost | effect | needs |
 | --- | --- | --- | --- |
-| Goblin Shaman / Goblin Pháp Sư | monster · rare · 1/3 | Mỗi lượt: hiến tế lá này, Triệu hồi ĐB tối đa 2 quái Phe Goblin (trừ Goblin King, Goblin Queen, Goblin Shaman) từ mộ của bạn ở thế Phòng thủ. *(EN: Once per turn: sacrifice this card, Special Summon up to 2 Goblin monsters (except Goblin King, Goblin Queen, Goblin Shaman) from your graveyard in Defense.)* | ✓ (`CRD-037`; BAS 73) |
-| Scavenge / Hôi Của | instant spell · common | Kích hoạt: lấy tối đa 2 quái Phe Goblin từ mộ của bạn lên tay. *(EN: Add up to 2 Goblin monsters from your graveyard to your hand.)* | `EFX-092` (BAS 74) |
+| Goblin Shaman / Goblin Pháp Sư | monster · rare · 1/3 | Mỗi lượt: hiến tế lá này, Triệu hồi ĐB tối đa 2 quái Phe Goblin (trừ Goblin King, Goblin Queen, Goblin Shaman) từ mộ của bạn ở thế Phòng thủ. *(EN: Once per turn: sacrifice this card, Special Summon up to 2 Goblin monsters (except Goblin King, Goblin Queen, Goblin Shaman) from your graveyard in Defense.)* | ✓ (`CRD-037`) |
+| Scavenge / Hôi Của | instant spell · common | Kích hoạt: lấy tối đa 2 quái Phe Goblin từ mộ của bạn lên tay. *(EN: Add up to 2 Goblin monsters from your graveyard to your hand.)* | `EFX-092` (BAS 24) |

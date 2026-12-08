@@ -65,6 +65,6 @@ Recycling cards (`CRD-034`): each faction gets a way back from the graveyard, in
 **Sổ Sinh Tử** (Wukong strikes the monkeys' names from the Book of Life and Death, so none of them dies for good); for the `tay_du_pilgrims` deck, in step with Eighty-One Tribulations (both count your Journey West monsters destroyed)
 | card | type · rarity · ATK/DEF · cost | effect | needs |
 | --- | --- | --- | --- |
-| Book of Life and Death / Sổ Sinh Tử | continuous spell · epic | Tồn tại 3 lượt. Khi quái Phe Tây Du của bạn bị phá: lấy nó từ mộ lên tay. *(EN: Lasts 3 turns. When your Journey West monster is destroyed: add it from your graveyard to your hand.)* | `EFX-092` (`on_ally_destroyed`; MYT 117) |
+| Book of Life and Death / Sổ Sinh Tử | continuous spell · epic | Tồn tại 3 lượt. Khi quái Phe Tây Du của bạn bị phá: lấy nó từ mộ lên tay. *(EN: Lasts 3 turns. When your Journey West monster is destroyed: add it from your graveyard to your hand.)* | `EFX-092` (`on_ally_destroyed`; MYT 70) |
 
 - **3 turns instead of once per turn** (owner, 2026-12-08): a script keeps no state, and a per-turn limit would need a new zone counter.

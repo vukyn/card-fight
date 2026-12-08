@@ -69,4 +69,4 @@ Recycling cards (`CRD-034`): each faction gets a way back from the graveyard, in
 **Móng Rùa Vàng** (Kim Quy gives a claw so An Dương Vương can rebuild the Divine Crossbow); for the `lac_hong_crossbow` deck, which loses its win condition with the Crossbow
 | card | type · rarity · ATK/DEF · cost | effect | needs |
 | --- | --- | --- | --- |
-| Turtle Claw / Móng Thần Kim Quy | instant spell · rare | Kích hoạt: lấy 1 Divine Crossbow từ mộ của bạn lên tay. Nếu mộ không có Divine Crossbow: lấy 1 quái Phe Lạc Hồng từ mộ lên tay. *(EN: Add 1 Divine Crossbow from your graveyard to your hand. If there is none: add 1 Lac Hong monster from your graveyard to your hand instead.)* | `EFX-092`, the spell part included (MYT 115) |
+| Turtle Claw / Móng Thần Kim Quy | instant spell · rare | Kích hoạt: lấy 1 Divine Crossbow từ mộ của bạn lên tay. Nếu mộ không có Divine Crossbow: lấy 1 quái Phe Lạc Hồng từ mộ lên tay. *(EN: Add 1 Divine Crossbow from your graveyard to your hand. If there is none: add 1 Lac Hong monster from your graveyard to your hand instead.)* | `EFX-092`, the spell part included (MYT 37) |

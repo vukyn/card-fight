@@ -182,7 +182,7 @@ should not copy it.
 | a monster that adds a counter to a named spell (Mỗi lượt +1 Bolt); a monster that boosts that spell's damage (+2) and summons the first when destroyed | Golden Turtle / Thần Kim Quy; An Duong Vuong / An Dương Vương | Lạc Hồng | shipped (`EFX-062`, MYT 14-15) |
 | continuous, scripted, Elixir (max 3): +1 at the End, Mỗi lượt spends 1 (in cost) for 3 HP or +2 ATK this turn, lasts 3 turns | Alchemy Furnace / Lò Luyện Đan | Tây Du | shipped (`EFX-062`, MYT 63) |
 | continuous, scripted, trigger Khi quái của bạn bị phá (`ally_destroyed`): +1 Nạn (Tribulation, max 9) per own Tây Du monster destroyed; at 9 draw 3 and retire to the graveyard (`ctx.retire`, no destroy event); never expires | Eighty-One Tribulations / 81 Kiếp Nạn | Tây Du | shipped (`EFX-069`, MYT 68) |
-| continuous, 3 turns: when your faction monster is destroyed, it goes from the graveyard to your hand (`on_ally_destroyed`, `ctx.grave_to_hand`) | Book of Life and Death / Sổ Sinh Tử | Tây Du | *planned* (`EFX-092`, MYT 117) |
+| continuous, 3 turns: when your faction monster is destroyed, it goes from the graveyard to your hand (`on_ally_destroyed`, `ctx.grave_to_hand`) | Book of Life and Death / Sổ Sinh Tử | Tây Du | *planned* (`EFX-092`, MYT 70) |
 
 ### Instant spells
 
@@ -199,10 +199,10 @@ should not copy it.
 | extra attack | Declaration of War |
 | counters on a named unit | Dragon Heart, Knighting Ceremony |
 | revive from the graveyard | Dragon Tomb (faction, HP); Blood Resurrection (any, HP, no battle) |
-| revive a named pair: one of two, both while a third named card stands | Out of the Wolf's Belly / Thoát Khỏi Bụng Sói (Cổ Tích, *planned* `CRD-037`, MYT 116) |
-| graveyard → hand (`ctx.grave_to_hand`): up to 2 of a faction; a named spell, else a faction monster | Scavenge / Hôi Của (Goblin), Turtle Claw / Móng Thần Kim Quy (Lạc Hồng) (*planned* `EFX-092`, BAS 74, MYT 115) |
-| shuffle 3 graveyard monsters into the deck, then draw 2 (needs 3 there) | Gleaning / Mót Lúa (*planned* `EFX-092`, BAS 76) |
-| send two named monsters from the hand or field to the graveyard and pay 5 HP: Special Summon a "Chỉ Triệu hồi thường" monster from the hand or deck (`special_by_tag`), no Battle phase | Oath of Two Blades / Lời Thề Song Kiếm (Hiệp sĩ, `EFX-093`, BAS 77) |
+| revive a named pair: one of two, both while a third named card stands | Out of the Wolf's Belly / Thoát Khỏi Bụng Sói (Cổ Tích, *planned* `CRD-037`) |
+| graveyard → hand (`ctx.grave_to_hand`): up to 2 of a faction; a named spell, else a faction monster | Scavenge / Hôi Của (Goblin), Turtle Claw / Móng Thần Kim Quy (Lạc Hồng) (*planned* `EFX-092`, BAS 24, MYT 37) |
+| shuffle 3 graveyard monsters into the deck, then draw 2 (needs 3 there) | Gleaning / Mót Lúa (*planned* `EFX-092`, BAS 74) |
+| send two named monsters from the hand or field to the graveyard and pay 5 HP: Special Summon a "Chỉ Triệu hồi thường" monster from the hand or deck (`special_by_tag`), no Battle phase | Oath of Two Blades / Lời Thề Song Kiếm (Hiệp sĩ, `EFX-093`, BAS 51) |
 | summon from the deck | Goblin Rally (empty field only) |
 | timed buff: +ATK this turn (more with no equip) | Golden Bamboo / Tre Đằng Ngà (`EFX-059`) |
 | DEF buff until the end of the opponent's turn, with a stance change by effect (one choice per unit) | Fifty Up, Fifty Down / 50 Lên Non, 50 Xuống Biển (`EFX-059`) |
@@ -223,7 +223,7 @@ Common and fine to reuse with a different twist; listed so a faction does not le
 - **Bị phá → summon the next one** (chains): Slime, Wolf Pup, Dragon Egg, Knight's Page, Elite Swordsman, White Bone Demon;
   Little Red Riding Hood → Huntsman, the three pigs (straw → wood → brick; Brick shipped with `EFX-070`), shipped `CRD-011` (Straw House Pig MYT 76, Wood House Pig MYT 77; Brick House Pig MYT 69).
 - **Bị phá / Xuống mộ → draw or heal or damage:** Goblin Scout, Thornbush, Coconut Boy, Sha Wujing / Sa Tăng, Minor Demon; Grandmother (shipped `CRD-011`, MYT 75).
-- **Back from the graveyard (`CRD-034`, planned):** Khi được Triệu hồi thường → a named card to the hand (Hatchery Keeper, BAS 71), Bị phá → another faction monster to the hand (Acorn Keeper, BAS 72) (`EFX-092`); Mỗi lượt sacrifice itself → 2 faction monsters revived in Defense (Goblin Shaman, BAS 73), Mỗi lượt shuffle a faction monster into the deck, a Squire from the deck for a named one (Knight Chaplain, BAS 75) (`CRD-037`).
+- **Back from the graveyard (`CRD-034`, planned):** Khi được Triệu hồi thường → a named card to the hand (Hatchery Keeper, BAS 12), Bị phá → another faction monster to the hand (Acorn Keeper, BAS 40) (`EFX-092`); Mỗi lượt sacrifice itself → 2 faction monsters revived in Defense (Goblin Shaman), Mỗi lượt shuffle a faction monster into the deck, a Squire from the deck for a named one (Knight Chaplain) (`CRD-037`).
 - **Khi tấn công −DEF / −ATK:** Elf Archer, Cavalier (−3 DEF), Dark Knight (−1/−1), Knight Commander (−2/−2), Erlang Shen; Big Bad Wolf (−4 DEF), Huntsman (shipped `CRD-011`, MYT 72, 74). Since `RUL-026` a win over a Defense monster deals no HP damage, so the −DEF cards (Elf Archer, Cavalier, Erlang Shen, Huntsman) only help kill; their value is the kill, not damage.
 - **Tiêu diệt:** Legendary Dragon (+ATK), Dragon Whelp (counter), Fire Dragonkin (damage), Red Boy (damage); Bull Demon King (+ATK, `EFX-056`, MYT 58); Big Bad Wolf (heal, shipped `CRD-011`, MYT 72).
 - **Mỗi lượt:** heal (Forest Cleric), damage (Battle Mage; Ember Imp, 1 per opponent monster, max 3, shipped `CRD-029`), sacrifice-to-heal (Forest Guardian, Treant), sacrifice-to-draw (Goblin Elder, Wandering Scholar), summon from hand/deck/grave (Goblin Queen, Dragon Matriarch, Guanyin, Fairy Godmother, Prince Charming; Frog Prince sacrifices itself for the Prince, `CRD-017`), pay 2 HP for 3 damage (Evil Queen), tokens (Sun Wukong), pay HP for an extra attack (Dark Knight 3 HP, Nezha 2 HP), Thu hồi an opponent's monster to its owner's hand (Princess Iron Fan, `EFX-060`).

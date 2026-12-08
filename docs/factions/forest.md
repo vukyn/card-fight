@@ -36,4 +36,4 @@ Recycling cards (`CRD-034`): each faction gets a way back from the graveyard, in
 **Lá rụng về cội** (a fallen Forest card feeds the next one)
 | card | type · rarity · ATK/DEF · cost | effect | needs |
 | --- | --- | --- | --- |
-| Acorn Keeper / Sóc Giữ Hạt | monster · common · 1/3 | Bị phá: lấy 1 quái Phe Rừng khác (trừ Acorn Keeper) từ mộ của bạn lên tay. *(EN: Destroyed: add 1 other Forest monster (not Acorn Keeper) from your graveyard to your hand.)* | `EFX-092` (BAS 72) |
+| Acorn Keeper / Sóc Giữ Hạt | monster · common · 1/3 | Bị phá: lấy 1 quái Phe Rừng khác (trừ Acorn Keeper) từ mộ của bạn lên tay. *(EN: Destroyed: add 1 other Forest monster (not Acorn Keeper) from your graveyard to your hand.)* | `EFX-092` (BAS 40) |

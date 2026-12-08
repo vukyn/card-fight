@@ -32,4 +32,4 @@ Recycling cards (`CRD-034`): each faction gets a way back from the graveyard, in
 **Tổ rồng** (a lost egg or whelp comes back from the nest, so the Egg → Whelp → Legendary Dragon line can run again)
 | card | type · rarity · ATK/DEF · cost | effect | needs |
 | --- | --- | --- | --- |
-| Hatchery Keeper / Người Giữ Tổ Rồng | monster · common · 1/4 | Khi được Triệu hồi thường: lấy 1 Dragon Egg hoặc Dragon Whelp từ mộ của bạn lên tay. *(EN: When Normal Summoned: add 1 Dragon Egg or Dragon Whelp from your graveyard to your hand.)* | `EFX-092` (BAS 71) |
+| Hatchery Keeper / Người Giữ Tổ Rồng | monster · common · 1/4 | Khi được Triệu hồi thường: lấy 1 Dragon Egg hoặc Dragon Whelp từ mộ của bạn lên tay. *(EN: When Normal Summoned: add 1 Dragon Egg or Dragon Whelp from your graveyard to your hand.)* | `EFX-092` (BAS 12) |

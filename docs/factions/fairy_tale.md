@@ -64,4 +64,4 @@ Recycling cards (`CRD-034`): each faction gets a way back from the graveyard, in
 **Mổ bụng Sói** (the Huntsman cuts the Wolf open and Little Red Riding Hood and Grandmother walk out); for the `fairy_tale_forest` deck
 | card | type · rarity · ATK/DEF · cost | effect | needs |
 | --- | --- | --- | --- |
-| Out of the Wolf's Belly / Thoát Khỏi Bụng Sói | instant spell · rare | Kích hoạt: Triệu hồi ĐB 1 Little Red Riding Hood hoặc Grandmother từ mộ của bạn. Nếu The Huntsman của bạn trên sân: Triệu hồi ĐB cả hai. *(EN: Special Summon 1 Little Red Riding Hood or Grandmother from your graveyard. If your The Huntsman is on the field: Special Summon both.)* | ✓ (`CRD-037`; MYT 116) |
+| Out of the Wolf's Belly / Thoát Khỏi Bụng Sói | instant spell · rare | Kích hoạt: Triệu hồi ĐB 1 Little Red Riding Hood hoặc Grandmother từ mộ của bạn. Nếu The Huntsman của bạn trên sân: Triệu hồi ĐB cả hai. *(EN: Special Summon 1 Little Red Riding Hood or Grandmother from your graveyard. If your The Huntsman is on the field: Special Summon both.)* | ✓ (`CRD-037`) |

@@ -168,7 +168,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-034` | open | Recycling cards: 10 cards fixed 2026-12-08 (`docs/factions/shared.md` § Recycling), one way back from the graveyard per faction plus Gleaning, and Oath of Two Blades for an earlier Knight Commander; 3 buildable (`CRD-037`), Oath of Two Blades shipped (`EFX-093`), the rest wait on `EFX-092` |
 | `CRD-035` | open | Rebuild the shipped decks for the 20-30 rule (`RUL-033`): thinner, few mercenaries |
 | `CRD-036` | open | Stall / wall decks have no answer to burn and pings (Battle Mage, Nightmare Room: a ping for 3); nothing designed |
-| `CRD-037` | open | Build the recycling cards today's engine can: Goblin Shaman (BAS 73), Knight Chaplain (BAS 75), Out of the Wolf's Belly (MYT 116) |
+| `CRD-037` | open | Build the recycling cards today's engine can: Goblin Shaman, Knight Chaplain, Out of the Wolf's Belly |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -340,7 +340,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       → `docs/factions/*.md`, `docs/card-design.md`, `data/cards/`.
 
 - [ ] `CRD-037` **Three recycling cards can be built on today's engine.**
-      Raised 2026-12-08 out of `CRD-034`. Goblin Shaman (BAS 73: `sacrifice_self` in a `per_turn` activation, then two public grave picks with `summon_card` in Defense; gate `grave_cards{faction = "goblin"}`), Knight Chaplain (BAS 75: `grave_to_deck` in `on_choice` of `per_turn`, then a private Squire step that always opens, with a skip), Out of the Wolf's Belly (MYT 116: `summon_card` from `"grave"`, a second step while The Huntsman stands; gate: the card in the graveyard and a free slot). Texts and numbers in `docs/factions/goblin.md`, `knight.md`, `fairy_tale.md`.
+      Raised 2026-12-08 out of `CRD-034`. Goblin Shaman (`sacrifice_self` in a `per_turn` activation, then two public grave picks with `summon_card` in Defense; gate `grave_cards{faction = "goblin"}`), Knight Chaplain (`grave_to_deck` in `on_choice` of `per_turn`, then a private Squire step that always opens, with a skip), Out of the Wolf's Belly (`summon_card` from `"grave"`, a second step while The Huntsman stands; gate: the card in the graveyard and a free slot). Texts and numbers in `docs/factions/goblin.md`, `knight.md`, `fairy_tale.md`.
       **Done when** all three ship with art records, pins and the agent golden moved (owner approval for the golden).
       → `data/cards/basic.yaml`, `data/cards/myt.yaml`, `data/cards/effects/`, `internal/cards`.
 

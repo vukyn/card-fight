@@ -178,22 +178,22 @@ Owner approved 2026-12-08: every faction gets a way back from the graveyard in i
 
 | card | type · rarity · ATK/DEF · cost | effect | needs |
 | --- | --- | --- | --- |
-| Gleaning / Mót Lúa | instant spell · rare | Chỉ dùng khi mộ của bạn có ít nhất 3 quái. Kích hoạt: chọn 3 quái trong mộ của bạn, xáo vào deck, rồi rút 2 lá. *(EN: Only while your graveyard holds 3+ monsters. Shuffle 3 monsters from your graveyard into your deck, then draw 2.)* | `EFX-092` (`grave_to_deck` in a cast; BAS 76, beside Blood Resurrection) |
+| Gleaning / Mót Lúa | instant spell · rare | Chỉ dùng khi mộ của bạn có ít nhất 3 quái. Kích hoạt: chọn 3 quái trong mộ của bạn, xáo vào deck, rồi rút 2 lá. *(EN: Only while your graveyard holds 3+ monsters. Shuffle 3 monsters from your graveyard into your deck, then draw 2.)* | `EFX-092` (`grave_to_deck` in a cast; BAS 74) |
 
-The whole list (10 cards):
+The whole list (10 cards). Numbers keep the `CRD-032` order: a new card goes at the end of its faction's block and later cards move up (owner, 2026-12-08); a card not yet built gets its number when it is built:
 
 | card | faction | series · no | needs |
 | --- | --- | --- | --- |
-| Hatchery Keeper / Người Giữ Tổ Rồng | Rồng | BAS 71 | `EFX-092` |
-| Acorn Keeper / Sóc Giữ Hạt | Rừng | BAS 72 | `EFX-092` |
-| Goblin Shaman / Goblin Pháp Sư | Goblin | BAS 73 | ✓ (`CRD-037`) |
-| Scavenge / Hôi Của | Goblin | BAS 74 | `EFX-092` |
-| Knight Chaplain / Tuyên Uý Hiệp Sĩ | Hiệp sĩ | BAS 75 | ✓ (`CRD-037`) |
-| Gleaning / Mót Lúa | — | BAS 76 | `EFX-092` |
-| Oath of Two Blades / Lời Thề Song Kiếm | Hiệp sĩ | BAS 77 | ✓ (`EFX-093`) |
-| Turtle Claw / Móng Thần Kim Quy | Lạc Hồng | MYT 115 | `EFX-092` |
-| Out of the Wolf's Belly / Thoát Khỏi Bụng Sói | Cổ Tích | MYT 116 | ✓ (`CRD-037`) |
-| Book of Life and Death / Sổ Sinh Tử | Tây Du | MYT 117 | `EFX-092` |
+| Hatchery Keeper / Người Giữ Tổ Rồng | Rồng | BAS 12 | `EFX-092` |
+| Acorn Keeper / Sóc Giữ Hạt | Rừng | BAS 40 | `EFX-092` |
+| Goblin Shaman / Goblin Pháp Sư | Goblin | BAS, at build | ✓ (`CRD-037`) |
+| Scavenge / Hôi Của | Goblin | BAS 24 | `EFX-092` |
+| Knight Chaplain / Tuyên Uý Hiệp Sĩ | Hiệp sĩ | BAS, at build | ✓ (`CRD-037`) |
+| Gleaning / Mót Lúa | — | BAS 74 | `EFX-092` |
+| Oath of Two Blades / Lời Thề Song Kiếm | Hiệp sĩ | BAS 51 | ✓ (`EFX-093`) |
+| Turtle Claw / Móng Thần Kim Quy | Lạc Hồng | MYT 37 | `EFX-092` |
+| Out of the Wolf's Belly / Thoát Khỏi Bụng Sói | Cổ Tích | MYT, at build | ✓ (`CRD-037`) |
+| Book of Life and Death / Sổ Sinh Tử | Tây Du | MYT 70 | `EFX-092` |
 
 - **Counts:** common 3, rare 5, epic 2, legendary 0; monsters 4, spells 6 (instant 5, continuous 1); no trap, environment, equip or token. By destination: graveyard → hand 5, → field 2, → deck 2, plus Oath of Two Blades (hand or field → graveyard, a summon from the hand or deck).
 - **Buildable today (3):** Goblin Shaman, Knight Chaplain, Out of the Wolf's Belly (`CRD-037`). **Wait on `EFX-092` (6):** Hatchery Keeper, Acorn Keeper, Scavenge, Turtle Claw, Book of Life and Death, Gleaning. **Shipped by `EFX-093` (1):** Oath of Two Blades.
@@ -202,7 +202,7 @@ The whole list (10 cards):
   1. graveyard → hand is wanted (`EFX-092`);
   2. a spell may come back from the graveyard (Turtle Claw takes back the Divine Crossbow), so `grave_cards` gains a `kind` key;
   3. Knight Chaplain keeps its free Squire;
-  4. Gleaning keeps 3 back, draw 2, rare, as BAS 76;
+  4. Gleaning keeps 3 back, draw 2, rare, in BAS;
   5. the cast permission for `grave_to_deck` merges into `EFX-092`, one Lua API bump;
   6. Book of Life and Death lasts 3 turns, epic, instead of a per-turn limit.
 - **Oath of Two Blades** was added by the owner the same day, for an earlier Knight Commander at a high price; its numbers are in `docs/factions/knight.md`.
