@@ -175,6 +175,12 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v71 (EFX-093): v70 plus ctx.sacrifice(slot) in on_choice of a cast (every own unit, as an
+// environment's decision: a cast has no source unit) and ctx.has_card(zone, id) in can_cast (the
+// owner's own hand or deck; only the owner sees its legal list, as deck_cards). Card data
+// special_by_tag (beside no_special_summon) lets a summon_card run by a card with that tag Triệu hồi
+// ĐB the monster; every other special summon still refuses it. Oath of Two Blades.
+
 // Lua API v70 (EFX-086): v69 plus the trap trigger opp_draw_effect (Khi đối thủ kích hoạt hiệu ứng
 // rút bài hoặc tìm bài): a set trap answers an opponent's chain link only when that link's effect line carries
 // the card-data label draws: true. can_trigger (optional) and on_trigger (required) are an opp_effect
@@ -768,10 +774,11 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	}))
 	ctx.RawSetString("has_card", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "has_card(zone, id)", 2)
-		if hook != hookTrapGate && ((hook != hookOptions && hook != hookChoice) || !api.Private()) {
+		if hook != hookTrapGate && hook != hookCastGate && ((hook != hookOptions && hook != hookChoice) || !api.Private()) {
 			// It reads hidden cards: only a private decision keeps its options from the opponent;
-			// a trap's can_trigger (v47) is the other exception, its owner alone sees the gate's answer.
-			L.RaiseError("has_card is only allowed in %s, or in %s or %s of a private decision, not in %s", hookTrapGate, hookOptions, hookChoice, shown)
+			// a trap's can_trigger (v47) and a cast gate (v71) are the exceptions, their owner alone
+			// sees the gate's answer.
+			L.RaiseError("has_card is only allowed in %s, %s, or in %s or %s of a private decision, not in %s", hookTrapGate, hookCastGate, hookOptions, hookChoice, shown)
 		}
 		zone := zoneArg(L, "has_card", 1)
 		id := stringArg(L, "has_card", 2, "id")
@@ -1424,8 +1431,8 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 	}))
 	ctx.RawSetString("sacrifice", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "sacrifice(slot)", 1)
-		if hook != hookChoice || trigger != cards.TriggerPerTurn {
-			L.RaiseError("sacrifice is only allowed in %s of a %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerPerTurn, shown, trigger)
+		if hook != hookChoice || (trigger != cards.TriggerPerTurn && trigger != cards.TriggerCast) {
+			L.RaiseError("sacrifice is only allowed in %s of a %s or %s effect, not in %s (trigger %s)", hookChoice, cards.TriggerPerTurn, cards.TriggerCast, shown, trigger)
 		}
 		slot := intArg(L, "sacrifice", 1, "slot", 0, maxSlot)
 		def, err := api.Sacrifice(slot)

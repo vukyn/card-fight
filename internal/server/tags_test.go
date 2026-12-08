@@ -18,7 +18,7 @@ func TestTagsRoute(t *testing.T) {
 	}
 	defer resp.Body.Close()
 	body, _ := io.ReadAll(resp.Body)
-	want := `[{"id":"offering","label":"Lễ vật","label_en":"Offering"},{"id":"kaiju","label":"Cự Thú","label_en":"Kaiju"}]`
+	want := `[{"id":"offering","label":"Lễ vật","label_en":"Offering"},{"id":"kaiju","label":"Cự Thú","label_en":"Kaiju"},{"id":"oath","label":"Lời thề","label_en":"Oath"}]`
 	if resp.StatusCode != 200 || string(body) != want+"\n" && string(body) != want {
 		t.Fatalf("status=%d body=%s", resp.StatusCode, body)
 	}

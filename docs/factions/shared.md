@@ -190,13 +190,13 @@ The whole list (10 cards):
 | Scavenge / Hôi Của | Goblin | BAS 74 | `EFX-092` |
 | Knight Chaplain / Tuyên Uý Hiệp Sĩ | Hiệp sĩ | BAS 75 | ✓ (`CRD-037`) |
 | Gleaning / Mót Lúa | — | BAS 76 | `EFX-092` |
-| Oath of Two Blades / Lời Thề Song Kiếm | Hiệp sĩ | BAS 77 | `EFX-093` |
+| Oath of Two Blades / Lời Thề Song Kiếm | Hiệp sĩ | BAS 77 | ✓ (`EFX-093`) |
 | Turtle Claw / Móng Thần Kim Quy | Lạc Hồng | MYT 115 | `EFX-092` |
 | Out of the Wolf's Belly / Thoát Khỏi Bụng Sói | Cổ Tích | MYT 116 | ✓ (`CRD-037`) |
 | Book of Life and Death / Sổ Sinh Tử | Tây Du | MYT 117 | `EFX-092` |
 
 - **Counts:** common 3, rare 5, epic 2, legendary 0; monsters 4, spells 6 (instant 5, continuous 1); no trap, environment, equip or token. By destination: graveyard → hand 5, → field 2, → deck 2, plus Oath of Two Blades (hand or field → graveyard, a summon from the hand or deck).
-- **Buildable today (3):** Goblin Shaman, Knight Chaplain, Out of the Wolf's Belly (`CRD-037`). **Wait on `EFX-092` (6):** Hatchery Keeper, Acorn Keeper, Scavenge, Turtle Claw, Book of Life and Death, Gleaning. **Wait on `EFX-093` (1):** Oath of Two Blades.
+- **Buildable today (3):** Goblin Shaman, Knight Chaplain, Out of the Wolf's Belly (`CRD-037`). **Wait on `EFX-092` (6):** Hatchery Keeper, Acorn Keeper, Scavenge, Turtle Claw, Book of Life and Death, Gleaning. **Shipped by `EFX-093` (1):** Oath of Two Blades.
 - **The four decks with no recycling card** each get one: `goblin` (Goblin Shaman, Scavenge), `fairy_tale_forest` (Out of the Wolf's Belly), `tay_du_pilgrims` (Book of Life and Death, Gleaning), `lac_hong_crossbow` (Turtle Claw, Gleaning).
 - **Owner decisions** (2026-12-08):
   1. graveyard → hand is wanted (`EFX-092`);

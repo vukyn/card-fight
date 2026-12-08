@@ -750,7 +750,7 @@ const (
 	hookGate                      // read-only: may only read its own unit's counters (Counter) and Attacked
 	hookAttack                    // read-only: returns the Khi tấn công modifier; may draw or summon nothing
 	hookCast                      // an instant spell's cast: may draw, summon tokens, heal, pay HP (PayHP) and offer
-	hookCastGate                  // read-only: may only read public counts (HandCount, OwnerHP, MaxHP) and the owner's own field (OwnField)
+	hookCastGate                  // read-only: may only read public counts (HandCount, OwnerHP, MaxHP) and the owner's own field (OwnField), plus its own deck (DeckCards) and hand or deck (HasCard, EFX-093)
 	hookTrap                      // read-only: a trap's answer to an attack; returns its modifier
 	hookTrapGate                  // read-only: whether a set trap may answer an attack
 	hookSummoned                  // a normal summon's trigger: may draw, summon tokens, heal, damage and offer
@@ -1352,8 +1352,8 @@ func (a effectAPI) sacrificeActivatingUnit() error {
 func (a effectAPI) Sacrifice(slot int) (int, error) {
 	g := a.g
 	switch {
-	case a.hook != hookChoice || a.trigger != TriggerPerTurn:
-		return 0, fmt.Errorf("%w: only allowed in on_choice of a per_turn effect", ErrBadSacrifice)
+	case a.hook != hookChoice || (a.trigger != TriggerPerTurn && a.trigger != TriggerCast):
+		return 0, fmt.Errorf("%w: only allowed in on_choice of a per_turn or cast effect", ErrBadSacrifice)
 	case g.over:
 		return 0, fmt.Errorf("%w: game over", ErrBadSacrifice)
 	case !validPlayer(a.owner) || slot < 0 || slot >= len(g.fields[a.owner]):
@@ -1656,7 +1656,8 @@ func (g *Game) equipped(p PlayerID, slot int) bool {
 func (a effectAPI) HasCard(zone Zone, id string) bool {
 	// Only a private decision's options are hidden from the opponent; a trap's gate (EFX-070) may
 	// also ask, since it only decides whether its owner's private window opens.
-	if !a.Private() && a.hook != hookTrapGate {
+	// A cast gate (EFX-093) may ask too, like deck_cards: only its owner sees the legal list.
+	if !a.Private() && a.hook != hookTrapGate && a.hook != hookCastGate {
 		return false
 	}
 	pile := a.pile(zone)

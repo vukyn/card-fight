@@ -222,11 +222,12 @@ func summonField(p PlayerID, c Card) PlayerID {
 }
 
 // specialSummonRefusal says why p may not Triệu hồi ĐB c, "" when it may (EFX-061): c cannot be
-// special-summoned at all, it needs a source card carrying its tag (source is nil for a trap or
-// summon_self, which never qualify), or it is one per field and p's field holds a copy.
+// special-summoned at all (unless its special_by_tag is on the source, EFX-093), it needs a source
+// card carrying its tag (source is nil for a trap or summon_self, which never qualify), or it is one
+// per field and p's field holds a copy.
 func (g *Game) specialSummonRefusal(p PlayerID, c Card, source *Card) string {
 	switch {
-	case c.NoSpecialSummon:
+	case c.NoSpecialSummon && (c.SpecialByTag == "" || source == nil || !slices.Contains(source.Tags, c.SpecialByTag)):
 		return "cannot be special-summoned"
 	case c.SummonByTag != "" && (source == nil || !slices.Contains(source.Tags, c.SummonByTag)):
 		return "enters only through a card tagged " + c.SummonByTag

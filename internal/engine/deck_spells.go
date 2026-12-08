@@ -22,7 +22,7 @@ type Tag struct {
 
 // Tags lists the card tags a deck filter may name (EFX-058). The tag is data on the card
 // (Card.Tags); this is the one place that says which ids exist.
-var Tags = []Tag{{"offering", "Lễ vật", "Offering"}, {"kaiju", "Cự Thú", "Kaiju"}}
+var Tags = []Tag{{"offering", "Lễ vật", "Offering"}, {"kaiju", "Cự Thú", "Kaiju"}, {"oath", "Lời thề", "Oath"}}
 
 // ValidTag reports whether id is a known card tag.
 func ValidTag(id string) bool {

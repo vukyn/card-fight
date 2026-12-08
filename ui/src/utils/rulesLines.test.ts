@@ -189,6 +189,11 @@ describe("rulesLines", () => {
 		expect(rulesLines(commander, KEYWORDS)).toEqual(['Hiến tế (1 "Elite Swordsman" + 1 "Dark Knight")', "Chỉ Triệu hồi thường"]);
 		expect(flagLines({ ...vanilla, no_special_summon: true }, undefined)).toEqual([{ id: "normal_summon", text: "Chỉ Triệu hồi thường" }]);
 		expect(hasRules({ ...vanilla, no_special_summon: true })).toBe(true);
+		// EFX-093: one tag's cards may still Special Summon it.
+		const oath = [{ id: "oath", label: "Lời thề", label_en: "Oath" }];
+		expect(flagLines({ ...vanilla, no_special_summon: true, special_by_tag: "oath" }, undefined, undefined, oath)).toEqual([
+			{ id: "normal_summon", text: "Chỉ Triệu hồi thường, hoặc Triệu hồi ĐB bằng lá Lời thề" },
+		]);
 		// RUL-021: a summon-to-opponent card names where it lands and who controls it.
 		expect(flagLines({ ...vanilla, no_special_summon: true, summon_to: "opponent" }, undefined)).toEqual([
 			{ id: "normal_summon", text: "Chỉ Triệu hồi thường lên sân đối thủ; đối thủ điều khiển" },
