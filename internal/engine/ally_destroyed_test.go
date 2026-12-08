@@ -138,18 +138,38 @@ func TestRetireSendsSpellToGraveyardWithoutDestroy(t *testing.T) {
 	}
 }
 
-// Retire works only in an ally_destroyed hook of a live zone.
+// Retire works in a live zone's ally_destroyed hook and, since Lua API v73 (EFX-094), its
+// turn_start hook; it is refused elsewhere (turn_end here).
 func TestRetireRefusedElsewhere(t *testing.T) {
+	g := setup(t)
+	var err error
+	f := &allyFake{}
+	f.onZoneEnd = func(api EffectAPI, _ PlayerID, _ Card, _ int) { err = api.Retire() }
+	g.effects = f
+	placeZone(g, 0, 0, zoneSpell("x", 0, TriggerTurnEnd))
+	g.raiseZoneHooks(0, TriggerTurnEnd)
+	g.settle()
+	if err == nil || g.spells[0][0] == nil {
+		t.Fatalf("Retire in on_turn_end: err %v, zone %+v", err, g.spells[0][0])
+	}
+}
+
+// EFX-094: a continuous spell's Đầu lượt may retire it (Eighty-One Tribulations reaching 9 Nạn).
+func TestRetireAtZoneTurnStart(t *testing.T) {
 	g := setup(t)
 	var err error
 	f := &allyFake{}
 	f.onZoneStart = func(api EffectAPI, _ PlayerID, _ Card, _ int) { err = api.Retire() }
 	g.effects = f
-	placeZone(g, 0, 0, zoneSpell("x", 0, TriggerTurnStart))
+	placeZone(g, 0, 1, zoneSpell("x", 0, TriggerTurnStart))
+	mark := len(g.Log())
 	g.raiseZoneHooks(0, TriggerTurnStart)
 	g.settle()
-	if err == nil || g.spells[0][0] == nil {
-		t.Fatalf("Retire in on_turn_start: err %v, zone %+v", err, g.spells[0][0])
+	if err != nil || g.spells[0][1] != nil || g.discard[0][len(g.discard[0])-1].ID != "x" {
+		t.Fatalf("Retire in on_turn_start: err %v, zone %+v", err, g.spells[0][1])
+	}
+	if ret := eventsOf(g.Log()[mark:], EvRetire); len(ret) != 1 || ret[0].Zone != "1" {
+		t.Fatalf("retire events = %+v", ret)
 	}
 }
 

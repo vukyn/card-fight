@@ -38,11 +38,16 @@ end`, cards.TriggerAllyDestroyed)
 	}
 }
 
-// ctx.retire works only in on_ally_destroyed; offer is not allowed there.
+// ctx.retire works only in on_ally_destroyed and (v73, EFX-094) a zone's on_turn_start; offer is not
+// allowed in on_ally_destroyed.
 func TestRetireAndOfferRules(t *testing.T) {
 	api := newZoneAPI(1)
-	if log := runZoneHook(t, "on_turn_start", "ctx.retire()", api); !strings.Contains(log, "retire") || slices.Contains(api.calls, "retire") {
+	if log := runZoneHook(t, "on_turn_start", "ctx.retire()", api); log != "" || !slices.Contains(api.calls, "retire") {
 		t.Fatalf("retire in on_turn_start: log %q calls %v", log, api.calls)
+	}
+	api = newZoneAPI(1)
+	if log := runZoneHook(t, "on_turn_end", "ctx.retire()", api); !strings.Contains(log, "retire") || slices.Contains(api.calls, "retire") {
+		t.Fatalf("retire in on_turn_end: log %q calls %v", log, api.calls)
 	}
 	r, l := loadTriggers(t, `function on_ally_destroyed(ctx) ctx.offer() end`, cards.TriggerAllyDestroyed)
 	r.OnAllyDestroyed(newZoneAPI(0), 0, probe, 0, wukongDestroyed)

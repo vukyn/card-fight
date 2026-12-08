@@ -184,6 +184,21 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `CRD-039`
+
+**Eighty-One Tribulations reworked: a journey that moves every turn and pays along the way.** Raised 2026-12-09 by the owner when `CRD-035` cut it from both Tây Du decks ("ghi nhận lại để tối ưu chứ ko phải lá chết luôn của phe"); design approved the same day ("A, duyệt, nâng lua api"), closed the same day. Spec: `docs/superpowers/specs/2026-12-09-tribulations-rework-design.md`.
+
+- **Why:** it needed 9 own Tây Du monsters destroyed to draw 3; the lessons saw 1 Nạn in g25 and 6 in g26 (`as-tay_du_pilgrims.md`: "low value … cast only into a spare slot"), so it never paid. It also listened to the same event as Book of Life and Death.
+- **Now** (MYT 69, epic continuous, never expires, same art): Đầu lượt: +1 Nạn; Khi quái của bạn bị phá: a Tây Du monster +1 Nạn; at 3 and at 6 Nạn draw 1; at 9 draw 2, then it goes to the graveyard (`retire`). It reaches 9 in at most 9 of its owner's turns, sooner for every Tây Du monster lost; 4 cards in all instead of 3 at the end. Both effect lines carry `draws: true`.
+- **Rejected:** option B (destroys only, draw 1 per 3): still dead when nothing of its owner dies.
+- **Engine:** `EFX-094` (Lua API v73): `ctx.retire()` and `effectAPI.Retire` accept a zone's `turn_start` hook too; still refused elsewhere (`turn_end`, gates), a second time, or after game over.
+- **Moved:** `tay_du_pilgrims` runs it again (×1, for Lucky Rummage: 24 cards, 2 faction-less); the agent prompt, `docs/mechanics.md`, `docs/HowToPlay.md` + `HowToPlayDialog`, the register in `docs/card-design.md`, `docs/factions/tay_du.md` (regenerated), the agent-text golden (card approved). Its `docs/card-watchlist.md` row is removed (fixed).
+- **Guards:** `TestEightyOneTribulationsData` (two triggers, both `draws`), `TestEightyOneTribulationsTurnStart` and `TestEightyOneTribulationsScript` (each step 1, 3, 4, 6, 9 at both hooks; other factions and tokens count nothing), `TestRetireAtZoneTurnStart`, `TestRetireRefusedElsewhere` (now `turn_end`), `TestRetireAndOfferRules`.
+
+## `EFX-094`
+
+**`ctx.retire()` at a continuous spell's Đầu lượt (Lua API v73).** Raised and closed 2026-12-09 with `CRD-039` (owner: "nâng lua api"). `Retire` used to accept only the `ally_destroyed` hook, so a counter reaching its end at Đầu lượt could not send its spell away. Now `trigger` `ally_destroyed` or `turn_start`, the zone still live; the sandbox raises with "retire is only allowed in a continuous spell's on_ally_destroyed or on_turn_start". The event stays `retire` (no destroy event). Guards: `TestRetireAtZoneTurnStart`, `TestRetireRefusedElsewhere`, `TestRetireAndOfferRules`.
+
 ## `CRD-035`
 
 **The 13 shipped decks rebuilt thinner: 24-25 cards, at most 3 faction-less, each with a recycling card.** Raised 2026-12-07 by the owner with `RUL-033` ("build lại deck … deck mỏng thì dễ lấy chủ lực lên hơn, ko cần nhiều đánh thuê"), closed 2026-12-09. Spec with every list: `docs/superpowers/specs/2026-12-09-thin-decks-design.md`.

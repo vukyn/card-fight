@@ -370,8 +370,9 @@ var ErrBadRetire = errors.New("bad retire")
 
 func (a effectAPI) Retire() error {
 	g := a.g
-	if g.over || a.trigger != TriggerAllyDestroyed || !a.zone.live(g) {
-		return fmt.Errorf("%w: only a continuous spell's ally_destroyed hook, while it is in its zone", ErrBadRetire)
+	// EFX-094: a zone's Đầu lượt may retire it too (Eighty-One Tribulations' ninth Nạn).
+	if g.over || (a.trigger != TriggerAllyDestroyed && a.trigger != TriggerTurnStart) || !a.zone.live(g) {
+		return fmt.Errorf("%w: only a continuous spell's ally_destroyed or turn_start hook, while it is in its zone", ErrBadRetire)
 	}
 	p, z := a.zone.owner, a.zone.zone
 	c := g.spells[p][z].Card

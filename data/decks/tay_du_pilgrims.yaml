@@ -1,8 +1,9 @@
 # Phe Tây Du, Thầy trò thỉnh kinh (CRD-026): Tang Sanzang (0/4, Khiêu khích) draws the attacks and gives
 # Sun Wukong, Zhu Bajie and Sha Wujing +2 ATK; White Dragon Horse needs him on the field. Golden Headband
 # weakens the best attacker; Ruyi Jingu Bang and Peach of Immortality pay off on Wukong. Book of Life and
-# Death returns the fallen to the hand, Gleaning shuffles them back. Slime is sacrifice fodder.
-# CRD-035 (2026-12-09): 24 cards, the core at 2-3 copies, 3 faction-less.
+# Death returns the fallen to the hand, Gleaning shuffles them back. Slime is sacrifice fodder. Eighty-One
+# Tribulations (reworked CRD-039) draws along the journey; it took Lucky Rummage's slot.
+# CRD-035 (2026-12-09): 24 cards, the core at 2-3 copies, 2 faction-less.
 name: Tây Du · Thầy Trò Thỉnh Kinh
 cards:
   - { id: tang_sanzang, count: 3 }
@@ -16,8 +17,8 @@ cards:
   - { id: peach_of_immortality, count: 2 }
   - { id: seventy_two_transformations, count: 1 }
   - { id: flower_fruit_mountain, count: 1 }
+  - { id: eighty_one_tribulations, count: 1 }
   - { id: book_of_life_and_death, count: 1 }
   # mercenaries
   - { id: gleaning, count: 1 }
   - { id: slime, count: 1 }
-  - { id: lucky_rummage, count: 1 }

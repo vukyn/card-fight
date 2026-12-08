@@ -274,7 +274,7 @@ import (
 // (battle, effect, Tự huỷ; never a sacrifice, a recall or a save), after that unit's Bị phá / Xuống
 // mộ. Its ctx is on_turn_end's on the zone (draw, summon_token, add_counter on the zone, heal,
 // damage, getters; no offer) with ctx.event.destroyed = {slot, id, name, faction} (faction "" for a
-// token). ctx.retire() (no argument, only there) sends the spell to its owner's graveyard with a
+// token). ctx.retire() (no argument, only there and, v73 EFX-094, in a zone's on_turn_start) sends the spell to its owner's graveyard with a
 // public retire event and no destroy event; a second call is a script error. Zone counter kind
 // tribulation (max 9).
 
@@ -436,11 +436,11 @@ func newCtx(L *lua.LState, lib library, hook, trigger string, api engine.EffectA
 		ctx.RawSetString("zone", lua.LNumber(zone))
 	}
 	// ctx.retire (EFX-069): the spell leaves its zone for the graveyard, no destroy event; only in its
-	// on_ally_destroyed.
+	// on_ally_destroyed and (v73, EFX-094) its zone on_turn_start.
 	ctx.RawSetString("retire", L.NewFunction(func(L *lua.LState) int {
 		argCount(L, "retire()", 0)
-		if !inZone || trigger != cards.TriggerAllyDestroyed {
-			L.RaiseError("retire is only allowed in a continuous spell's %s, not in %s", hookAllyDestroyed, shown)
+		if !inZone || (trigger != cards.TriggerAllyDestroyed && trigger != cards.TriggerTurnStart) {
+			L.RaiseError("retire is only allowed in a continuous spell's %s or on_turn_start, not in %s", hookAllyDestroyed, shown)
 		}
 		if err := api.Retire(); err != nil {
 			L.RaiseError("retire: %v", err)

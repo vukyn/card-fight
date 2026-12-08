@@ -1460,15 +1460,19 @@ cards:
     spell: continuous
     rarity: epic
     faction: tay_du
-    text: "Không hết hạn."
-    text_en: "Never expires."
+    text: "Không hết hạn. Đủ 3 Nạn, đủ 6 Nạn: rút 1 lá. Đủ 9 Nạn: rút 2 lá, rồi phép này vào mộ (thỉnh được kinh)."
+    text_en: "Never expires. At 3 and at 6 Tribulation: draw 1 card. At 9 Tribulation: draw 2 cards, then this card goes to the graveyard."
     effects:
       script: eighty_one_tribulations.lua
       list:
+        - trigger: turn_start
+          draws: true
+          text: "+1 Nạn."
+          text_en: "+1 Tribulation."
         - trigger: ally_destroyed
           draws: true
-          text: "nếu đó là quái Phe Tây Du: +1 Nạn. Đủ 9 Nạn: rút 3 lá, rồi phép này vào mộ."
-          text_en: "if it is a Journey West monster: +1 Tribulation. At 9 Tribulation: draw 3 cards, then this card goes to the graveyard."
+          text: "nếu đó là quái Phe Tây Du: +1 Nạn."
+          text_en: "if it is a Journey West monster: +1 Tribulation."
     printings:
       - style: normal
         image: eighty_one_tribulations.webp

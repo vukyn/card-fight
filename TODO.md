@@ -119,6 +119,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-091` | done | An `ally_battle_destroyed` trap may return `damage = 1..9` (Lua API v66); Backfire ships (MYT 109: 3 damage when your monster is destroyed in battle), with art, closed 2026-12-07; unmeasured in play |
 | `EFX-092` | done | `ctx.grave_to_hand(id)` (graveyard → hand, spells included; `grave_cards{kind}` with `count`), `ctx.grave_to_deck` in a cast, Lua API v72, closed 2026-12-08: six recycling cards (BAS 12, 24, 40, 75; MYT 37, 70), BAS and MYT renumbered (Oath of Two Blades, `EFX-093`, moved BAS 77 -> 51 under the same rule) |
 | `EFX-093` | done | Card data `special_by_tag` (beside `no_special_summon`) lets a `summon_card` run by a card with that tag Special Summon the monster; `ctx.sacrifice` in a cast choice and `ctx.has_card` in `can_cast` (Lua API v71); tag `oath`; Oath of Two Blades ships (BAS 77, now 51: `EFX-092` renumbering), Knight Commander gains `special_by_tag: oath` |
+| `EFX-094` | done | `ctx.retire()` also in a continuous spell's zone `on_turn_start` (Lua API v73), for Eighty-One Tribulations' ninth Nạn at Đầu lượt (`CRD-039`); closed 2026-12-09 |
 | `RUL-001` | done | Enforce the 5-card hand limit |
 | `RUL-002` | done | Umbrella "grow the rule set", closed 2026-11-26: every rule got its own code (`RUL-003`..`RUL-012`) |
 | `CRD-001` | refused | Tool converting `cards.cdb` (YGOPro's Yu-Gi-Oh database) to YAML — refused: the game has its own cards, rules and Lua effects |
@@ -170,7 +171,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-036` | open | Stall / wall decks have no answer to burn and pings (Battle Mage, Nightmare Room: a ping for 3); nothing designed |
 | `CRD-037` | done | Goblin Shaman (BAS 25), Knight Chaplain (BAS 53) and Out of the Wolf's Belly (MYT 92) shipped on the engine as it was, with art, closed 2026-12-09; Goblin Rally's id list gained the Shaman |
 | `CRD-038` | open | Measure the 13 thinner decks of `CRD-035` (about 10 games each, one pilot, the `CRD-030` method) |
-| `CRD-039` | open | Rework Eighty-One Tribulations (dead in play, no deck runs it since `CRD-035`) |
+| `CRD-039` | done | Eighty-One Tribulations reworked, closed 2026-12-09: +1 Nạn at Đầu lượt and per own Tây Du monster destroyed, draw 1 at 3 and 6, draw 2 at 9 then retire (was 9 deaths, draw 3); back in `tay_du_pilgrims` for Lucky Rummage |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -341,11 +342,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **To do:** the `CRD-030` method per changed deck: about 10 games, one pilot (Claude), win rate read from `agent/lessons/games.md` against the deck's record before 2026-12-09; a deck under 35% gets a list change (watch `docs/card-watchlist.md`), the rest keep their lists.
       ⚠️ Games before 2026-12-09 were played with the 30-card lists: do not count them as the new decks'.
       → `agent/lessons/games.md`, `data/decks/*.yaml`, `docs/card-watchlist.md`.
-
-- [ ] `CRD-039` **Eighty-One Tribulations is dead in play and no deck runs it.**
-      Raised 2026-12-09 by the owner when `CRD-035` cut it from `tay_du_pilgrims` and `tay_du_demons`: "ghi nhận lại để tối ưu chứ ko phải lá chết luôn của phe". It needs 9 own Tây Du monsters destroyed to draw 3; the lessons saw 1 counter in g25 and 6 in g26 (`docs/card-watchlist.md`).
-      **To do:** rework it with the `card-design` skill (register check), e.g. a smaller threshold with a smaller reward or a counter on any own monster destroyed; then put it back in a Tây Du deck and measure.
-      → `data/cards/myt.yaml`, `data/cards/effects/eighty_one_tribulations.lua`, `docs/card-watchlist.md`.
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.

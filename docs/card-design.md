@@ -181,7 +181,7 @@ should not copy it.
 | continuous, scripted, zone counters (Bolt max 5): +1 at turn start, Mỗi lượt deals damage equal to them then resets to 1, enters with 1, one per field, never expires | Divine Crossbow / Nỏ Thần | Lạc Hồng | shipped (`EFX-062`, MYT 13) |
 | a monster that adds a counter to a named spell (Mỗi lượt +1 Bolt); a monster that boosts that spell's damage (+2) and summons the first when destroyed | Golden Turtle / Thần Kim Quy; An Duong Vuong / An Dương Vương | Lạc Hồng | shipped (`EFX-062`, MYT 14-15) |
 | continuous, scripted, Elixir (max 3): +1 at the End, Mỗi lượt spends 1 (in cost) for 3 HP or +2 ATK this turn, lasts 3 turns | Alchemy Furnace / Lò Luyện Đan | Tây Du | shipped (`EFX-062`, MYT 64) |
-| continuous, scripted, trigger Khi quái của bạn bị phá (`ally_destroyed`): +1 Nạn (Tribulation, max 9) per own Tây Du monster destroyed; at 9 draw 3 and retire to the graveyard (`ctx.retire`, no destroy event); never expires | Eighty-One Tribulations / 81 Kiếp Nạn | Tây Du | shipped (`EFX-069`, MYT 69) |
+| continuous, scripted, a journey counter: +1 Nạn (Tribulation, max 9) at its owner's Đầu lượt (`turn_start`) and per own Tây Du monster destroyed (`ally_destroyed`); draw 1 at 3 and at 6, draw 2 at 9 and retire to the graveyard (`ctx.retire`, no destroy event; at Đầu lượt since `EFX-094`); never expires | Eighty-One Tribulations / 81 Kiếp Nạn | Tây Du | shipped (`EFX-069`, MYT 69; reworked `CRD-039`: was 9 deaths only, draw 3 at the end, dead in play) |
 | continuous, 3 turns: when your faction monster is destroyed, it goes from the graveyard to your hand (`on_ally_destroyed`, `ctx.grave_to_hand`) | Book of Life and Death / Sổ Sinh Tử | Tây Du | shipped (`EFX-092`, MYT 70) |
 
 ### Instant spells
