@@ -209,3 +209,20 @@ func TestAllyDestroyedOwnerIsHome(t *testing.T) {
 		t.Fatalf("calls %+v", f2.calls)
 	}
 }
+
+// A created card destroyed on the field reports no faction to ally_destroyed, so a script that
+// matches the faction never mistakes it for a real copy in the graveyard.
+func TestAllyDestroyedCreatedCardNoFaction(t *testing.T) {
+	g := setup(t)
+	f := &allyFake{}
+	g.effects = f
+	placeZone(g, 0, 0, tribulations())
+	made := monk("copy")
+	made.Card.Created = true
+	g.setField(0, made)
+	g.destroy(0, 0)
+	g.settle()
+	if len(f.calls) != 1 || f.calls[0].Faction != "" {
+		t.Fatalf("calls %+v", f.calls)
+	}
+}

@@ -243,7 +243,7 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
 - `can_trigger` returns a boolean; an error or non-boolean counts as false (logged, rate-limited); no gate = true.
 - An invalid `on_trigger` result (bad shape, unknown key, invalid combination) or an error is logged and counts as
   `{}`; the trap is still spent. A negated trap applies none of its result.
-- `ctx.event` per trigger (public data; slots 0-based; `faction` `""` for a token or a card without one):
+- `ctx.event` per trigger (public data; slots 0-based; `faction` `""` for a token, a created card or a card without one):
   - `attacked`: `{attacker = {slot, id, name, faction, atk, flying}, target = {slot, id, name, faction} or nil}`.
     `atk` = effective ATK; `target` nil for a direct attack; `flying` (boolean) only on the attacker side.
   - `opp_summon`: `{ summoned = {slot, id, name, faction, atk} }`.
@@ -471,10 +471,10 @@ Allowed in every hook unless noted.
   inserts it at a random hand position (`g.rng.IntN(len(hand)+1)`). Emits public `grave_to_hand` {player, card,
   hand_idx}: both seats see the card, `hand_idx` only the owner (`ViewEvents`). Allowed in `on_cast` of an instant
   spell (its own resolution), in `on_choice` with `ctx.trigger` `cast`, `destroyed`, `graveyard`, `summoned` or
-  `per_turn`, and in a continuous spell's `on_ally_destroyed`; a script error elsewhere. A missing card or wrong kind
-  is a script error and nothing moves (`ErrBadDeckMove`). **Not a draw**: no `draws` label, and Hush Crow's `deck_lock`
-  does not block it (it is not a deck move). Cards: Turtle Claw, Gleaning and the other `EFX-092` recyclers
-  (`CRD-034`); Book of Life and Death is a continuous spell and has no cast gate.
+  `per_turn`, and in a continuous spell's `on_ally_destroyed`; a script error elsewhere. A missing card, or a token or
+  created card (there is no kind restriction otherwise), is a script error and nothing moves (`ErrBadDeckMove`). **Not a draw**: no `draws` label, and Hush Crow's `deck_lock`
+  does not block it (it is not a deck move). Cards: Hatchery Keeper, Acorn Keeper, Scavenge, Turtle Claw and Book of Life and Death
+  (`CRD-034`; Gleaning uses `grave_to_deck` in a cast, not this); Book of Life and Death is a continuous spell and has no cast gate.
 - `ctx.discard(id)`: one string; only `on_choice` with `ctx.trigger == "cast"`. Discards that hand card through
   `toGraveyard`, emits `discard`; its Xuống mộ runs.
 - `ctx.discard_hand(player)` (v62, `EFX-087`): player 0/1; only an instant spell's `on_cast` (a script error elsewhere).

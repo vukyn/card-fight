@@ -361,7 +361,7 @@ The engine's rules, one section per mechanic, as built. Item codes (`EFX-061`) p
 
 ## Graveyard to hand
 
-`EFX-092`, Lua API v72 (`Game.graveToHand`, `internal/engine/deck_spells.go`; hook details in `docs/lua-api.md`). `ctx.grave_to_hand(id)` moves a card from its owner's graveyard into their hand at a random position. It is public like a search: the `grave_to_hand` event names the card to both seats, `hand_idx` reaches the owner only. It is **not a draw** (no `draws` label, so Hush Crow's `deck_lock` does not block it); the deck is untouched and nothing shuffles. Any non-token, non-created card may come back; the oldest copy, except in `on_ally_destroyed`, which takes the newest. Six cards use it (`CRD-034`).
+`EFX-092`, Lua API v72 (`Game.graveToHand`, `internal/engine/deck_spells.go`; hook details in `docs/lua-api.md`). `ctx.grave_to_hand(id)` moves a card from its owner's graveyard into their hand at a random position. It is public like a search: the `grave_to_hand` event names the card to both seats, `hand_idx` reaches the owner only. It is **not a draw** (no `draws` label, so Hush Crow's `deck_lock` does not block it); the deck is untouched and nothing shuffles. Any non-token, non-created card may come back; the oldest copy, except in `on_ally_destroyed`, which takes the newest. Five cards use it: Hatchery Keeper, Acorn Keeper, Scavenge, Turtle Claw and Book of Life and Death (`CRD-034`); Gleaning uses `grave_to_deck` in a cast.
 
 ## Fortune Reading
 

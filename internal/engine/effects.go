@@ -163,14 +163,14 @@ type EffectAPI interface {
 	MillOpponent(n int) (int, error)
 	// GraveToDeck shuffles the oldest monster with id from the owner's graveyard into their deck
 	// (EFX-066): a public grave_to_deck event, then shuffle. Only in on_choice of a per_turn
-	// decision; a missing card, a non-monster or any other hook moves nothing and is an error
+	// or cast decision; a missing card, a non-monster or any other hook moves nothing and is an error
 	// (ErrBadDeckMove). After game over it does nothing.
 	GraveToDeck(id string) error
 	// GraveToHand moves the oldest card with id from the owner's graveyard into their hand at a
 	// random position (EFX-092; the newest copy under ally_destroyed): a public grave_to_hand event
 	// whose hand_idx only the owner keeps. A monster, spell or trap qualifies, never a token or a
-	// created card. Only in on_choice of a cast, destroyed, graveyard, summoned or per_turn decision,
-	// or in ally_destroyed; a missing card or any other hook moves nothing and is an error
+	// created card. Only in an instant's on_cast, in on_choice of a cast, destroyed, graveyard, summoned
+	// or per_turn decision, or in ally_destroyed; a missing card or any other hook moves nothing and is an error
 	// (ErrBadDeckMove). A deck_lock does not stop it. After game over it does nothing.
 	GraveToHand(id string) error
 	// Recall sends the unit of player in slot back to its owner's hand or deck (Thu hồi, EFX-060):
