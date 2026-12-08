@@ -10,7 +10,7 @@ import (
 	lua "github.com/yuin/gopher-lua"
 )
 
-// EFX-091: damage in an ally_battle_destroyed trap result (Lua API v66); Backfire (MYT 109).
+// EFX-091: damage in an ally_battle_destroyed trap result (Lua API v66); Backfire (MYT 111).
 
 func TestBattleDestroyResultDamage(t *testing.T) {
 	L := lua.NewState()
@@ -41,7 +41,7 @@ func TestBackfireData(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, m := pool["backfire"], meta["backfire"]
-	if c.Name != "Backfire" || m.NameVI != "Phản Hoả" || m.Series.Code != "MYT" || m.No != 109 || m.Rarity != "rare" || c.Faction != "" || !c.IsTrap() {
+	if c.Name != "Backfire" || m.NameVI != "Phản Hoả" || m.Series.Code != "MYT" || m.No != 111 || m.Rarity != "rare" || c.Faction != "" || !c.IsTrap() {
 		t.Fatalf("identity %+v meta %+v", c, m)
 	}
 	want := []engine.Effect{{Trigger: cards.TriggerAllyBattleDestroyed, Text: "deal 3 damage to your opponent."}}

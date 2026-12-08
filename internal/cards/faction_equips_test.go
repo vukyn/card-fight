@@ -39,6 +39,6 @@ func TestDragonScaleArmorLoaded(t *testing.T) {
 
 func TestGoblinAxeLoaded(t *testing.T) {
 	shippedEquip(t, "goblin_axe", "Goblin Axe", "Rìu Goblin", "common",
-		"Equip only to a Goblin monster. The equipped monster gets +2 ATK for each other Goblin monster on your field (max +4).", 19,
+		"Equip only to a Goblin monster. The equipped monster gets +2 ATK for each other Goblin monster on your field (max +4).", 20,
 		engine.EquipStats{Faction: "goblin", PerAlly: &engine.EquipPerAlly{Faction: "goblin", ATK: 2, Max: 4}})
 }

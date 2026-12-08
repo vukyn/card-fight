@@ -10,8 +10,8 @@ import (
 	"github.com/vukyn/card-fight/internal/engine/enginetest"
 )
 
-// EFX-062: Divine Crossbow, Golden Turtle, An Duong Vuong (MYT 39-41, Phe Lạc Hồng) and Alchemy
-// Furnace (MYT 42, Phe Tây Du), the first continuous spells with scripts and counters, run through
+// EFX-062: Divine Crossbow, Golden Turtle, An Duong Vuong (MYT 13-15, Phe Lạc Hồng) and Alchemy
+// Furnace (MYT 64, Phe Tây Du), the first continuous spells with scripts and counters, run through
 // the real scripts.
 
 var (
@@ -43,7 +43,7 @@ func TestSpellCounterCardsTextMatchesData(t *testing.T) {
 			{cards.TriggerOnField, "Nỏ Thần gây thêm 2 sát thương.", "Divine Crossbow deals 2 more damage."},
 			{cards.TriggerDestroyed, "Triệu hồi ĐB Thần Kim Quy từ deck.", "Special Summon Golden Turtle from the deck."},
 		}, []string{"normal", "foil", "fullart"}},
-		{"alchemy_furnace", "Alchemy Furnace", "Lò Luyện Đan", "epic", "tay_du", 63, []effect{
+		{"alchemy_furnace", "Alchemy Furnace", "Lò Luyện Đan", "epic", "tay_du", 64, []effect{
 			{cards.TriggerTurnEnd, "+1 Kim Đan (tối đa 3).", "+1 Elixir (up to 3)."},
 			{cards.TriggerPerTurn, "Dùng 1 Kim Đan: hồi 3 HP hoặc +2 ATK cho 1 quái đến hết lượt.", "Spend 1 Elixir: heal 3 HP or give 1 monster +2 ATK until end of turn."},
 		}, []string{"normal", "foil", "fullart"}},

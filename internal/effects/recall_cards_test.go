@@ -9,7 +9,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// EFX-060 / EFX-073: Princess Iron Fan (MYT 36) and Purple-Gold Gourd (MYT 37), the first cards that
+// EFX-060 / EFX-073: Princess Iron Fan (MYT 61) and Purple-Gold Gourd (MYT 62), the first cards that
 // Thu hồi on purpose, run through the real scripts.
 
 func TestRecallCardsTextMatchesData(t *testing.T) {
@@ -25,10 +25,10 @@ func TestRecallCardsTextMatchesData(t *testing.T) {
 		styles                                    []string
 	}{
 		{"princess_iron_fan", "Princess Iron Fan", "Thiết Phiến Công Chúa", "rare", cards.TriggerPerTurn,
-			"Thu hồi 1 quái đối thủ (Quạt Ba Tiêu).", "Recall 1 opponent monster (Banana Leaf Fan).", 60, false, []string{"normal", "foil"}},
+			"Thu hồi 1 quái đối thủ (Quạt Ba Tiêu).", "Recall 1 opponent monster (Banana Leaf Fan).", 61, false, []string{"normal", "foil"}},
 		{"purple_gold_gourd", "Purple-Gold Gourd", "Bình Hồ Lô", "epic", cards.TriggerAttacked,
 			"Thu hồi quái tấn công về deck của chủ nó. Có Kim Giác Ngân Giác trên sân: rút 1 lá.",
-			"Recall the attacking monster to its owner's deck. If you have Golden & Silver Horn Kings on the field: draw 1 card.", 61, true,
+			"Recall the attacking monster to its owner's deck. If you have Golden & Silver Horn Kings on the field: draw 1 card.", 62, true,
 			[]string{"normal", "foil", "fullart"}},
 	}
 	for _, w := range cases {

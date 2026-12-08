@@ -10,7 +10,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// EFX-078, EFX-079: Omen Comet (MYT 112, Từ tay), Falling Stars (MYT 113, Bẫy) and the Star Shard token.
+// EFX-078, EFX-079: Omen Comet (MYT 114, Từ tay), Falling Stars (MYT 115, Bẫy) and the Star Shard token.
 
 func TestThirdSummonCardsData(t *testing.T) {
 	_, meta, tokens, err := cards.LoadPool("../../data/cards")
@@ -19,14 +19,14 @@ func TestThirdSummonCardsData(t *testing.T) {
 	}
 	pool, r := loadReal(t)
 	c, m := pool["omen_comet"], meta["omen_comet"]
-	if c.Name != "Omen Comet" || m.NameVI != "Sao Chổi Điềm Dữ" || m.No != 112 || m.Rarity != "epic" || c.Faction != "" || c.ATK != 6 || c.DEF != 2 || !c.SpecialOnly || !r.Handles("omen_comet") {
+	if c.Name != "Omen Comet" || m.NameVI != "Sao Chổi Điềm Dữ" || m.No != 114 || m.Rarity != "epic" || c.Faction != "" || c.ATK != 6 || c.DEF != 2 || !c.SpecialOnly || !r.Handles("omen_comet") {
 		t.Fatalf("omen_comet %+v meta %+v", c, m)
 	}
 	if len(c.Effects) != 1 || c.Effects[0].Trigger != cards.TriggerFromHand || len(m.Printings) != 2 {
 		t.Fatalf("omen_comet effects %+v printings %d", c.Effects, len(m.Printings))
 	}
 	f, fm := pool["falling_stars"], meta["falling_stars"]
-	if f.Name != "Falling Stars" || fm.NameVI != "Mưa Sao Băng" || fm.No != 113 || fm.Rarity != "rare" || f.Faction != "" || !f.IsTrap() || !r.Handles("falling_stars") {
+	if f.Name != "Falling Stars" || fm.NameVI != "Mưa Sao Băng" || fm.No != 115 || fm.Rarity != "rare" || f.Faction != "" || !f.IsTrap() || !r.Handles("falling_stars") {
 		t.Fatalf("falling_stars %+v meta %+v", f, fm)
 	}
 	if len(f.Effects) != 1 || f.Effects[0].Trigger != cards.TriggerOppThirdSummon || f.Effects[0].Text != "destroy every monster your opponent summoned this turn." || len(fm.Printings) != 2 {

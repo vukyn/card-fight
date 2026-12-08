@@ -9,7 +9,7 @@ import (
 )
 
 // EFX-081: a step the opponent decides (ctx.offer{ decider = "opponent" }, Lua API v67) ships
-// Scales of Fate (MYT 110).
+// Scales of Fate (MYT 112).
 
 func TestScalesOfFateData(t *testing.T) {
 	_, meta, _, err := cards.LoadPool("../../data/cards")
@@ -18,7 +18,7 @@ func TestScalesOfFateData(t *testing.T) {
 	}
 	pool, r := loadReal(t)
 	c, m := pool["scales_of_fate"], meta["scales_of_fate"]
-	if c.Name != "Scales of Fate" || m.NameVI != "Cán Cân Định Mệnh" || m.Series.Code != "MYT" || m.No != 110 || m.Rarity != "epic" ||
+	if c.Name != "Scales of Fate" || m.NameVI != "Cán Cân Định Mệnh" || m.Series.Code != "MYT" || m.No != 112 || m.Rarity != "epic" ||
 		c.Faction != "" || !r.Handles("scales_of_fate") || !c.IsSpell() || c.Spell != engine.SpellInstant {
 		t.Fatalf("identity %+v meta %+v", c, m)
 	}

@@ -11,7 +11,7 @@ import (
 )
 
 // EFX-086: the opp_draw_effect trap trigger and opp_mill in a chain result (Lua API v70); Bottomless
-// Well (MYT 114).
+// Well (MYT 116).
 
 var drawTrapProbe = engine.Card{ID: "probe", Name: "Probe Trap", Type: engine.CardTypeTrap, Effects: []engine.Effect{{Trigger: cards.TriggerOppDrawEffect}}}
 
@@ -70,7 +70,7 @@ func TestBottomlessWellData(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, m := pool["bottomless_well"], meta["bottomless_well"]
-	if c.Name != "Bottomless Well" || m.NameVI != "Giếng Không Đáy" || m.Series.Code != "MYT" || m.No != 114 || m.Rarity != "rare" || c.Faction != "" || !c.IsTrap() {
+	if c.Name != "Bottomless Well" || m.NameVI != "Giếng Không Đáy" || m.Series.Code != "MYT" || m.No != 116 || m.Rarity != "rare" || c.Faction != "" || !c.IsTrap() {
 		t.Fatalf("identity %+v meta %+v", c, m)
 	}
 	want := []engine.Effect{{Trigger: cards.TriggerOppDrawEffect, Text: "your opponent sends the top 3 cards of their deck to the graveyard."}}

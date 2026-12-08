@@ -74,7 +74,7 @@ func TestLuckyRummageTextMatchesData(t *testing.T) {
 	if !slices.Equal(c.Effects, want) || !r.Handles("lucky_rummage") || !c.IsSpell() || c.Spell != engine.SpellInstant {
 		t.Fatalf("lucky_rummage %+v handled %v", c, r.Handles("lucky_rummage"))
 	}
-	if c.Name != "Lucky Rummage" || meta["lucky_rummage"].No != 53 || meta["lucky_rummage"].Rarity != "common" {
+	if c.Name != "Lucky Rummage" || meta["lucky_rummage"].No != 56 || meta["lucky_rummage"].Rarity != "common" {
 		t.Fatalf("name %q meta %+v", c.Name, meta["lucky_rummage"])
 	}
 }

@@ -26,8 +26,8 @@ func TestWardCardsTextMatchesData(t *testing.T) {
 		id, name, vi, text, textEN string
 		no                         int
 	}{
-		{"guardian_veil", "Guardian Veil", "Màn Chắn Thiêng", "This turn, your monsters cannot be destroyed.", "This turn, your monsters cannot be destroyed.", 64},
-		{"warding_charm", "Warding Charm", "Bùa Hộ Thân", "This turn, you take no damage.", "This turn, you take no damage.", 65},
+		{"guardian_veil", "Guardian Veil", "Màn Chắn Thiêng", "This turn, your monsters cannot be destroyed.", "This turn, your monsters cannot be destroyed.", 67},
+		{"warding_charm", "Warding Charm", "Bùa Hộ Thân", "This turn, you take no damage.", "This turn, you take no damage.", 68},
 	} {
 		c, m := pool[tc.id], meta[tc.id]
 		if c.Name != tc.name || m.NameVI != tc.vi || m.No != tc.no || m.Rarity != "rare" || c.Faction != "" || !c.IsTrap() || !r.Handles(tc.id) {

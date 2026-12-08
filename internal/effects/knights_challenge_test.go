@@ -16,7 +16,7 @@ func TestKnightsChallengeData(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, m := pool["knights_challenge"], meta["knights_challenge"]
-	if c.Name != "Knight's Challenge" || m.NameVI != "Lời Thách Đấu" || m.No != 46 || m.Rarity != "rare" || c.Faction != "knight" || !c.IsTrap() {
+	if c.Name != "Knight's Challenge" || m.NameVI != "Lời Thách Đấu" || m.No != 49 || m.Rarity != "rare" || c.Faction != "knight" || !c.IsTrap() {
 		t.Errorf("identity: %q %q no %d %q %q trap %v", c.Name, m.NameVI, m.No, m.Rarity, c.Faction, c.IsTrap())
 	}
 	want := []engine.Effect{{Trigger: cards.TriggerAttacked, Text: "choose 1 of your other Knight monsters as the new target of that attack (even when the opponent attacks directly)."}}

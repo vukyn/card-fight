@@ -10,7 +10,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// EFX-084: ctx.mill_opp(n) (Lua API v65); Bookworm, Hungry Ghost, Whirlpool (MYT 106-108); a continuous
+// EFX-084: ctx.mill_opp(n) (Lua API v65); Bookworm, Hungry Ghost, Whirlpool (MYT 108-110); a continuous
 // spell's opp_turn_start.
 
 func TestMillOppSandbox(t *testing.T) {
@@ -44,9 +44,9 @@ func TestMillCardsData(t *testing.T) {
 		id, name, vi, rarity, trigger string
 		no                            int
 	}{
-		{"bookworm", "Bookworm", "Mọt Sách", "common", "summoned", 106},
-		{"hungry_ghost", "Hungry Ghost", "Ma Đói", "rare", "per_turn", 107},
-		{"whirlpool", "Whirlpool", "Xoáy Nước", "rare", "opp_turn_start", 108},
+		{"bookworm", "Bookworm", "Mọt Sách", "common", "summoned", 108},
+		{"hungry_ghost", "Hungry Ghost", "Ma Đói", "rare", "per_turn", 109},
+		{"whirlpool", "Whirlpool", "Xoáy Nước", "rare", "opp_turn_start", 110},
 	}
 	for _, w := range cases {
 		c, m := pool[w.id], meta[w.id]

@@ -127,7 +127,7 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
   through the damage path (`damage` event with the source card, `hp_zero`, game over; a damage ward stops it). Not a
   cost. Returns the HP lost in total (v68, `EFX-089`: any Nightmare Room extra included). Anywhere else `lose_hp` is a script error. Engine
   `engine.ControllerTurnStartEffects{OnControllerTurnStart}`, `EffectAPI.LoseHP`.
-- Card: Molten Giant (`molten_giant`, BAS 67): `ctx.lose_hp(2)`.
+- Card: Molten Giant (`molten_giant`, BAS 70): `ctx.lose_hp(2)`.
 
 ### on_activate and can_activate (`per_turn`, `from_graveyard`)
 
@@ -742,7 +742,7 @@ spent. A negated trap applies nothing.
 - `tag_limit: <tag>` on a monster (`EFX-076`; must be one of its `tags`): a field that holds a unit with that tag
   refuses the card, in every placement that checks `one_per_field` (`fieldRefuses`); a foreign unit counts for its
   controller's field; a `summon_opp` checks after its sacrifices. `summon_free: {opp_tag}` on a monster: the
-  `summon_free` action (`docs/mechanics.md`). Card: River Serpent (`river_serpent`, MYT 95).
+  `summon_free` action (`docs/mechanics.md`). Card: River Serpent (`river_serpent`, MYT 97).
 - `one_per_field: true` on a monster: a summon or placement is refused while the owner's field holds the same id;
   rechecked at `landPlacement`; trap summons check it in `trapSummonZones` and `placeTrapSummon`.
 - Equip data: `def`, `flying`, and `bonus: { name, atk }` (`EquipStats.Bonus`, read in `spellBonus`: extra ATK on
@@ -760,7 +760,7 @@ spent. A negated trap applies nothing.
   while no **other** own unit matches (a token counts by name), `attackActions` lists no attack for it
   (`attackAsleep`); stance changes and activations stay legal; read live. Views carry `attack_asleep`. UI: "Đang
   ngủ" pill (`CounterPills` `asleep`, `counter.asleep`), chip "Chỉ tấn công khi có X trên sân của bạn". Card:
-  Sleeping Beauty (MYT 83, `attack_needs: { name: "Prince Charming" }`, `CRD-017`).
+  Sleeping Beauty (MYT 85, `attack_needs: { name: "Prince Charming" }`, `CRD-017`).
 - Exposed face-down cards (`EFX-063`): visible to the opponent when its zone is `Shown` (`SpellSlot.Shown`, kept
   until the card leaves its zone) or while its side's field holds a unit with `exposes_sets: true`
   (`Card.ExposesSets`, read live; the controller's side). `Game.setVisible(p, z)` is the one check: `Game.side` gives

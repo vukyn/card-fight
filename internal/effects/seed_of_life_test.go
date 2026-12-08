@@ -19,7 +19,7 @@ func TestSeedOfLifeData(t *testing.T) {
 		t.Fatal("seed_of_life is not in the pool")
 	}
 	m := meta["seed_of_life"]
-	if c.Name != "Seed of Life" || m.NameVI != "Hạt Giống Sự Sống" || m.No != 36 || m.Rarity != "rare" || c.Faction != "forest" ||
+	if c.Name != "Seed of Life" || m.NameVI != "Hạt Giống Sự Sống" || m.No != 38 || m.Rarity != "rare" || c.Faction != "forest" ||
 		c.Spell != engine.SpellEquip || c.Equip != (engine.EquipStats{Faction: "forest"}) ||
 		c.Text != "Equip only to a Forest monster. When the equipped monster is destroyed: heal 4 HP." {
 		t.Fatalf("card %+v meta %+v", c, m)
