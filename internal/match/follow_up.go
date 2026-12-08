@@ -30,13 +30,14 @@ func (m *Match) followUpLocked() []played {
 	return rs
 }
 
-// skipOnlyWindow reports whether d is a chain window (RUL-030) whose only option is skip.
+// skipOnlyWindow reports whether d is a chain window (RUL-030) or a third-summon window (EFX-078)
+// whose only option is skip.
 func skipOnlyWindow(d *engine.Decision) bool {
-	return d != nil && d.Window == engine.ChainWindow && len(d.Options) == 1 && d.Options[0].ID == "skip"
+	return d != nil && (d.Window == engine.ChainWindow || d.Window == engine.ThirdSummonWindow) && len(d.Options) == 1 && d.Options[0].ID == "skip"
 }
 
-// autoSkipLocked plays choose:skip for the seat whose open decision is a chain window whose only
-// option is skip, the agent's and the human's alike, so neither is woken or shown a dialog for
+// autoSkipLocked plays choose:skip for the seat whose open decision is a chain or third-summon
+// window whose only option is skip, the agent's and the human's alike, so neither is woken or shown a dialog for
 // it: every play that may open one runs followUpLocked under the same lock, and a waiter or a WS
 // state message only looks once it is released. The window still opens and is logged publicly.
 // A window with any other option is the seat's to answer. ok is false when nothing was played.

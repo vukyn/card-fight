@@ -194,6 +194,8 @@ func (g *Game) drawPhase() {
 	g.noBattle = false
 	g.handTrapUsed = [2]bool{}
 	g.specialSummons = [2]int{}
+	g.summons = [2]int{}
+	g.thirdSummonDue, g.thirdSummonDone = false, false
 	g.graveUsed[g.current] = nil
 	g.envUsed[g.current] = false
 	for _, s := range g.spells[g.current] {

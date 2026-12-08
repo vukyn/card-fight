@@ -658,6 +658,7 @@ func (g *Game) summon(p PlayerID, act *Action) {
 	g.summoned = true
 	slot := act.FieldIdx
 	g.emit(Event{Player: fp, Type: EvSummon, Card: &c, Slot: &slot, Detail: string(act.Stance), Normal: true, Foreign: placed.Foreign})
+	g.countSummon(p)
 	for i, sc := range sacrificed {
 		if !sc.Token {
 			g.toGraveyard(homes[i], sc)

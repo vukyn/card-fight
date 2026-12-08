@@ -37,6 +37,7 @@ func (g *Game) noteSpecialSummon(p PlayerID, c Card) {
 		return
 	}
 	g.specialSummons[p]++
+	g.countSummon(p)
 	opp := other(p)
 	if sd := &g.summonDraw[opp]; sd.turn == g.turn && sd.left > 0 {
 		sd.left--

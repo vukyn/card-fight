@@ -135,11 +135,11 @@ func (g *Game) choiceActions() []Action {
 	return acts
 }
 
-// publicAnswer is the answer id as the public decision event carries it. A chain window's hand
-// answer drops its index (RUL-030): "hand", since the hand_trap event names the card, while the
+// publicAnswer is the answer id as the public decision event carries it. A chain or third-summon
+// window's hand answer drops its index (RUL-030): "hand", since the hand_trap event names the card, while the
 // position it held stays hidden.
 func publicAnswer(d *Decision, id string) string {
-	if d.Window == chainWindow && strings.HasPrefix(id, "hand:") {
+	if (d.Window == chainWindow || d.Window == ThirdSummonWindow) && strings.HasPrefix(id, "hand:") {
 		return "hand"
 	}
 	return id
@@ -159,6 +159,11 @@ func (g *Game) answer(actionID string) {
 	g.emit(Event{Player: d.Decider, Type: EvDecision, Card: &c, Detail: publicAnswer(d, id), Trigger: d.Trigger, Label: label, LabelEN: labelEN})
 	if d.Window == chainWindow {
 		g.answerChain(id)
+		return
+	}
+	// Routed by its own Window, ahead of the attack path: it may open after an attack step (EFX-078).
+	if d.Window == ThirdSummonWindow {
+		g.answerThirdSummon(id)
 		return
 	}
 	if d.Window == purgeWindow {

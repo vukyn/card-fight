@@ -38,6 +38,13 @@ type Game struct {
 	// specialSummons counts, per player, the Special Summons that player made this turn (EFX-082);
 	// drawPhase clears both at every turn start.
 	specialSummons [2]int
+	// summons counts, per player, every unit that player landed during their own turn (EFX-078): a
+	// Triệu hồi thường and each Special Summon unit count 1. drawPhase clears both.
+	summons [2]int
+	// thirdSummonDue is set the first time the turn player's summons reach 3 in a turn, and cleared
+	// when settle tries to open the third-summon window; thirdSummonDone keeps it to once per turn.
+	// drawPhase clears both.
+	thirdSummonDue, thirdSummonDone bool
 	// deckLock is, per player, the turn a hand trap's deck_lock holds that player's deck (RUL-030);
 	// 0 = none. Active while turn == value, so it ends at the next turn start with no reset.
 	deckLock [2]int

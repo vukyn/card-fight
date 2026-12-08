@@ -26,9 +26,10 @@ func Start(tb testing.TB, g *engine.Game) *engine.Game {
 }
 
 // SkipEmptyChainWindows answers choose:skip, for whichever seat decides, while the open decision
-// is a chain window that offers only skip, and returns the events of those answers. In play both
-// seats answer such a window at once (RUL-030: it opens on every opponent link while the answerer
-// holds a card), so a test driving a game by hand calls this after each action to play the same.
+// is a chain or third-summon window (EFX-078) that offers only skip, and returns the events of
+// those answers. In play both seats answer such a window at once (RUL-030: it opens on every
+// opponent link while the answerer holds a card), so a test driving a game by hand calls this
+// after each action to play the same.
 // A window with any other option is left open.
 func SkipEmptyChainWindows(tb testing.TB, g *engine.Game) []engine.Event {
 	tb.Helper()
@@ -49,7 +50,7 @@ func SkipEmptyChainWindowsErr(g *engine.Game) ([]engine.Event, error) {
 				d = v
 			}
 		}
-		if d == nil || d.Window != engine.ChainWindow || len(d.Options) != 1 || d.Options[0].ID != "skip" {
+		if d == nil || (d.Window != engine.ChainWindow && d.Window != engine.ThirdSummonWindow) || len(d.Options) != 1 || d.Options[0].ID != "skip" {
 			return out, nil
 		}
 		evts, err := g.Apply(d.Decider, "choose:skip")

@@ -408,7 +408,14 @@ const (
 	// TriggerOppSpecialSummon (EFX-082): a continuous spell, each time its owner's opponent Special
 	// Summons a monster (every summon that is not a Triệu hồi thường, tokens included).
 	TriggerOppSpecialSummon = "opp_special_summon"
+	// TriggerOppThirdSummon (EFX-078, Khi đối thủ Triệu hồi lá thứ 3): a set trap, answering the
+	// third-summon window that opens when the turn player summons their third unit of the turn.
+	TriggerOppThirdSummon = "opp_third_summon"
 )
+
+// ThirdSummonWindow is the Window of the private decision that answers the turn player's third
+// summon of the turn (EFX-078); the match auto-skips it when it offers only skip, as ChainWindow.
+const ThirdSummonWindow = "third_summon"
 
 // SelfDestructConditions lists every valid condition.
 var SelfDestructConditions = []string{SDAfterAttack, SDOwnTurnEnd, SDOpponentTurnEnd, SDHandEmpty, SDTargeted}
