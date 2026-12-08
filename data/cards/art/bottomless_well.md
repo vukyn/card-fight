@@ -1,4 +1,4 @@
-# Bottomless Well / Giếng Không Đáy (`bottomless_well`, `MYT-112`)
+# Bottomless Well / Giếng Không Đáy (`bottomless_well`, `MYT-114`)
 
 Bẫy không phe (CRD-028, EFX-086): khi đối thủ kích hoạt hiệu ứng rút hoặc tìm bài, họ đưa 3 lá trên cùng deck xuống mộ. Giếng đá cổ phủ rêu trong sân hoang lúc đêm sương, xà gỗ mục treo dây và gầu, chồng lá bài trắng phát sáng bay lơ lửng trên miệng giếng, từng lá bị hút xoáy xuống lòng giếng sâu ánh xanh ngọc; không nhân vật.
 

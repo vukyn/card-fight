@@ -2348,7 +2348,7 @@ cards:
       - style: foil
         image: falling_stars.webp
   # EFX-086: the mill trap of CRD-028. Answers an opponent's link whose line is labelled draws: true;
-  # the opponent mills 3 before that draw or search resolves. Art not made yet: the missing image only logs.
+  # the opponent mills 3 before that draw or search resolves.
   - id: bottomless_well
     no: 114
     name: Bottomless Well
