@@ -294,12 +294,25 @@ func (g *Game) damage(victim PlayerID, amt int) {
 // damageFrom is damage with the card whose effect caused it; battle damage has none. Battle and
 // effect damage both come here, HP costs never do. While the victim has a turn-wide damage ward
 // (EFX-055) a positive amount is prevented: no HP change, no damage event, no hp_zero; `ward` with
-// detail "damage" and Amount = the prevented damage is emitted instead.
-func (g *Game) damageFrom(victim PlayerID, amt int, source *Card) {
+// detail "damage" and Amount = the prevented damage is emitted instead. Effect damage that landed
+// is followed by the opponent's effect-damage bonuses (EFX-089), unless it ended the game. It
+// returns the HP the victim lost in total, the bonuses included (0 when the base was warded).
+func (g *Game) damageFrom(victim PlayerID, amt int, source *Card) int {
+	before := g.hp[victim]
+	if g.takeDamage(victim, amt, source) > 0 && source != nil && !g.over {
+		g.effectDamageBonus(victim)
+	}
+	return before - g.hp[victim]
+}
+
+// takeDamage applies one damage event: the ward check, the HP loss, the damage event and hp_zero.
+// It returns the HP removed (0 when warded).
+func (g *Game) takeDamage(victim PlayerID, amt int, source *Card) int {
 	if amt > 0 && g.damageWarded(victim) {
 		g.emit(Event{Player: victim, Type: EvWard, Amount: amt, Detail: wardDetailDamage})
-		return
+		return 0
 	}
+	before := g.hp[victim]
 	g.hp[victim] -= amt
 	if g.hp[victim] < 0 {
 		g.hp[victim] = 0
@@ -308,4 +321,5 @@ func (g *Game) damageFrom(victim PlayerID, amt int, source *Card) {
 	if g.hp[victim] <= 0 {
 		g.gameOver(other(victim), "hp_zero")
 	}
+	return before - g.hp[victim]
 }

@@ -1,4 +1,4 @@
-# Card effect Lua API (v67)
+# Card effect Lua API (v68)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -123,7 +123,7 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
   unit runs with no unit (slot -1), like a foreign `turn_start`.
 - Đầu lượt's powers, plus **`ctx.lose_hp(n)`** (only here; integer 1-9): the unit's **controller** loses n HP
   through the damage path (`damage` event with the source card, `hp_zero`, game over; a damage ward stops it). Not a
-  cost. Returns the HP lost. Anywhere else `lose_hp` is a script error. Engine
+  cost. Returns the HP lost in total (v68, `EFX-089`: any Nightmare Room extra included). Anywhere else `lose_hp` is a script error. Engine
   `engine.ControllerTurnStartEffects{OnControllerTurnStart}`, `EffectAPI.LoseHP`.
 - Card: Molten Giant (`molten_giant`, BAS 67): `ctx.lose_hp(2)`.
 
@@ -557,9 +557,16 @@ Allowed in every hook unless noted.
 
 - `ctx.damage(n)` (`EFX-028`): the **opponent** only; integer 1-9 (up to 99 from a zone hook). Goes through the
   damage path (`damage` / `hp_zero` / game over; it can win the game). The `damage` event carries `card` (the
-  source). Returns the HP removed, 0 after game over. Allowed in `on_activate`, `on_choice`, `on_destroyed`,
+  source). Returns the HP the opponent lost in total (v68, `EFX-089`: any Nightmare Room extra that followed
+  included), 0 when a damage ward stopped it and after game over. Allowed in `on_activate`, `on_choice`, `on_destroyed`,
   `on_graveyard`, `on_summoned`, `on_kill`, `on_turn_end`, `on_turn_start`, env turn starts, `on_heal`, `on_leave`,
   equip hooks, zone hooks, an instant spell's `on_cast` (v60, `EFX-088`). A script error in `on_field`, `on_attack`, `can_activate`, `choice_options`.
+  - **Effect-damage bonus** (v68, `EFX-089`, Nightmare Room): while the victim's opponent has a continuous spell
+    with `opp_effect_damage_bonus` in a zone, damage from `ctx.damage` / `ctx.lose_hp` that lands is followed by that
+    much more, a `damage` event of its own with the spell as `card`. **v68:** both calls return the total HP the
+    victim lost, every extra included (`ctx.damage(2)` under one Room returns 3, under two 4; capped by the HP the
+    victim had); still 0 when a ward stopped the base, since then no extra follows. Up to v67 they returned the base
+    only. Details in `docs/mechanics.md` (Continuous spells).
 - `ctx.heal_opponent(n)` (v61, `EFX-075`): the same as `ctx.heal` for the owner's **opponent**: the same hooks, cap and
   checks; the opponent's own environment `heal_bonus` adds to it, their Khi hồi máu monsters trigger, and the `heal`
   event's player is the opponent. Card: Borrowed Luck.

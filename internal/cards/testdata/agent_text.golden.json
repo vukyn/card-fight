@@ -1301,6 +1301,12 @@
       "text": ""
     },
     {
+      "id": "nightmare_room",
+      "name": "Nightmare Room",
+      "effects": [],
+      "text": "Lasts 5 turns. Each time your opponent takes damage from another effect: they take 1 more."
+    },
+    {
       "id": "nine_mane_horse",
       "name": "Nine-Mane Horse",
       "effects": [

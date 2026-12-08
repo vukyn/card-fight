@@ -2264,6 +2264,26 @@ cards:
         image: scales_of_fate.webp
       - style: foil
         image: scales_of_fate.webp
+  # EFX-089: the last burn card of CRD-028. Each effect damage the opponent takes is followed by 1
+  # more, dealt by this card (continuous.opp_effect_damage_bonus), no script. Art not made yet: the
+  # missing image only logs.
+  - id: nightmare_room
+    no: 111
+    name: Nightmare Room
+    name_vi: Phòng Ác Mộng
+    type: spell
+    spell: continuous
+    rarity: epic
+    continuous: { turns: 5, opp_effect_damage_bonus: 1 }
+    text: "Tồn tại 5 lượt. Mỗi khi đối thủ nhận sát thương từ hiệu ứng khác: đối thủ nhận thêm 1."
+    text_en: "Lasts 5 turns. Each time your opponent takes damage from another effect: they take 1 more."
+    printings:
+      - style: normal
+        image: nightmare_room.webp
+      - style: foil
+        image: nightmare_room.webp
+      - style: fullart
+        image: nightmare_room.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.

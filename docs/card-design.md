@@ -171,7 +171,7 @@ should not copy it.
 | continuous: the opponent cannot attack, HP upkeep | Forest Labyrinth | Rừng | shipped |
 | continuous: the first opponent Special Summon of each of their turns draws you 1 (`opp_special_summon` trigger) | Lookout Tower / Chòi Canh | — | shipped (`EFX-082`, MYT 105) |
 | continuous, 3 turns: negate every monster's effects and keywords, both fields (card data `negate_monsters`), 4 HP to cast (`cast_hp`) | Silencing Seal / Ấn Phong Ấn | — | shipped (`EFX-080`, MYT 101) |
-| continuous, 5 turns: +1 to each effect damage the opponent takes | Nightmare Room / Phòng Ác Mộng | — | planned (`CRD-028`, `EFX-089`) |
+| continuous, 5 turns: +1 to each effect damage the opponent takes, its own damage event, copies stack (card data `opp_effect_damage_bonus`, no script; battle damage and HP costs excluded) | Nightmare Room / Phòng Ác Mộng | — | shipped (`EFX-089`, MYT 111) |
 | continuous, 5 turns: the opponent's heals become damage (what the heal would gain; card data `opp_heal_to_damage`, no script) | Bitter Fruit / Trái Đắng | — | shipped (`EFX-090`, MYT 99) |
 | continuous, 5 turns: one monster per faction per side (purge on landing) / one faction per side | Law of One / Luật Độc Tôn, Single Banner / Cờ Đơn Phe | — | shipped (`EFX-085`, BAS 69, 70; card data `faction_limit`, purge like a sacrifice; art) |
 | continuous, scripted, zone counters (Bolt max 5): +1 at turn start, Mỗi lượt deals damage equal to them then resets to 1, enters with 1, one per field, never expires | Divine Crossbow / Nỏ Thần | Lạc Hồng | shipped (`EFX-062`, MYT 13) |

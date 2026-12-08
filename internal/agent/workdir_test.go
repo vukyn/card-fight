@@ -1782,6 +1782,25 @@ func TestPromptBitterFruit(t *testing.T) {
 	}
 }
 
+// TestPromptNightmareRoom: the agent learns that an opponent's Nightmare Room adds to each effect
+// damage it takes and its own adds to the opponent's, and what does not count (EFX-089).
+func TestPromptNightmareRoom(t *testing.T) {
+	m := newTestMatch(t, "m-nightmare-room")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"Nightmare Room", "`continuous.opp_effect_damage_bonus`", "1 more", "second `damage` event", "Battle damage", "HP you pay as a cost", "a damage ward", "copies stack", "yours adds"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptNegation: the agent learns what a negated monster loses and keeps, Silencing Seal's
 // cost and reach, and Royal Edict's battle-damage drawback (EFX-080).
 func TestPromptNegation(t *testing.T) {

@@ -114,7 +114,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `EFX-086` | open | A trap trigger on the opponent's draw or search effect (Bottomless Well) |
 | `EFX-087` | done | `ctx.discard_hand(player)` (Lua API v62) empties a hand into the graveyard; Clean Slate ships (MYT 98: both discard, each redraws as many, max 5), with art, closed 2026-12-07; unmeasured in play |
 | `EFX-088` | done | `ctx.damage` in an instant spell's `on_cast` (Lua API v60), closed 2026-12-07; Fireball ships as BAS 68, Volcanic Burst (pay 2 HP as a cost) as MYT 96 |
-| `EFX-089` | open | A trigger on the opponent taking effect damage (Nightmare Room: +1 more) |
+| `EFX-089` | done | Card data `continuous.opp_effect_damage_bonus`: while it stands, each effect damage the opponent takes is followed by that much more as its own damage event (copies stack; battle damage, HP costs and warded hits excluded; no loop); Lua API v68: `ctx.damage` / `ctx.lose_hp` return the total HP lost, closed 2026-12-08; Nightmare Room ships as MYT 111 |
 | `EFX-090` | done | Card data `continuous.opp_heal_to_damage`: while it stands, the opponent's heals become damage of what they would gain (damage path, no `heal` event, no `on_heal`), closed 2026-12-07; Bitter Fruit ships as MYT 99 |
 | `EFX-091` | done | An `ally_battle_destroyed` trap may return `damage = 1..9` (Lua API v66); Backfire ships (MYT 109: 3 damage when your monster is destroyed in battle), with art, closed 2026-12-07; unmeasured in play |
 | `RUL-001` | done | Enforce the 5-card hand limit |
@@ -154,7 +154,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-022` | done | Each wedding gift gained one effect of its own, closed 2026-12-03: Nine-Tusk Elephant never recalled by the water, Nine-Spur Rooster immune to effect destroys and draws 1 when its monster slays, Nine-Mane Horse one more attack on attach (Lua API v57); unmeasured in play |
 | `CRD-023` | done | Ancient Guardian out of the Lạc Hồng decks: Kén Rể takes Hung Temple, Cổ Loa two Mai An Tiem; Hiến tế monsters 4 to 3 and 3 to 1, closed 2026-12-03; unmeasured in play |
 | `CRD-024` | done | Kén Rể (`lac_hong_water`) runs a second environment, Hung Temple, beside Văn Lang, closed 2026-12-03; unmeasured in play |
-| `CRD-025` | open | Battle Mage's 2-damage ping beats wall decks with no answer (17 pings, 34 damage in one game); review it |
+| `CRD-025` | refused | Change Battle Mage's 2-damage ping (17 pings, 34 damage against a wall deck in one game): the owner kept the card as it is (2026-12-08); stall decks get an answer instead (`CRD-036`) |
 | `CRD-026` | done | Three shipped Tây Du decks, one per play style, with faction-less BAS cards as mercenaries (`tay_du_pilgrims`, `tay_du_heaven`, `tay_du_demons`), closed 2026-12-03; unmeasured in play |
 | `CRD-027` | done | Two shipped Cổ Tích decks, one per play style (`fairy_tale_forest` Rừng sâu, `fairy_tale_palace` Cung điện), with faction-less BAS cards as mercenaries, closed 2026-12-05; unmeasured in play |
 | `CRD-028` | open | New faction-less (mercenary) cards modelled on the roles Yu-Gi-Oh staples play (hand traps, board breakers, draw, floodgates); card list not designed |
@@ -165,6 +165,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-033` | done | Ancient Forest (BAS 29) was a bare +1 ATK for Forest on both fields; now your Forest monsters +1 ATK / +2 DEF and each of your heals 1 more (environment `heal_bonus`), closed 2026-12-06; unmeasured in play |
 | `CRD-034` | open | Recycling cards: each faction gets 1-2 ways back from the graveyard (to hand, deck or field), plus a faction-less one; 4 shipped decks have none |
 | `CRD-035` | open | Rebuild the shipped decks for the 20-30 rule (`RUL-033`): thinner, few mercenaries |
+| `CRD-036` | open | Stall / wall decks have no answer to burn and pings (Battle Mage, Nightmare Room: a ping for 3); nothing designed |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -285,7 +286,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 ## Not done
 
 - [ ] `CRD-014` **The MYT pack is on the shelf but cannot be bought.**
-      Raised 2026-11-29 out of `CRD-006`. `data/packs/myt_booster.yaml` carries `coming_soon: true`: the shop shows it with a "Sắp ra mắt" badge and a disabled `Mở gói`, and `POST /api/packs/myt_booster/open` answers 409. Launch: pack art (`image:` plus an art record, as `pack_bas_booster`), delete `coming_soon`, a pin test for the MYT pool (count, numbering, normal printing first, as `TestBasicPoolHasFiftyFiveCardsNormalFirst` for BAS). Nothing waits any more: the owner dropped the fourth faction (`CRD-012`, 2026-12-05), and Lạc Hồng, Tây Du and Cổ Tích are complete, 89 cards, past the planned 55, so no faction-less filler is needed. The faction-less cards shipped since (`CRD-029`, `EFX-075` and the rest of `CRD-028`, MYT 90-110) are MYT cards, so the pack roll table takes them. ⚠️ The pack's loader checks that every rarity its slots weigh has a card only once `coming_soon` is gone: each rarity (common, rare, epic, legendary) needs at least one MYT card by then.
+      Raised 2026-11-29 out of `CRD-006`. `data/packs/myt_booster.yaml` carries `coming_soon: true`: the shop shows it with a "Sắp ra mắt" badge and a disabled `Mở gói`, and `POST /api/packs/myt_booster/open` answers 409. Launch: pack art (`image:` plus an art record, as `pack_bas_booster`), delete `coming_soon`, a pin test for the MYT pool (count, numbering, normal printing first, as `TestBasicPoolHasFiftyFiveCardsNormalFirst` for BAS). Nothing waits any more: the owner dropped the fourth faction (`CRD-012`, 2026-12-05), and Lạc Hồng, Tây Du and Cổ Tích are complete, 89 cards, past the planned 55, so no faction-less filler is needed. The faction-less cards shipped since (`CRD-029`, `EFX-075` and the rest of `CRD-028`, MYT 90-111) are MYT cards, so the pack roll table takes them. ⚠️ The pack's loader checks that every rarity its slots weigh has a card only once `coming_soon` is gone: each rarity (common, rare, epic, legendary) needs at least one MYT card by then.
       → `data/packs/myt_booster.yaml`, `data/cards/myt.yaml`, `internal/shop` (`TestLoadBasBooster` pins the MYT pack as coming soon), `internal/cards`.
 
 - [ ] `CRD-008` **A card can hold only one faction.**
@@ -295,13 +296,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       ⚠️ **It is a sweep, not a data change.** `Card.Faction` is one string everywhere it is read: `Presence.Matches` (Hiện diện, `sacrifice_match`, `sacrifice_all`, `count_own_field`, `hand_cards`), the equip and environment limits (`equip.faction`, `environment.faction`), `own_field()` / `opp_field()` / `ctx.event` in Lua (scripts compare `.faction == "goblin"`, Goblin Trap and Knight's Challenge among them), the views and MCP results, `GET /api/cards`, the catalog and deck-builder filters, `FactionLine`, and the agent prompt. A list needs a rule for each ("matches if any of its factions matches" is the obvious one), a YAML shape (`faction: [a, b]` beside the single form), and a Lua shape that keeps the shipped scripts working.
       ⚠️ **Still the owner's to decide:** whether BAS cards may join the MYT factions. The factions were chosen 2026-11-29: Lạc Hồng, Fairy Tale (Cổ Tích), Nghìn Lẻ Một Đêm, Tây Du (`CRD-010`..`CRD-013`); Nghìn Lẻ Một Đêm was dropped 2026-12-05 (`CRD-012`).
       → `internal/engine/types.go` (`Factions`, `Card.Faction`, `Presence`), `internal/cards`, `internal/effects` (ctx tables), `data/cards/effects/*.lua`, `ui/src` (filters, `FactionLine`), `internal/agent/claude.md.tmpl`.
-
-- [ ] `CRD-025` **Battle Mage's ping wins against a wall deck that has no answer to it.**
-      Raised 2026-12-01 from the review of the 2026-12-01 bo3, Lạc Hồng (human) against Hiệp sĩ (Claude), `runs/20261201-231918`, `-233157`, `-234556`. Battle Mage (rare 4/5, no cost): Mỗi lượt, if it did not attack, 2 damage to the opponent.
-      **The evidence:** game 2, 26 turns: Claude never attacked past the Taunt walls and won on pings: 17 activations, 34 damage, the human dealt 0. At DEF 5 the Mage is also above the Mực nước until level 5. It sat in 5 of the 8 decks shipped on 2026-12-01 (Knight 2, Dragon 2, Goblin 2, Forest 1, Cổ Loa 2; 13 decks ship today). One game.
-      **Owner (2026-12-05):** balance it together with the burn cards of `CRD-028`, which feed the same stall-and-burn plan: shipped Ember Imp, Fireball, Volcanic Burst, Bitter Fruit, Backfire; Nightmare Room (each ping becomes 3) still waits on `EFX-089`.
-      **Open:** whether to change the card (once per turn per player, a HP cost, a field requirement) or give stall decks an answer; the owner has not decided.
-      → `data/cards/basic.yaml` (`battle_mage`), `data/cards/effects/battle_mage.lua`, `data/decks/*.yaml`.
 
 - [ ] `CRD-028` **The mercenary pool is small and has no card for several roles a splash card plays in other games.**
       Raised 2026-12-05 by the owner ("dựa trên ý tưởng của yugioh tạo ra các lá bài mới"), after asking which cards today's Yu-Gi-Oh meta splashes into every deck. Nothing designed, nothing measured.
@@ -321,8 +315,8 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       ⚠️ **A hand trap is an engine change, not a card.** The rule shipped 2026-12-07 as `RUL-030` (`answerChain` takes `hand:<idx>` beside `trap:<zone>`).
       ⚠️ Some roles already have a card: Nullify and Sealing Rune negate, Cataclysm clears, Fortune Reading / Lucky Rummage / Wandering Scholar draw. Check each new card against the register in `docs/card-design.md` so it does not repeat one.
 
-      **Shipped:** 21 cards so far (MYT 90-110, BAS 67-70), each recorded under its own code in `docs/decisions.md` (`CRD-029`, `EFX-075`..`EFX-077`, `EFX-080`..`EFX-082`, `EFX-084`, `EFX-085`, `EFX-087`, `EFX-088`, `EFX-090`, `EFX-091`, `RUL-030`..`RUL-032`); the card list with what shipped is `docs/factions/shared.md`, the mechanics the register in `docs/card-design.md`.
-      **Designed, waiting on their engine item:** Omen Comet (`EFX-078`, `EFX-079`), Falling Stars (`EFX-078`), Barren Waste (`EFX-083`), Bottomless Well (`EFX-086`), Nightmare Room (`EFX-089`).
+      **Shipped:** 22 cards so far (MYT 90-111, BAS 67-70), each recorded under its own code in `docs/decisions.md` (`CRD-029`, `EFX-075`..`EFX-077`, `EFX-080`..`EFX-082`, `EFX-084`, `EFX-085`, `EFX-087`..`EFX-091`, `RUL-030`..`RUL-032`); the Gust upgrade and burn group is complete (Nightmare Room last, `EFX-089`); the card list with what shipped is `docs/factions/shared.md`, the mechanics the register in `docs/card-design.md`.
+      **Designed, waiting on their engine item:** Omen Comet (`EFX-078`, `EFX-079`), Falling Stars (`EFX-078`), Barren Waste (`EFX-083`), Bottomless Well (`EFX-086`).
       **Open:** the roles in the table with no card yet (design with the `card-design` skill: story first, buildable today or not, register check). New mercenaries ship in MYT (owner, 2026-12-05). Copies in shipped decks and the agent-text golden move with any shipped card.
       → `data/cards/basic.yaml`, `data/cards/effects/`, `docs/card-design.md`, `internal/engine/chain.go`.
 
@@ -343,10 +337,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-12-05 out of `CRD-028` for Bottomless Well / Giếng Không Đáy (the opponent mills 3). `opp_effect` fires on any activation, without its kind.
       → `internal/engine/`, `docs/lua-api.md`.
 
-- [ ] `EFX-089` **No card reacts to the opponent taking effect damage.**
-      Raised 2026-12-05 out of `CRD-028` for Nightmare Room / Phòng Ác Mộng (continuous, 5 turns: each time the opponent takes effect damage from another source, 1 more). **Open:** no loop on its own damage; battle damage excluded; one extra per damage event.
-      → `internal/engine/`, `docs/lua-api.md`.
-
 - [ ] `CRD-034` **Most decks cannot get anything back from the graveyard.**
       Raised 2026-12-07 by the owner ("các deck thiếu recycle … xuống mộ thì ko còn tài nguyên đánh, khó về lại deck hoặc kéo lên"). The audit is in `docs/card-watchlist.md` § Pool gaps: 7 recycling cards in the pool, none returns a card to the hand, 4 shipped decks (`tay_du_pilgrims`, `goblin`, `fairy_tale_forest`, `lac_hong_crossbow`) have none.
       **To design** (`card-design` skill, story first, register check): 1-2 cards per faction in its own style (graveyard → hand, → deck or → field), plus one faction-less card (a Pot of Avarice role: shuffle graveyard cards into the deck, draw). Graveyard → deck also guards against deck-out since `RUL-032`, and matters more with thin decks (`RUL-033`).
@@ -357,6 +347,13 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       Raised 2026-12-07 by the owner with `RUL-033`: "build lại deck … deck mỏng thì dễ lấy chủ lực lên hơn, ko cần nhiều đánh thuê". `RUL-033` shipped 2026-12-07, so the decks may now hold 20-30 cards.
       **To do:** rebuild the 13 shipped decks (`data/decks/*.yaml`) thinner, each core card at 2-3 copies, few faction-less cards; keep one deck per play style. Watch the cards in `docs/card-watchlist.md` while cutting (brick cards are the first to go). Then measure: the `CRD-030` plan (about 10 games, one pilot) applies to each changed deck.
       → `data/decks/*.yaml`, `internal/cards` (deck pins), `docs/factions/*.md` (deck lists).
+
+- [ ] `CRD-036` **A stall / wall deck has no answer to burn and pings.**
+      Raised 2026-12-08 out of `CRD-025`, when the owner chose "give stall decks an answer" over changing Battle Mage ("không đổi lá"). Nothing designed, nothing measured.
+      **The evidence** is `CRD-025`'s: one bo3 game (`runs/20261201-233157`, 26 turns) won by Battle Mage pings alone, 17 activations, 34 damage, against Taunt walls that never let an attack through. Since then the burn cards of `CRD-028` shipped (Ember Imp, Fireball, Volcanic Burst, Bitter Fruit, Backfire, Nightmare Room), and with Nightmare Room (`EFX-089`) each Battle Mage ping deals 3.
+      **Today's answers:** Warding Charm stops a turn of damage; Sealing Rune / Nullify negate one activation; Silencing Seal and Royal Edict (`EFX-080`) turn monster effects off for a while; Gust and Typhoon remove a Nightmare Room or Bitter Fruit. None is a lasting answer a wall deck runs for this.
+      **Open:** what the answer is (a card for the wall factions, a faction-less one, or a rule), designed with the `card-design` skill (story first, register check in `docs/card-design.md`), then measured in play against a Battle Mage + burn deck.
+      → `docs/card-design.md`, `docs/card-watchlist.md`, `docs/factions/*.md`, `data/cards/`.
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.
@@ -382,6 +379,13 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       → `ui/src` (every component with a Vietnamese literal, `describeEvent`, `rulesLines`, `HowToPlayDialog`), `internal/cards/keywords.go` (`explain_en`).
 
 ## Decided against — do not re-raise
+
+- `CRD-025` **Battle Mage's 2-damage ping is not changed. Refused 2026-12-08 by the owner ("không đổi lá").**
+      Raised 2026-12-01 from the review of the 2026-12-01 bo3, Lạc Hồng (human) against Hiệp sĩ (Claude), `runs/20261201-231918`, `-233157`, `-234556`. Battle Mage (rare 4/5, no cost): Mỗi lượt, if it did not attack, 2 damage to the opponent.
+      **The evidence:** game 2, 26 turns: Claude never attacked past the Taunt walls and won on pings: 17 activations, 34 damage, the human dealt 0. At DEF 5 the Mage is also above the Mực nước until level 5. It sat in 5 of the 8 decks shipped on 2026-12-01. One game; no win rate for Battle Mage decks was ever measured.
+      **Options weighed:** change the card (once per turn per player, a HP cost, a field requirement) or give stall decks an answer. On 2026-12-05 the owner tied it to the burn cards of `CRD-028`; all six shipped by 2026-12-08 (Nightmare Room last, `EFX-089`, which makes each ping 3).
+      **Why refused:** the owner chose the answer over the nerf (2026-12-08): the card stays as printed, and stall decks getting an answer to burn and pings is `CRD-036`.
+      **Reopen as a new item (a new code, not this one) when:** a measured win rate for Battle Mage decks over N games shows it above the rest of the pool, or stall decks still have no answer to it after `CRD-036` ships.
 
 - `CRD-012` **MYT gets no Nghìn Lẻ Một Đêm (Arabian Nights) faction. Refused 2026-12-05 by the owner.**
       Raised 2026-11-29 out of `CRD-006` as the fourth MYT faction (theme proposals: the lamp djinn, the flying carpet, the forty thieves, the roc; about 12-13 cards). No card list was ever proposed, no card, art, faction id or engine work exists.

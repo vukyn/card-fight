@@ -175,6 +175,9 @@ import (
 // in a trap's can_trigger (the owner's own zones); elsewhere its restriction is unchanged. Any invalid
 // result counts as {} and is logged.
 
+// Lua API v68 (EFX-089): v67 with ctx.damage and ctx.lose_hp returning the total HP the victim lost,
+// every Nightmare Room extra that followed the base included (0 when a ward stopped the base).
+
 // Lua API v67 (EFX-081): v66 plus ctx.offer{ decider = "opponent" }: a public step the opponent of
 // the card's owner answers; choice_options and on_choice still run for the owner (Scales of Fate).
 

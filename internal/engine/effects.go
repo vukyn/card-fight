@@ -336,14 +336,15 @@ type EffectAPI interface {
 	// hook may read it, can_activate included (where FreeSlots is not available).
 	MaxField() int
 	// Damage hurts the owner's opponent by n (1-9) through the same path as battle damage
-	// (damage event with the source card, hp_zero and game over), and returns the damage
-	// dealt. It works only in OnDestroyed, OnGraveyard, OnKill, OnTurnEnd, OnActivate, OnChoice
-	// and an instant spell's OnCast (EFX-088); in a read-only hook or once the game is over it
-	// deals nothing and returns 0.
+	// (damage event with the source card, hp_zero and game over), and returns the HP the opponent
+	// lost in total, any effect-damage bonus that followed included (EFX-089). It works only in
+	// OnDestroyed, OnGraveyard, OnKill, OnTurnEnd, OnActivate, OnChoice and an instant spell's
+	// OnCast (EFX-088); in a read-only hook or once the game is over it deals nothing and returns 0.
 	Damage(n int) int
 	// LoseHP (EFX-077) makes the controller of the unit running a controller_turn_start effect lose
 	// n HP (1 .. MaxEffectDamage) through the damage path (damage event with the source card,
-	// hp_zero and game over), and returns the HP lost. Not a cost. Anywhere else it returns 0.
+	// hp_zero and game over), and returns the HP lost in total, any effect-damage bonus included
+	// (EFX-089). Not a cost. Anywhere else it returns 0.
 	LoseHP(n int) int
 	// EndAttacks makes the field unit running a per_turn activation unable to attack for the
 	// rest of the turn (Unit.Attacked set, Unit.ExtraAttacks cleared). Anywhere else it is an
@@ -1891,11 +1892,8 @@ func (a effectAPI) Damage(n int) int {
 	if n < 1 || n > limit || g.over || !validPlayer(a.owner) {
 		return 0
 	}
-	victim := other(a.owner)
-	before := g.hp[victim]
 	c := a.card
-	g.damageFrom(victim, n, &c)
-	return before - g.hp[victim]
+	return g.damageFrom(other(a.owner), n, &c)
 }
 
 func (a effectAPI) LoseHP(n int) int {
@@ -1903,11 +1901,8 @@ func (a effectAPI) LoseHP(n int) int {
 	if a.controller == nil || a.trigger != TriggerControllerTurnStart || n < 1 || n > MaxEffectDamage || g.over {
 		return 0
 	}
-	victim := *a.controller
-	before := g.hp[victim]
 	c := a.card
-	g.damageFrom(victim, n, &c)
-	return before - g.hp[victim]
+	return g.damageFrom(*a.controller, n, &c)
 }
 
 func (a effectAPI) EndAttacks() error {

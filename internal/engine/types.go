@@ -110,7 +110,7 @@ type Card struct {
 // ContinuousStats is the data of a continuous spell: how many of its owner's turns it lives
 // (the cast turn included), the HP paid to cast it and at each of its owner's End phases (0 = none)
 // and its lasting effects: the side attack lock (EFX-046), the opponent's heals turned into damage
-// (EFX-090) and every monster negated (EFX-080).
+// (EFX-090), the extra on the opponent's effect damage (EFX-089) and every monster negated (EFX-080).
 type ContinuousStats struct {
 	Turns               int  `json:"turns"`
 	UpkeepHP            int  `json:"upkeep_hp,omitempty"`
@@ -118,6 +118,9 @@ type ContinuousStats struct {
 	// OppHealToDamage turns every heal of the other player into damage of what it would gain,
 	// dealt by this spell, while it stands (EFX-090).
 	OppHealToDamage bool `json:"opp_heal_to_damage,omitempty"`
+	// OppEffectDamageBonus is the extra damage the other player takes after each effect damage that
+	// lands on them, dealt by this spell as its own event, while it stands (EFX-089). 0 = none.
+	OppEffectDamageBonus int `json:"opp_effect_damage_bonus,omitempty"`
 	// NegateMonsters negates every monster on both fields while the spell stands (EFX-080).
 	NegateMonsters bool `json:"negate_monsters,omitempty"`
 	// CastHP is the HP its caster pays when casting it (EFX-080); the cast is legal only while the
