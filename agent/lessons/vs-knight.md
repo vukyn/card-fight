@@ -4,3 +4,4 @@ AGAINST KNIGHT DECKS (g29 WIN t19 as tay_du).
 3. Bajie (5-7 ATK) outclasses its monsters; Headband on Elite drops it to 4 so a 5 ATK kills it.
 4. The AI goes passive with a full hand and an empty field and then concedes at low HP: keep attacking directly each turn with all bodies; probe the set trap with the cheapest body.
 5. Battle Mage's 2 damage per turn adds up: heal with Mountain and kill the Mage once its Veil is spent.
+g35 Knight AI: Page T1, Squire T3, Knight's Shield on Page for Taunt, Guardian Veil T7, two Squires -> two Elites T9, Cavalier + Declaration of War T11, then 7/7/7 swings (Defense bodies first, rest direct). Keep 2+ blockers and heals before turn 9.

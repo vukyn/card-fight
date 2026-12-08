@@ -1,4 +1,4 @@
-GENERAL LESSONS (33 games; g33 LOSS t28 vs Lac Hong Crossbow/Mage burn; g32 LOSS t21 vs Lac Hong, no bodies; g31 WIN vs Forest; g30 LOSS vs Forest, bad redraw; g29 WIN vs Knight).
+GENERAL LESSONS (34 games; g34 LOSS t15 vs Goblin Elder+Axe: discarded spare Tangs, then had zero castable bodies for 3 turns. NEVER discard or Rummage away a base body (Tang/Sha/Slime) while the field is empty; discard dead equips and duplicate Wukong/Soldier first).
 A. Interface / mechanics
 1. hand_idx shifts after every card played or drawn. Pick actions by `card`/`name` in the latest `legal`, always pass `card` for summon/set/cast/discard. No end_turn tool: use play(action_id="end_turn"). Play ids (set:0, summon:...) are action_ids, not tools.
 2. Sacrifice summon id: `summon:<hand>:<slot>:<stance>:<sacrificed slots, comma-separated>`. Non-sacrifice cards need an EMPTY slot; a FULL FIELD blocks every non-sacrifice summon (g33: a field of Soldier/Sha/Bajie stranded Tang, Horse, Soldier, Sha in hand for 10 turns). Keep one slot free or hold a sacrifice card.

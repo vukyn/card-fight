@@ -5,3 +5,4 @@ AGAINST GOBLIN DECKS.
 4. When my field is empty it attacks directly with everything: 13+ per turn. Never let the field stay empty; healing 6/turn is not enough.
 5. Flying Horse hit directly for 4 twice (Taunt dead); Battle Mage ping 2/turn is real damage but dies to Queen.
 6. Opponent hand empties fast (Goblins dump everything), so it has few tricks mid-game; its deck was 14 vs my 12 at the end, no deck-out race.
+g34: Goblin AI T1 Scout + Goblin Trap, T3 Elder + Goblin Axe (+2 per other Goblin, max +4: Elder 6 ATK), Drummer pings 1/turn, Village + Warrior later. Elder kills my body, the rest hit direct: ~10 damage per turn on an empty field. Shrink Elder by killing Scout/Drummer, or Headband it.

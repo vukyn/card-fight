@@ -16,3 +16,6 @@
 20261207-011910: as tay_du_pilgrims vs forest (Forest) - won, turn 20, hp_zero
 20261207-194145: as tay_du_pilgrims vs lac_hong_swarm (Lac Hong) - lost, turn 21, concede
 20261207-233347: as tay_du_pilgrims vs lac_hong_crossbow (Lac Hong) - lost, turn 28, hp_zero
+20261209-012050: as tay_du_pilgrims vs goblin (Goblin) - lost, turn 15, hp_zero
+20261209-012938: as tay_du_pilgrims vs knight (Knight) - lost, turn 14, concede
+20261209-013447: as tay_du_pilgrims vs fairy_tale_forest (Fairy Tale) - won, turn 22, hp_zero
