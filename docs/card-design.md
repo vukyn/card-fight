@@ -125,7 +125,7 @@ first: those are where repeats were found.
 | summon trap: destroy or return to hand | Goblin Trap | Goblin | shipped |
 | summon trap: put to sleep (Phòng thủ + lock through its owner's next turn) | Cursed Spindle / Con Thoi Nguyền Rủa | Cổ Tích | shipped (`EFX-070`) |
 | summon trap: reveal the opponent's face-down cards (`reveal_sets`; they still fire) | Fiery Golden Eyes / Hoả Nhãn Kim Tinh | Tây Du | shipped (`EFX-063`) |
-| summon trap on the opponent's third summon of a turn: destroy every monster they summoned that turn | Falling Stars / Mưa Sao Băng | — | shipped (`EFX-078`, `EFX-079`, MYT 112; trigger `opp_third_summon`, result `destroy_summoned`) |
+| summon trap on the opponent's third summon of a turn: destroy every monster they summoned that turn | Falling Stars / Mưa Sao Băng | — | shipped (`EFX-078`, `EFX-079`, MYT 113; trigger `opp_third_summon`, result `destroy_summoned`) |
 | Khi quái của bạn bị phá trong chiến đấu: 3 damage to the opponent | Backfire / Phản Hoả | — | shipped (`EFX-091`, MYT 109) |
 
 ### Environments

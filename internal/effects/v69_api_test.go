@@ -9,7 +9,7 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// Lua API v68 (EFX-078): the trap trigger opp_third_summon, ctx.event.kind / count and the
+// Lua API v69 (EFX-078): the trap trigger opp_third_summon, ctx.event.kind / count and the
 // third-summon result keys.
 
 var (
@@ -17,10 +17,10 @@ var (
 	thirdSummonLink = engine.LinkInfo{Window: engine.ThirdSummonWindow, Controller: 1, Count: 3}
 )
 
-// TestV68HandResultParsed: a from_hand card's result in the third-summon window holds
+// TestV69HandResultParsed: a from_hand card's result in the third-summon window holds
 // sacrifice_board, summon_self and opp_token; the token comes back built from its data, printing
 // following the card's.
-func TestV68HandResultParsed(t *testing.T) {
+func TestV69HandResultParsed(t *testing.T) {
 	r, l := loadTrap(t, `function on_trigger(ctx) return { sacrifice_board = true, summon_self = true, opp_token = "probe_token" } end`, cards.TriggerFromHand)
 	hand := handProbe
 	hand.Printing = "fullart"
@@ -36,9 +36,9 @@ func TestV68HandResultParsed(t *testing.T) {
 	}
 }
 
-// TestV68TrapResultParsed: a trap's result holds sacrifice_board and destroy_summoned; {} is
+// TestV69TrapResultParsed: a trap's result holds sacrifice_board and destroy_summoned; {} is
 // nothing.
-func TestV68TrapResultParsed(t *testing.T) {
+func TestV69TrapResultParsed(t *testing.T) {
 	r, l := loadTrap(t, `function on_trigger(ctx) return { destroy_summoned = true, sacrifice_board = true } end`, cards.TriggerOppThirdSummon)
 	got, err := r.OnTriggerThirdSummon(&recAPI{}, 0, thirdSummonTrap, thirdSummonLink)
 	if err != nil || l.text() != "" || !reflect.DeepEqual(got, engine.ThirdSummonResult{SacrificeBoard: true, DestroySummoned: true}) {
@@ -50,9 +50,9 @@ func TestV68TrapResultParsed(t *testing.T) {
 	}
 }
 
-// TestV68BadResultsAreScriptErrors: a key the card's kind may not return, an unknown token, an
+// TestV69BadResultsAreScriptErrors: a key the card's kind may not return, an unknown token, an
 // unknown key or a wrong type is a script error, logged with the card id; nothing is returned.
-func TestV68BadResultsAreScriptErrors(t *testing.T) {
+func TestV69BadResultsAreScriptErrors(t *testing.T) {
 	for name, c := range map[string]struct {
 		ret     string
 		trigger string
@@ -80,9 +80,9 @@ func TestV68BadResultsAreScriptErrors(t *testing.T) {
 	}
 }
 
-// TestV68ThirdSummonKeysOutsideTheWindow: in the RUL-030 chain window a from_hand card's
+// TestV69ThirdSummonKeysOutsideTheWindow: in the RUL-030 chain window a from_hand card's
 // third-summon keys are a script error, as any unknown key.
-func TestV68ThirdSummonKeysOutsideTheWindow(t *testing.T) {
+func TestV69ThirdSummonKeysOutsideTheWindow(t *testing.T) {
 	for _, ret := range []string{`{ sacrifice_board = true }`, `{ summon_self = true }`, `{ opp_token = "probe_token" }`, `{ destroy_summoned = true }`} {
 		r, l := loadTrap(t, "function on_trigger(ctx) return "+ret+" end", cards.TriggerFromHand)
 		if got := r.OnTriggerHand(&recAPI{}, 0, handProbe, chainLink); got != (engine.ChainTrapResult{}) || l.text() == "" {
@@ -91,10 +91,10 @@ func TestV68ThirdSummonKeysOutsideTheWindow(t *testing.T) {
 	}
 }
 
-// TestV68EventKind: both hooks read ctx.event.kind "third_summon" and count in the third-summon
+// TestV69EventKind: both hooks read ctx.event.kind "third_summon" and count in the third-summon
 // window, with ctx.trigger the card's own trigger and no link; in the RUL-030 chain window kind
 // is "chain", count is nil and the link is unchanged.
-func TestV68EventKind(t *testing.T) {
+func TestV69EventKind(t *testing.T) {
 	const third = `if ctx.event.kind ~= "third_summon" or ctx.event.count ~= 3 or ctx.event.link ~= nil then error("third " .. tostring(ctx.event.kind)) end`
 	for _, c := range []struct {
 		trigger string
@@ -123,16 +123,16 @@ func TestV68EventKind(t *testing.T) {
 	}
 }
 
-// TestV68GateClosesOnKind: a from_hand gate reading kind answers one window and not the other.
-func TestV68GateClosesOnKind(t *testing.T) {
+// TestV69GateClosesOnKind: a from_hand gate reading kind answers one window and not the other.
+func TestV69GateClosesOnKind(t *testing.T) {
 	r, l := loadTrap(t, "function can_trigger(ctx) return ctx.event.kind == \"third_summon\" end\nfunction on_trigger(ctx) return {} end", cards.TriggerFromHand)
 	if !r.CanTriggerThirdSummon(&recAPI{}, 0, handProbe, thirdSummonLink) || r.CanTriggerHand(&recAPI{}, 0, handProbe, chainLink) || l.text() != "" {
 		t.Fatalf("gate wrong: log %q", l.text())
 	}
 }
 
-// TestV68HooksReadOnly: acting calls raise in the third-summon hooks.
-func TestV68HooksReadOnly(t *testing.T) {
+// TestV69HooksReadOnly: acting calls raise in the third-summon hooks.
+func TestV69HooksReadOnly(t *testing.T) {
 	const body = `local ok = pcall(function() ctx.draw(0, 1) end)
   if ok then error("draw did not raise") end`
 	r, l := loadTrap(t, "function can_trigger(ctx)\n  "+body+"\n  return true\nend\nfunction on_trigger(ctx)\n  "+body+"\n  return {}\nend", cards.TriggerOppThirdSummon)
@@ -144,8 +144,8 @@ func TestV68HooksReadOnly(t *testing.T) {
 	}
 }
 
-// TestV68TrapGateLoads: an opp_third_summon trap may define can_trigger; on_trigger is required.
-func TestV68TrapGateLoads(t *testing.T) {
+// TestV69TrapGateLoads: an opp_third_summon trap may define can_trigger; on_trigger is required.
+func TestV69TrapGateLoads(t *testing.T) {
 	loadTrap(t, "function can_trigger(ctx) return true end\nfunction on_trigger(ctx) return {} end", cards.TriggerOppThirdSummon)
 	meta := map[string]cards.CardMeta{"probe": {Type: engine.CardTypeTrap, Effects: &cards.EffectsMeta{Script: "s.lua", Triggers: []string{cards.TriggerOppThirdSummon}}}}
 	if _, err := Load(writeScript(t, "s.lua", "function can_trigger(ctx) return true end"), meta, probeTokens); err == nil || !strings.Contains(err.Error(), "on_trigger") {
@@ -153,8 +153,8 @@ func TestV68TrapGateLoads(t *testing.T) {
 	}
 }
 
-// TestV68GateErrorClosed: a gate error or a non-boolean closes the window and is logged.
-func TestV68GateErrorClosed(t *testing.T) {
+// TestV69GateErrorClosed: a gate error or a non-boolean closes the window and is logged.
+func TestV69GateErrorClosed(t *testing.T) {
 	r, l := loadTrap(t, "function can_trigger(ctx) return 1 end\nfunction on_trigger(ctx) return {} end", cards.TriggerOppThirdSummon)
 	if r.CanTriggerThirdSummon(&recAPI{}, 0, thirdSummonTrap, thirdSummonLink) || !strings.Contains(l.text(), "probe") {
 		t.Fatalf("gate open on a number: log %q", l.text())
@@ -163,9 +163,9 @@ func TestV68GateErrorClosed(t *testing.T) {
 
 var _ engine.ThirdSummonEffects = (*Runner)(nil)
 
-// TestV68HandNoGateClosed: a from_hand card without can_trigger stays out of the third-summon window
+// TestV69HandNoGateClosed: a from_hand card without can_trigger stays out of the third-summon window
 // (closed, nothing logged) and keeps its open gate in the chain window; a trap without one is open.
-func TestV68HandNoGateClosed(t *testing.T) {
+func TestV69HandNoGateClosed(t *testing.T) {
 	r, l := loadTrap(t, `function on_trigger(ctx) return {} end`, cards.TriggerFromHand)
 	if r.CanTriggerThirdSummon(&recAPI{}, 0, handProbe, thirdSummonLink) || l.text() != "" {
 		t.Fatalf("hand card without a gate opens the window: log %q", l.text())
@@ -179,9 +179,9 @@ func TestV68HandNoGateClosed(t *testing.T) {
 	}
 }
 
-// TestV68ShippedHandTrapsStayOut: the RUL-030 hand traps never answer the third-summon window, on
+// TestV69ShippedHandTrapsStayOut: the RUL-030 hand traps never answer the third-summon window, on
 // either player's turn, without a script error; their chain gates are unchanged.
-func TestV68ShippedHandTrapsStayOut(t *testing.T) {
+func TestV69ShippedHandTrapsStayOut(t *testing.T) {
 	pool, r := loadReal(t)
 	l := &logs{}
 	r.logf = l.logf

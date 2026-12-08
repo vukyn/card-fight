@@ -21,8 +21,8 @@
 - `sacrifice_board`: owner's field then opponent's, slot order, `sacrificeUnit` + `sacrificeToGraveyard` (Xuống mộ raised, no Bị phá, no Bất tử, tokens and created cards vanish, equips to graveyard, foreign unit to its owner's graveyard); stop on game over.
 - `summon_self`: from the owner's graveyard to the owner's field, attack stance, first free slot. `opp_token`: one token on the opponent's field, attack stance, first free slot, `noteSpecialSummon(owner)`. Both skip silently when no slot / card gone.
 - `destroy_summoned`: every unit the turn player controls with `SummonedTurn == g.turn`, through the effect-destroy path (Bị phá, wards, immunity; Bất tử does not save).
-- Lua API v68 (`docs/lua-api.md` header, `internal/effects/sandbox.go` changelog paragraph).
-- Cards: Omen Comet `omen_comet` MYT 111 epic 6/2 `special_only: true` trigger `from_hand`; Falling Stars `falling_stars` MYT 112 rare trap `opp_third_summon`; token `star_shard_token` Star Shard / Mảnh Sao 6/2. Texts verbatim from the spec. Normal + foil (cards), normal + fullart (token).
+- Lua API v69 (`docs/lua-api.md` header, `internal/effects/sandbox.go` changelog paragraph).
+- Cards: Omen Comet `omen_comet` MYT 112 epic 6/2 `special_only: true` trigger `from_hand`; Falling Stars `falling_stars` MYT 113 rare trap `opp_third_summon`; token `star_shard_token` Star Shard / Mảnh Sao 6/2. Texts verbatim from the spec. Normal + foil (cards), normal + fullart (token).
 - Never `go test ./...`; gates: `go test ./cmd/... ./internal/... -race`, `gofmt -l internal cmd`, `cd ui && npx tsc -b && npx eslint .` (2 known errors: CardArt.tsx, ShopPage.tsx), `npx vitest run --project unit`, `--project storybook`.
 - Agent-text golden only with the owner's approval; stage explicit paths; never touch `agent/lessons*`.
 
@@ -60,11 +60,11 @@
 - [ ] **Step 4: Run** `go test ./internal/engine ./internal/match -race` — expect PASS, existing chain / hand-trap tests unchanged.
 - [ ] **Step 5: Commit** `feat(engine): third-summon window and board sacrifice (EFX-078, EFX-079)` with the explicit paths above.
 
-### Task 2: Effects, card loader and keyword — `opp_third_summon`, `ctx.event.kind`, result keys (Lua API v68)
+### Task 2: Effects, card loader and keyword — `opp_third_summon`, `ctx.event.kind`, result keys (Lua API v69)
 
 **Files:**
-- Modify: `internal/effects/effects.go` (trigger→hook map, trap gate, the two new methods, `kind` / `count` in `ctx.event` for both windows), `internal/effects/sandbox.go` (result parser `thirdSummonResult(v, hand bool)`, v68 changelog paragraph), `internal/cards/cards.go` (trigger constant mirror, `Triggers`, trap allow-list), `internal/cards/keywords.go` (+ `keywords_test.go` pins), `internal/server/keywords_test.go` if it pins counts
-- Test: `internal/effects/v68_api_test.go`, `internal/cards/opp_third_summon_test.go`
+- Modify: `internal/effects/effects.go` (trigger→hook map, trap gate, the two new methods, `kind` / `count` in `ctx.event` for both windows), `internal/effects/sandbox.go` (result parser `thirdSummonResult(v, hand bool)`, v69 changelog paragraph), `internal/cards/cards.go` (trigger constant mirror, `Triggers`, trap allow-list), `internal/cards/keywords.go` (+ `keywords_test.go` pins), `internal/server/keywords_test.go` if it pins counts
+- Test: `internal/effects/v69_api_test.go`, `internal/cards/opp_third_summon_test.go`
 
 **Interfaces:**
 - Consumes: Task 1's `ThirdSummonResult`, `CanTriggerThirdSummon`, `OnTriggerThirdSummon`, `LinkInfo.Kind/Count`.
@@ -73,10 +73,10 @@
 - [ ] **Step 1: Failing tests:**
   - effects: a `from_hand` script returning `{sacrifice_board=true, summon_self=true, opp_token="t_token"}` in a third-summon link parses to `ThirdSummonResult{true,true,false,"t_token"}`; an unknown token id, `destroy_summoned` from a hand card, or `summon_self` from a trap is a script error; `ctx.event.kind` reads `"third_summon"` here and `"chain"` in the RUL-030 window; `count` reads the turn player's count.
   - cards: a trap with `opp_third_summon` loads; a monster with it fails; keyword `opp_third_summon` is in the catalogue with the labels from Global Constraints (update pins: live count +1).
-- [ ] **Step 2: Run** `go test ./internal/effects ./internal/cards -run 'V68|ThirdSummon|Keyword'` — expect FAIL.
+- [ ] **Step 2: Run** `go test ./internal/effects ./internal/cards -run 'V69|ThirdSummon|Keyword'` — expect FAIL.
 - [ ] **Step 3: Implement** the registrations, the parser and the event fields; header line `docs/lua-api.md` is Task 4's, the `sandbox.go` paragraph is this task's.
 - [ ] **Step 4: Run** `go test ./internal/effects ./internal/cards ./internal/server -race` — PASS.
-- [ ] **Step 5: Commit** `feat(effects): opp_third_summon trigger and result keys (Lua API v68)`.
+- [ ] **Step 5: Commit** `feat(effects): opp_third_summon trigger and result keys (Lua API v69)`.
 
 ### Task 3: Cards — Omen Comet, Falling Stars, Star Shard token
 
@@ -95,7 +95,7 @@
 
 **Files:**
 - Modify: `ui/src/utils/autoSkip.ts` (+ test), `ui/src/components/duel/DecisionDialog.tsx` (title for `third_summon`, hand options shown as in `chain`), `ui/src/pages/DuelPage.tsx` if it switches on window names, `ui/src/fixtures/keywords.ts`, `ui/src/theme/index.ts` (colour), `ui/src/components/help/HowToPlayDialog.tsx` + stories chip list, `ui/src/utils/describeEvent.ts` if it names windows
-- Docs: `docs/HowToPlay.md`, `docs/mechanics.md` (window section, count, result keys), `docs/lua-api.md` (v68 header, event kind, result keys), `docs/TECHNICAL_OVERVIEW.md`, `data/cards/GLOSSARY.md`, `internal/agent/claude.md.tmpl` (+ its prompt test), `internal/mcpserver/tools.go` description if it lists windows, `docs/card-design.md` register, `docs/decisions.md` (`EFX-078`, `EFX-079` records), `TODO.md` (close both, index rows), `CLAUDE.md` hidden-information bullet (third-summon window joins the chain-window rule)
+- Docs: `docs/HowToPlay.md`, `docs/mechanics.md` (window section, count, result keys), `docs/lua-api.md` (v69 header, event kind, result keys), `docs/TECHNICAL_OVERVIEW.md`, `data/cards/GLOSSARY.md`, `internal/agent/claude.md.tmpl` (+ its prompt test), `internal/mcpserver/tools.go` description if it lists windows, `docs/card-design.md` register, `docs/decisions.md` (`EFX-078`, `EFX-079` records), `TODO.md` (close both, index rows), `CLAUDE.md` hidden-information bullet (third-summon window joins the chain-window rule)
 
 - [ ] **Step 1: Failing tests:** `autoSkip.test.ts` treats a skip-only `third_summon` window like `chain`; a `DecisionDialog` story for the window (title, hand + trap + skip options); HowToPlay chip list includes the new keyword.
 - [ ] **Step 2: Run** `npx vitest run --project unit` / `--project storybook` — FAIL.

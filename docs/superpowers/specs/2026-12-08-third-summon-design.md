@@ -1,6 +1,6 @@
 # Third summon window: Omen Comet and Falling Stars (EFX-078, EFX-079)
 
-Owner decisions 2026-12-08 ("làm efx79", answers 1-6 to the proposal). Lua API v68.
+Owner decisions 2026-12-08 ("làm efx79", answers 1-6 to the proposal). Lua API v69.
 
 ## Why
 
@@ -67,14 +67,14 @@ trap) and Falling Stars / Mưa Sao Băng (a trap). Both wait on two engine items
      landed on the answerer's own field is not hit (the turn player does not control it).
    - Order inside one result: `sacrifice_board`, then `summon_self`, then `opp_token`.
 6. **Cards** (answer 6, art by the owner, prompts given 2026-12-08):
-   - Omen Comet / Sao Chổi Điềm Dữ: MYT 111, faction-less, epic, monster 6/2, `special_only: true`, effect trigger
+   - Omen Comet / Sao Chổi Điềm Dữ: MYT 112, faction-less, epic, monster 6/2, `special_only: true`, effect trigger
      `from_hand`. Text VI: "Trong lượt đối thủ, khi đối thủ Triệu hồi lá thứ 3 trong lượt (tính cả Triệu hồi ĐB và
      token): hiến tế mọi quái trên sân cả hai bên, rồi Triệu hồi ĐB lá này lên sân bạn; đối thủ nhận 1
      {card:star_shard_token}." EN: "During your opponent's turn, when they summon their third monster of the turn
      (Special Summons and tokens included): sacrifice every monster on both fields, then Special Summon this card to
      your field; your opponent gets 1 {card:star_shard_token}." Gate: `ctx.event.kind == "third_summon"`. Result:
      `{sacrifice_board = true, summon_self = true, opp_token = "star_shard_token"}`.
-   - Falling Stars / Mưa Sao Băng: MYT 112, faction-less, rare, trap, trigger `opp_third_summon`. Text VI: "Phá mọi
+   - Falling Stars / Mưa Sao Băng: MYT 113, faction-less, rare, trap, trigger `opp_third_summon`. Text VI: "Phá mọi
      quái đối thủ đã Triệu hồi trong lượt này." EN: "Destroy every monster your opponent summoned this turn." Result:
      `{destroy_summoned = true}`.
    - Token Star Shard / Mảnh Sao (`star_shard_token`) 6/2 in `myt.yaml` `tokens:`.
@@ -96,7 +96,7 @@ trap) and Falling Stars / Mưa Sao Băng (a trap). Both wait on two engine items
   history (`publicAnswer`, `maskItem`).
 - Everything goes through `Apply` / `LegalActions`; a seed + log replays a match.
 - Card data rules: `name_vi`, `text_en`, `{card:<id>}`; card ids <= 27 chars.
-- Lua API v68: `docs/lua-api.md` header and the `sandbox.go` changelog paragraph.
+- Lua API v69: `docs/lua-api.md` header and the `sandbox.go` changelog paragraph.
 - Agent-text golden: regenerated only with the owner's approval (asked with this spec).
 
 ## Approaches

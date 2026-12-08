@@ -1,4 +1,4 @@
-# Omen Comet / Sao Chổi Điềm Dữ (`omen_comet`, `MYT-111`)
+# Omen Comet / Sao Chổi Điềm Dữ (`omen_comet`, `MYT-112`)
 
 Quái không phe 6/2 (EFX-078, EFX-079, vai Nibiru): Từ tay, trong lượt đối thủ, khi đối thủ Triệu hồi lá thứ 3 trong lượt, hiến tế mọi quái trên sân cả hai bên rồi Triệu hồi ĐB lá này; đối thủ nhận 1 token Mảnh Sao. Giữ đầu quái thú bằng đá nóng chảy, sừng và nanh, lửa cam lẫn vệt tím xanh, đuôi lửa dài quét chéo bầu trời sao; dưới đất một bãi chiến trường đang cháy.
 

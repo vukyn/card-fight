@@ -1,4 +1,4 @@
-# Falling Stars / Mưa Sao Băng (`falling_stars`, `MYT-112`)
+# Falling Stars / Mưa Sao Băng (`falling_stars`, `MYT-113`)
 
 Bẫy không phe (EFX-078): Khi đối thủ Triệu hồi lá thứ 3 trong lượt, phá mọi quái đối thủ đã Triệu hồi trong lượt này. Giữ cơn mưa sao băng trắng vàng đổ chéo từ bầu trời chàm, nổ tung trên chiến trường tối, vài bóng quái vừa xuất hiện bị trúng ở tiền cảnh.
 

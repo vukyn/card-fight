@@ -1,4 +1,4 @@
-# Card effect Lua API (v68)
+# Card effect Lua API (v69)
 
 Version history: each `vNN` change is recorded in `docs/decisions.md` under its item code.
 
@@ -63,7 +63,7 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
 | `ally_battle_destroyed` | Khi quái của bạn bị phá trong chiến đấu | `can_trigger` / `on_trigger` | trap only (load error on monster or spell) |
 | `from_hand` | Từ tay | `can_trigger` / `on_trigger` | monster only, runs from the hand (v64, `RUL-030`; load error on a spell or trap) |
 | `opp_special_summon` | Khi đối thủ Triệu hồi ĐB | `on_opp_special_summon` | continuous spell only (v64, `EFX-082`) |
-| `opp_third_summon` | Khi đối thủ Triệu hồi lá thứ 3 | `can_trigger` / `on_trigger` | trap only (v68, `EFX-078`) |
+| `opp_third_summon` | Khi đối thủ Triệu hồi lá thứ 3 | `can_trigger` / `on_trigger` | trap only (v69, `EFX-078`) |
 
 ### on_destroyed, on_graveyard, on_kill
 
@@ -248,7 +248,7 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
   - `opp_summon`: `{ summoned = {slot, id, name, faction, atk} }`.
   - `opp_effect`: `{ link = {kind, trigger, controller, card = {id, name, type, faction}} }`, `type`
     `monster` / `spell` / `trap`.
-  - `opp_third_summon` (v68, `EFX-078`): `{ kind = "third_summon", count }`, `count` = the turn player's summon count; see **The third-summon window**.
+  - `opp_third_summon` (v69, `EFX-078`): `{ kind = "third_summon", count }`, `count` = the turn player's summon count; see **The third-summon window**.
   - `ally_battle_destroyed`: `{destroyed = {slot, id, name, faction}, killer = {slot, id, name, faction, atk}}`
     (`atk` = the killer's effective ATK; no `attacker` / `target`). Hooks `hookTrapGate` / `hookTrap`.
 - Two-trigger traps: a trap may list **both** `attacked` and `opp_effect` (the one allowed pair; any other pair or
@@ -283,7 +283,7 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
   The hand card goes to the graveyard before the hook runs; the window is once per turn per seat.
 - Engine: `engine.HandTrapEffects{CanTriggerHand, OnTriggerHand}`; without it no hand window ever opens.
 
-### The third-summon window: `opp_third_summon` and `from_hand` (`EFX-078`, `EFX-079`, v68)
+### The third-summon window: `opp_third_summon` and `from_hand` (`EFX-078`, `EFX-079`, v69)
 
 - The window `third_summon` opens for the non-turn player when the turn player lands their third unit of a turn (every
   unit counts 1: a Triệu hồi thường and every Special Summon, tokens included; `docs/mechanics.md` § third-summon

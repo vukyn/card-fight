@@ -95,12 +95,12 @@ Owner approved 2026-12-05 (MYT): two Kaiju-style board breakers that swap an opp
 
 | lá | loại · độ hiếm · ATK/DEF | hiệu ứng | cần |
 |---|---|---|---|
-| Omen Comet / Sao Chổi Điềm Dữ | quái · epic · 6/2 | Trong lượt đối thủ, sau khi đối thủ Triệu hồi lá thứ 3 trong lượt (cả Triệu hồi ĐB và token): từ tay, hiến tế mọi quái trên sân cả hai bên, Triệu hồi ĐB lá này lên sân bạn; đối thủ nhận 1 token Mảnh Sao (6/2). | ✓ shipped (MYT 111) |
-| Falling Stars / Mưa Sao Băng | bẫy · rare | Khi đối thủ Triệu hồi lá thứ 3 trong lượt (cả Triệu hồi ĐB và token): phá mọi quái đối thủ đã Triệu hồi trong lượt này. | ✓ shipped (MYT 112) |
+| Omen Comet / Sao Chổi Điềm Dữ | quái · epic · 6/2 | Trong lượt đối thủ, sau khi đối thủ Triệu hồi lá thứ 3 trong lượt (cả Triệu hồi ĐB và token): từ tay, hiến tế mọi quái trên sân cả hai bên, Triệu hồi ĐB lá này lên sân bạn; đối thủ nhận 1 token Mảnh Sao (6/2). | ✓ shipped (MYT 112) |
+| Falling Stars / Mưa Sao Băng | bẫy · rare | Khi đối thủ Triệu hồi lá thứ 3 trong lượt (cả Triệu hồi ĐB và token): phá mọi quái đối thủ đã Triệu hồi trong lượt này. | ✓ shipped (MYT 113) |
 
 4 cards · rare 2, epic 2 · monster 3, trap 1 · token: Mảnh Sao (6/2) · ✓ today: all four.
 
-- **Owner decisions** (2026-12-05): Molten Giant sacrifices 2 of the opponent's monsters; Omen Comet waited for the hand-trap rule (`RUL-030`, shipped 2026-12-07) rather than ship as a set card, and shipped 2026-12-08 with Falling Stars as MYT 111, 112 (`EFX-078`, `EFX-079`); a trap with a near role was added beside it; stats, the 3-summon threshold and the 2 HP loss as proposed.
+- **Owner decisions** (2026-12-05): Molten Giant sacrifices 2 of the opponent's monsters; Omen Comet waited for the hand-trap rule (`RUL-030`, shipped 2026-12-07) rather than ship as a set card, and shipped 2026-12-08 with Falling Stars as MYT 112, 112 (`EFX-078`, `EFX-079`); a trap with a near role was added beside it; stats, the 3-summon threshold and the 2 HP loss as proposed.
 - River Serpent can be Normal Summoned like any 5/6, so it is never dead. Molten Giant does nothing while the opponent has fewer than 2 monsters (accepted: there is no board to break then).
 - Not repeats: Cataclysm destroys every monster whenever it is cast; Omen Comet only answers a turn of 3 summons, from the hand, and leaves both players a 6/2. Falling Stars differs from Omen Comet in what it hits (only the opponent's monsters summoned that turn, destroyed, no token, no body for you) and from Goblin Trap / Cursed Spindle (one Normal Summon) in that it waits for the third summon of any kind.
 - The threshold is 3, not Yu-Gi-Oh's 5: one Normal Summon per turn here; Goblin, Tây Du and token decks reach 3.
