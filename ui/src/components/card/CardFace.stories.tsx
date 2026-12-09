@@ -4,7 +4,7 @@ import { Box, Button, Flex, Heading, Stack, Text } from "@chakra-ui/react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Card, PrintingStyle, Rarity } from "@/types";
 import { card, CATALOG, KEYWORDS, STYLES, TOKEN_STYLES } from "@/fixtures";
-import { PRINTING_LABEL, RARITY_LABEL } from "@/utils";
+import { printingLabel, rarityLabel } from "@/utils";
 import { CardBack, CardFace, type CardState } from "@/components/card";
 
 // Every story renders all five printings side by side, so a change to one face is always
@@ -35,7 +35,7 @@ function Showcase({ render }: { render: (style: PrintingStyle) => ReactNode }) {
 				{STYLES.map((style) => (
 					<Stack key={style} gap="2" data-printing-block={style}>
 						<Heading as="h2" size="sm">
-							{PRINTING_LABEL[style]}
+							{printingLabel(style)}
 						</Heading>
 						{render(style)}
 					</Stack>
@@ -364,13 +364,13 @@ function PrintingSheet({ style }: { style: PrintingStyle }) {
 		<Stack p="6" gap="8">
 			<Stack gap="3">
 				<Heading as="h2" size="md">
-					{PRINTING_LABEL[style]} · có art
+					{printingLabel(style)} · có art
 				</Heading>
 				<AllSizes id="knight" style={style} />
 			</Stack>
 			<Stack gap="3">
 				<Heading as="h2" size="md">
-					{PRINTING_LABEL[style]} · không art
+					{printingLabel(style)} · không art
 				</Heading>
 				<AllSizes id="berserker" style={style} withArt={false} />
 			</Stack>
@@ -448,7 +448,7 @@ export const RarityMarks: Story = {
 		const canvas = within(canvasElement);
 		for (const rarity of RARITIES) {
 			// 5 printings x 3 sizes per rarity.
-			await expect(canvas.getAllByRole("img", { name: `Độ hiếm: ${RARITY_LABEL[rarity]}` })).toHaveLength(15);
+			await expect(canvas.getAllByRole("img", { name: `Độ hiếm: ${rarityLabel(rarity)}` })).toHaveLength(15);
 		}
 	},
 };
@@ -511,7 +511,7 @@ export const GoblinScoutArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{OWNER_STYLES.map((style) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					{/* `detail` fills its container's width, as in the side panel. */}
 					<Box w="280px">
 						<CardFace card={card("goblin_scout")} image={style === "manga" ? "/cards/img/goblin_scout_manga.webp" : "/cards/img/goblin_scout.webp"} style={style} rarity="common" size="detail" />
@@ -609,7 +609,7 @@ export const TokenFrames: Story = {
 				{TOKEN_STYLES.map((style) => (
 					<Stack key={style} gap="2" data-printing-block={style}>
 						<Heading as="h2" size="sm">
-							{PRINTING_LABEL[style]}
+							{printingLabel(style)}
 						</Heading>
 						<Flex gap="5" align="flex-end" wrap="wrap">
 							{TOKEN_SIZES.map((size) => {
@@ -700,7 +700,7 @@ export const SpellInstant: Story = {
 				{SPELL_STYLES.map((style) => (
 					<Stack key={style} gap="2" data-printing-block={style}>
 						<Heading as="h2" size="sm">
-							{PRINTING_LABEL[style]}
+							{printingLabel(style)}
 						</Heading>
 						<AllSizes id="lucky_rummage" style={style} withArt={false} />
 					</Stack>
@@ -743,7 +743,7 @@ export const GoblinWarriorArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{GOBLIN_WARRIOR_STYLES.map((style) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("goblin_warrior")} image="/cards/img/goblin_warrior.webp" style={style} rarity="common" size="detail" />
 					</Box>
@@ -772,7 +772,7 @@ export const PhoenixWarriorArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{PHOENIX_ART.map(({ style, image }) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("phoenix_warrior")} image={image} style={style} rarity="legendary" size="detail" />
 					</Box>
@@ -796,7 +796,7 @@ export const ForestGuardianArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{FOREST_GUARDIAN_STYLES.map((style) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("forest_guardian")} image="/cards/img/forest_guardian.webp" style={style} rarity="rare" size="detail" />
 					</Box>
@@ -820,7 +820,7 @@ export const AncientGuardianArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{ANCIENT_GUARDIAN_STYLES.map((style) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("ancient_guardian")} image="/cards/img/ancient_guardian.webp" style={style} rarity="epic" size="detail" />
 					</Box>
@@ -844,7 +844,7 @@ export const EliteSwordsmanArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{ELITE_SWORDSMAN_STYLES.map((style) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("elite_swordsman")} image="/cards/img/elite_swordsman.webp" style={style} rarity="epic" size="detail" />
 					</Box>
@@ -868,7 +868,7 @@ export const WolfPupArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{WOLF_PUP_STYLES.map((style) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("wolf_pup")} image="/cards/img/wolf_pup.webp" style={style} rarity="common" size="detail" />
 					</Box>
@@ -897,7 +897,7 @@ export const DragonWhelpArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{DRAGON_WHELP_ART.map(({ style, image }) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("dragon_whelp")} image={image} style={style} rarity="epic" size="detail" />
 					</Box>
@@ -921,7 +921,7 @@ export const SquireArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{SQUIRE_STYLES.map((style) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("squire")} image="/cards/img/squire.webp" style={style} rarity="common" size="detail" />
 					</Box>
@@ -950,7 +950,7 @@ export const DragonEggArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{DRAGON_EGG_ART.map(({ style, image }) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("dragon_egg")} image={image} style={style} rarity="rare" size="detail" />
 					</Box>
@@ -979,7 +979,7 @@ export const GoblinQueenArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{GOBLIN_QUEEN_ART.map(({ style, image }) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("goblin_queen")} image={image} style={style} rarity="epic" size="detail" />
 					</Box>
@@ -1003,7 +1003,7 @@ export const ShadowAssassinArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{SHADOW_ASSASSIN_STYLES.map((style) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("shadow_assassin")} image="/cards/img/shadow_assassin.webp" style={style} rarity="common" size="detail" />
 					</Box>
@@ -1027,7 +1027,7 @@ export const ElfArcherArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{ELF_ARCHER_STYLES.map((style) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("elf_archer")} image="/cards/img/elf_archer.webp" style={style} rarity="common" size="detail" />
 					</Box>
@@ -1051,7 +1051,7 @@ export const DarkElfArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{DARK_ELF_STYLES.map((style) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("dark_elf")} image="/cards/img/dark_elf.webp" style={style} rarity="common" size="detail" />
 					</Box>
@@ -1075,7 +1075,7 @@ export const TreantArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{TREANT_STYLES.map((style) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("treant")} image="/cards/img/treant.webp" style={style} rarity="rare" size="detail" />
 					</Box>
@@ -1104,7 +1104,7 @@ export const GoblinKingArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{GOBLIN_KING_ART.map(({ style, image }) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("goblin_king")} image={image} style={style} rarity="legendary" size="detail" />
 					</Box>
@@ -1128,7 +1128,7 @@ export const DarkKnightArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{DARK_KNIGHT_STYLES.map((style) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("dark_knight")} image="/cards/img/dark_knight.webp" style={style} rarity="epic" size="detail" />
 					</Box>
@@ -1152,7 +1152,7 @@ export const BattleMageArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{BATTLE_MAGE_STYLES.map((style) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("battle_mage")} image="/cards/img/battle_mage.webp" style={style} rarity="rare" size="detail" />
 					</Box>
@@ -1176,7 +1176,7 @@ export const StoneGolemArt: Story = {
 	render: () => (
 		<Flex p="6" gap="8" wrap="wrap" align="flex-start">
 			{STONE_GOLEM_STYLES.map((style) => (
-				<Labeled key={style} caption={PRINTING_LABEL[style]}>
+				<Labeled key={style} caption={printingLabel(style)}>
 					<Box w="280px">
 						<CardFace card={card("stone_golem")} image="/cards/img/stone_golem.webp" style={style} rarity="rare" size="detail" />
 					</Box>
@@ -1206,7 +1206,7 @@ export const ArtFocus: Story = {
 			{[undefined, 10].map((focusY) => (
 				<Flex key={String(focusY)} gap="6" wrap="wrap" align="flex-start" data-focus-row={focusY ?? "default"}>
 					{FOCUS_STYLES.map((style) => (
-						<Labeled key={style} caption={`${PRINTING_LABEL[style]}, focus_y ${focusY ?? "mặc định"}`}>
+						<Labeled key={style} caption={`${printingLabel(style)}, focus_y ${focusY ?? "mặc định"}`}>
 							<Box w="208px">
 								<CardFace card={card("squire")} image="/cards/img/squire.webp" focusY={focusY} style={style} rarity="common" size="detail" />
 							</Box>

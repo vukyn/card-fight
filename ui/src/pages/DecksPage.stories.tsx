@@ -3,6 +3,8 @@ import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { DecksPageApi } from "@/pages";
 import { DecksPage } from "@/pages";
 import { CATALOG, CATALOG_VI } from "@/fixtures/cards";
+import { ApiError } from "@/apis";
+import { uiLangStory } from "@/fixtures";
 import { updateSettings } from "@/hooks";
 import { KEYWORDS } from "@/fixtures/keywords";
 import type { MyDeckSummary } from "@/types";
@@ -147,5 +149,34 @@ export const LoadError: Story = {
 		const alert = await canvas.findByRole("alert");
 		await expect(alert).toHaveTextContent("Không tải được bộ deck");
 		await expect(within(alert).getByRole("button", { name: "Thử lại" })).toBeVisible();
+	},
+};
+
+const TWENTY = ["goblin_scout", "slime", "wolf_pup", "bat_swarm", "goblin_warrior", "shield_bearer", "archer"].flatMap((id, at) => (at < 6 ? [{ card_id: id, printing: "normal" as const, count: 3 }] : [{ card_id: id, printing: "normal" as const, count: 2 }]));
+
+/** List and editor chrome in English; a save the server refuses shows the English text of its code. */
+export const English: Story = {
+	beforeEach: uiLangStory("en"),
+	args: {
+		api: {
+			...api(DECKS),
+			getCollection: () => Promise.resolve({ balance: 5, cards: TWENTY.map((line) => ({ card_id: line.card_id, printing: "normal" as const, count: 3 })) }),
+			getMyDeck: (id) => Promise.resolve({ id, name: "Bầy Goblin", cards: TWENTY }),
+			updateMyDeck: () => Promise.reject(new ApiError("Deck cần ít nhất 20 lá (đang có 19)", 400, "deck_too_small", { min: 20, count: 19 })),
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByRole("heading", { name: "Decks" })).toBeVisible();
+		const list = await canvas.findByRole("list", { name: "My decks" });
+		await expect(within(list).getAllByText("30 cards")).toHaveLength(2);
+		await expect(canvas.getByRole("button", { name: "New deck" })).toBeVisible();
+		await userEvent.click(canvas.getByRole("button", { name: "Edit Bầy Goblin" }));
+		await expect(await canvas.findByRole("heading", { name: "Edit deck: Bầy Goblin" })).toBeVisible();
+		await expect(canvas.getByRole("button", { name: "Back to the list" })).toBeVisible();
+		await expect(canvas.getByLabelText("Deck name")).toBeVisible();
+		await userEvent.click(await canvas.findByRole("button", { name: "Save" }));
+		await expect(await canvas.findByText("A deck needs at least 20 cards (it has 19)")).toBeVisible();
+		await expect(canvas.getByText("Could not save the deck")).toBeVisible();
 	},
 };

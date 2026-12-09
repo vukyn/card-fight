@@ -54,6 +54,7 @@ type Slot struct {
 type Pack struct {
 	ID         string
 	Name       string
+	NameEN     string // optional English display name
 	Series     string // series code
 	SeriesName string
 	Image      string // bare file name, may be empty
@@ -80,6 +81,7 @@ type CardChoice struct {
 type packYAML struct {
 	ID       string         `yaml:"id"`
 	Name     string         `yaml:"name"`
+	NameEN   string         `yaml:"name_en"`
 	Series   string         `yaml:"series"`
 	Image    string         `yaml:"image"`
 	Size     int            `yaml:"size"`
@@ -165,6 +167,10 @@ func (c *Catalog) loadFile(f string, seriesName map[string]string) (Pack, error)
 	if y.ID == "" || y.Name == "" {
 		return Pack{}, errors.New("pack needs id and name")
 	}
+	nameEN, err := cards.CheckNameEN(y.NameEN)
+	if err != nil {
+		return Pack{}, err
+	}
 	name, ok := seriesName[y.Series]
 	if !ok {
 		return Pack{}, fmt.Errorf("unknown series %q", y.Series)
@@ -223,7 +229,7 @@ func (c *Catalog) loadFile(f string, seriesName map[string]string) (Pack, error)
 			}
 		}
 	}
-	return Pack{ID: y.ID, Name: y.Name, Series: y.Series, SeriesName: name, Image: y.Image,
+	return Pack{ID: y.ID, Name: y.Name, NameEN: nameEN, Series: y.Series, SeriesName: name, Image: y.Image,
 		Size: y.Size, Slots: y.Slots, Printing: y.Printing, Price: y.Price, ComingSoon: y.Coming}, nil
 }
 

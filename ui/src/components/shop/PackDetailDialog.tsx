@@ -1,9 +1,11 @@
 "use client";
 
 import { useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Dialog, HStack, IconButton, Kbd, Portal, Tabs, Text } from "@chakra-ui/react";
 import { LuX } from "react-icons/lu";
 import type { CardInfo, PackInfo, Rarity } from "@/types";
+import { localName, type Lang } from "@/utils";
 import { OddsTable } from "./OddsTable";
 import { PackCardList } from "./PackCardList";
 
@@ -24,6 +26,7 @@ export interface PackDetailDialogProps {
  * tabs (←/→ on the tab list switch them; ↑/↓ and PageUp/PageDown scroll it). Esc, `I` or the close button closes it.
  */
 export function PackDetailDialog({ pack, open, onClose, names, catalog }: PackDetailDialogProps) {
+	const { t, i18n } = useTranslation();
 	const body = useRef<HTMLDivElement>(null);
 	const total = RARITIES.reduce((sum, rarity) => sum + (pack.cards[rarity]?.length ?? 0), 0);
 	return (
@@ -58,10 +61,10 @@ export function PackDetailDialog({ pack, open, onClose, names, catalog }: PackDe
 						<Dialog.Header>
 							<HStack justify="space-between" w="full" align="start" gap="4">
 								<Dialog.Title fontSize="xl" fontWeight="800">
-									{pack.name}
+									{localName(pack, i18n.language as Lang)}
 								</Dialog.Title>
 								<Dialog.CloseTrigger asChild position="static">
-									<IconButton aria-label="Đóng" variant="ghost" size="sm" color="panel.muted" _hover={{ color: "panel.fg", bg: "whiteAlpha.100" }}>
+									<IconButton aria-label={t("common.close")} variant="ghost" size="sm" color="panel.muted" _hover={{ color: "panel.fg", bg: "whiteAlpha.100" }}>
 										<LuX />
 									</IconButton>
 								</Dialog.CloseTrigger>
@@ -69,12 +72,12 @@ export function PackDetailDialog({ pack, open, onClose, names, catalog }: PackDe
 						</Dialog.Header>
 						<Dialog.Body ref={body}>
 							<Text fontSize="sm" color="panel.muted" mb="4">
-								{pack.series.name} ({pack.series.code}) · {pack.size} lá mỗi gói · {pack.price} vàng
+								{pack.series.name} ({pack.series.code}) · {t("shop.perPack", { size: pack.size })} · {pack.price} {t("shop.gold")}
 							</Text>
 							<Tabs.Root defaultValue="odds" variant="enclosed" lazyMount>
-								<Tabs.List aria-label="Chi tiết gói">
-									<Tabs.Trigger value="odds">Tỉ lệ ra bài</Tabs.Trigger>
-									<Tabs.Trigger value="cards">Lá trong gói ({total})</Tabs.Trigger>
+								<Tabs.List aria-label={t("shop.dialog.ariaLabel")}>
+									<Tabs.Trigger value="odds">{t("shop.odds.title")}</Tabs.Trigger>
+									<Tabs.Trigger value="cards">{t("shop.dialog.cardsTab", { total })}</Tabs.Trigger>
 								</Tabs.List>
 								<Tabs.Content value="odds">
 									<OddsTable pack={pack} />
@@ -86,7 +89,7 @@ export function PackDetailDialog({ pack, open, onClose, names, catalog }: PackDe
 						</Dialog.Body>
 						<Dialog.Footer justifyContent="flex-start">
 							<Text fontSize="xs" color="panel.muted">
-								<Kbd size="sm">←</Kbd> <Kbd size="sm">→</Kbd> đổi tab · <Kbd size="sm">↑</Kbd> <Kbd size="sm">↓</Kbd> cuộn · <Kbd size="sm">Esc</Kbd> hoặc <Kbd size="sm">I</Kbd> đóng
+								<Kbd size="sm">←</Kbd> <Kbd size="sm">→</Kbd> {t("shop.dialog.keyTab")} · <Kbd size="sm">↑</Kbd> <Kbd size="sm">↓</Kbd> {t("shop.dialog.keyScroll")} · <Kbd size="sm">Esc</Kbd> {t("shop.dialog.keyOr")} <Kbd size="sm">I</Kbd> {t("shop.dialog.keyClose")}
 							</Text>
 						</Dialog.Footer>
 					</Dialog.Content>

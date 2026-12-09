@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { DeckEditor } from "@/components/decks";
-import { CATALOG } from "@/fixtures/cards";
+import { updateSettings, useLocale } from "@/hooks";
+import { CATALOG, CATALOG_VI } from "@/fixtures/cards";
 import { FACTIONS } from "@/fixtures/factions";
 import { KEYWORDS } from "@/fixtures/keywords";
 import type { DeckCard, MyDeck } from "@/types";
@@ -230,5 +231,36 @@ export const DraftRestored: Story = {
 		await expect(count(canvasElement)).toBe("24 / 30");
 		await userEvent.click(canvas.getByRole("button", { name: "Bỏ bản nháp" }));
 		await waitFor(() => expect(count(canvasElement)).toBe("30 / 30"));
+	},
+};
+
+/** The page's catalogue path: names follow the card-name setting, so a switch re-sorts the lines. */
+function LocalizedEditor(props: Parameters<typeof DeckEditor>[0]) {
+	const { cards } = useLocale(props.cards);
+	return <DeckEditor {...props} cards={cards} />;
+}
+
+/** A language switch re-sorts the lines and re-labels the editor, but never makes the saved deck look edited or writes a draft. */
+export const LanguageSwitchStaysClean: Story = {
+	args: { deck: LEGAL, cards: CATALOG_VI, draftOwner: "vu", storage: memoryStorage() },
+	render: (args) => <LocalizedEditor {...args} />,
+	beforeEach: () => () => updateSettings({ cardNameLang: "en", uiLang: "vi" }),
+	play: async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByRole("button", { name: "Lưu" });
+		await userEvent.keyboard("{Control>}s{/Control}");
+		await expect(await canvas.findByText("Đã lưu")).toBeVisible();
+		await expect(args.storage?.length).toBe(0);
+		const order = () => lines(canvasElement).map((line) => line.getAttribute("data-deck-line"));
+		const before = order();
+		updateSettings({ cardNameLang: "vi" });
+		await waitFor(() => expect(order()).not.toEqual(before));
+		await expect(canvas.getByText("Đã lưu")).toBeVisible();
+		updateSettings({ uiLang: "en" });
+		await waitFor(() => expect(canvas.getByText("Saved")).toBeVisible());
+		await expect(canvas.queryByText("Đã khôi phục bản nháp chưa lưu.")).toBeNull();
+		await expect(canvas.queryByText("Unsaved draft restored.")).toBeNull();
+		await expect(args.storage?.length).toBe(0);
+		await expect(onSave).toHaveBeenCalledTimes(1);
 	},
 };

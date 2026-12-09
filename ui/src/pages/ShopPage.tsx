@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { LuInfo } from "react-icons/lu";
 import { ComingSoonBadge, PackDetailDialog, PackOpening, PackShelf } from "@/components/shop";
 import { useLocale } from "@/hooks";
-import { packShowcase, wrapIndex } from "@/utils";
+import { errorText } from "@/i18n/errors";
+import { localName, packShowcase, wrapIndex, type Lang } from "@/utils";
 import { getCards, getCollection, getFactions, getKeywords, getPacks, getTags, openPack } from "@/apis";
 import type { CardInfo, Collection, Faction, Keyword, PackInfo, PackOpenResult, PackPull, Tag } from "@/types";
 
@@ -38,15 +40,14 @@ export interface ShopPageProps {
 
 const REAL_API: ShopPageApi = { getPacks, getCards, getKeywords, getFactions, getTags, openPack, getCollection };
 
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
-
-type Load = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; packs: PackInfo[] };
+type Load = { state: "loading" } | { state: "error"; error: unknown } | { state: "ready"; packs: PackInfo[] };
 
 /**
  * The shop: the packs on a shelf (the selected one large, its best cards fanned out behind it), its
  * name, price and `Mở gói`; the odds and the card list wait in a details dialog (`Chi tiết`, `I`).
  */
 export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProps) {
+	const { t, i18n } = useTranslation();
 	const [load, setLoad] = useState<Load>({ state: "loading" });
 	const [attempt, setAttempt] = useState(0);
 	const [selectedId, setSelectedId] = useState<string>();
@@ -146,7 +147,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 			.then(() => apiRef.current.getPacks())
 			.then(
 				(packs) => alive && setLoad({ state: "ready", packs }),
-				(failure) => alive && setLoad({ state: "error", message: message(failure) }),
+				(failure) => alive && setLoad({ state: "error", error: failure }),
 			);
 		return () => {
 			alive = false;
@@ -232,7 +233,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 	return (
 		<Flex
 			as="main"
-			aria-label="Cửa hàng"
+			aria-label={t("shop.title")}
 			minH="100dvh"
 			direction="column"
 			align="center"
@@ -245,12 +246,12 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 		>
 			<HStack justify="space-between" w="full" maxW="6xl" wrap="wrap" gap="4">
 				<Heading as="h1" size="2xl" fontWeight="800">
-					Cửa hàng
+					{t("shop.title")}
 				</Heading>
 				<HStack gap="3" wrap="wrap">
 					{balance !== undefined && (
 						<HStack
-							aria-label={`Số dư: ${balance} vàng`}
+							aria-label={t("shop.balanceAria", { balance })}
 							role="status"
 							gap="2"
 							h="11"
@@ -265,28 +266,28 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 								{balance}
 							</Text>
 							<Text as="span" fontSize="sm" color="panel.muted">
-								vàng
+								{t("shop.gold")}
 							</Text>
 						</HStack>
 					)}
 					<Button variant="outline" h="11" borderColor="table.zoneLine" onClick={onBack}>
-						Về màn hình chính
+						{t("common.backHome")}
 					</Button>
 				</HStack>
 			</HStack>
 
 			{load.state === "loading" && (
 				<Text role="status" color="panel.muted" mt="16">
-					Đang tải gói bài…
+					{t("shop.loading")}
 				</Text>
 			)}
 			{load.state === "error" && (
 				<Box role="alert" mt="16" px="3" py="2" rounded="md" borderWidth="1px" borderColor="stat.atk" bg="blackAlpha.400">
 					<Text fontSize="sm" color="stat.atk" fontWeight="600">
-						Không tải được gói bài
+						{t("shop.loadFailed")}
 					</Text>
 					<Text fontSize="sm" mb="2">
-						{load.message}
+						{errorText(load.error)}
 					</Text>
 					<Button
 						size="sm"
@@ -295,13 +296,13 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 							setAttempt((count) => count + 1);
 						}}
 					>
-						Thử lại
+						{t("common.retry")}
 					</Button>
 				</Box>
 			)}
 			{load.state === "ready" && packs.length === 0 && (
 				<Text color="panel.muted" mt="16">
-					Chưa có gói bài nào.
+					{t("shop.empty")}
 				</Text>
 			)}
 
@@ -309,7 +310,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 				<>
 					<PackShelf packs={packs} index={index} onIndex={(at) => setSelectedId(packs[at].id)} showcase={showcase} />
 
-					<Stack as="section" aria-label="Gói đang chọn" align="center" gap="3" textAlign="center">
+					<Stack as="section" aria-label={t("shop.selectedAria")} align="center" gap="3" textAlign="center">
 						<HStack gap="2.5">
 							<Text as="span" px="2.5" py="0.5" rounded="full" borderWidth="1px" borderColor="cardBack.edge" color="cardBack.edge" fontSize="xs" fontWeight="800" letterSpacing="widest">
 								{selected.series.code}
@@ -319,17 +320,17 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 							</Text>
 						</HStack>
 						<Heading as="h2" size="3xl" fontWeight="800">
-							{selected.name}
+							{localName(selected, i18n.language as Lang)}
 						</Heading>
 						{selected.coming_soon && <ComingSoonBadge />}
-						<Text color="panel.muted">{selected.size} lá mỗi gói</Text>
-						<HStack aria-label={`Giá: ${selected.price} vàng`} gap="2" align="center">
+						<Text color="panel.muted">{t("shop.perPack", { size: selected.size })}</Text>
+						<HStack aria-label={t("shop.priceAria", { price: selected.price })} gap="2" align="center">
 							<Coin size={26} />
 							<Text as="span" fontSize="4xl" fontWeight="800" color={canOpen ? "cursor.ring" : "panel.muted"} lineHeight="1">
 								{selected.price}
 							</Text>
 							<Text as="span" color="panel.muted">
-								vàng
+								{t("shop.gold")}
 							</Text>
 						</HStack>
 						<HStack gap="3" wrap="wrap" justify="center" mt="1">
@@ -343,10 +344,10 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 								disabled={!canOpen}
 								onClick={() => setOpening(true)}
 							>
-								Mở gói
+								{t("shop.open")}
 							</Button>
 							<Button size="xl" variant="outline" borderColor="table.zoneLine" onClick={() => setDetailOpen(true)}>
-								<LuInfo /> Chi tiết
+								<LuInfo /> {t("shop.details")}
 							</Button>
 						</HStack>
 					</Stack>
@@ -357,19 +358,19 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 
 			<HStack mt="auto" gap="5" wrap="wrap" justify="center" fontSize="xs" color="panel.muted">
 				<Text as="span">
-					<Kbd size="sm">←</Kbd> <Kbd size="sm">→</Kbd> chọn gói
+					<Kbd size="sm">←</Kbd> <Kbd size="sm">→</Kbd> {t("shop.keyPick")}
 				</Text>
 				<Text as="span">
-					<Kbd size="sm">Enter</Kbd> mở gói
+					<Kbd size="sm">Enter</Kbd> {t("shop.keyOpen")}
 				</Text>
 				<Text as="span">
-					<Kbd size="sm">↑</Kbd> <Kbd size="sm">↓</Kbd> cuộn
+					<Kbd size="sm">↑</Kbd> <Kbd size="sm">↓</Kbd> {t("shop.keyScroll")}
 				</Text>
 				<Text as="span">
-					<Kbd size="sm">I</Kbd> chi tiết
+					<Kbd size="sm">I</Kbd> {t("shop.keyDetails")}
 				</Text>
 				<Text as="span">
-					<Kbd size="sm">Esc</Kbd> về màn hình chính
+					<Kbd size="sm">Esc</Kbd> {t("shop.keyBack")}
 				</Text>
 			</HStack>
 		</Flex>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clearDeckDraft, deckDraftKey, readDeckDraft, writeDeckDraft } from "./deckDraft";
+import { clearDeckDraft, deckDraftKey, deckSnapshot, readDeckDraft, writeDeckDraft } from "./deckDraft";
 
 class MemoryStorage {
 	items = new Map<string, string>();
@@ -47,5 +47,21 @@ describe("deck drafts", () => {
 		expect(() => writeDeckDraft("k", { name: "", cards: [] }, broken)).not.toThrow();
 		expect(readDeckDraft("k", broken)).toBeUndefined();
 		expect(() => clearDeckDraft("k", broken)).not.toThrow();
+	});
+});
+
+describe("deckSnapshot", () => {
+	const a = { card_id: "archer", printing: "normal" as const, count: 2 };
+	const b = { card_id: "knight", printing: "normal" as const, count: 1 };
+	it("ignores line order", () => {
+		expect(deckSnapshot("x", [a, b])).toBe(deckSnapshot("x", [b, a]));
+	});
+	it("sorts by id then printing", () => {
+		const normal = { card_id: "archer", printing: "normal" as const, count: 1 };
+		const foil = { card_id: "archer", printing: "foil" as const, count: 1 };
+		expect(deckSnapshot("x", [normal, foil])).toBe(deckSnapshot("x", [foil, normal]));
+	});
+	it("trims the name", () => {
+		expect(deckSnapshot("  x ", [a])).toBe(deckSnapshot("x", [a]));
 	});
 });

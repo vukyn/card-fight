@@ -16,12 +16,18 @@ type DeckLine struct {
 }
 
 // DeckError is the first deck rule a build broke; Msg is player-facing (Vietnamese).
-type DeckError struct{ Msg string }
+// Code is a stable machine-readable rule name and Params name cards by id and
+// printings by style, so a client can translate without parsing Msg.
+type DeckError struct {
+	Msg    string
+	Code   string
+	Params map[string]any
+}
 
 func (e *DeckError) Error() string { return e.Msg }
 
-func deckErr(format string, args ...any) error {
-	return &DeckError{Msg: fmt.Sprintf(format, args...)}
+func deckErr(code string, params map[string]any, format string, args ...any) error {
+	return &DeckError{Msg: fmt.Sprintf(format, args...), Code: code, Params: params}
 }
 
 var printingLabels = map[string]string{
@@ -55,10 +61,10 @@ func BuildDeck(name string, lines []DeckLine, pool map[string]engine.Card, meta 
 	for _, l := range lines {
 		c, ok := pool[l.ID]
 		if !ok {
-			return Deck{}, deckErr("Lá không tồn tại: %s", l.ID)
+			return Deck{}, deckErr("deck_unknown_card", map[string]any{"card": l.ID}, "Lá không tồn tại: %s", l.ID)
 		}
 		if l.Count < 1 {
-			return Deck{}, deckErr("%s: số lượng phải ≥ 1", c.Name)
+			return Deck{}, deckErr("deck_bad_count", map[string]any{"card": l.ID}, "%s: số lượng phải ≥ 1", c.Name)
 		}
 		if l.Printing != "" {
 			has := false
@@ -69,7 +75,7 @@ func BuildDeck(name string, lines []DeckLine, pool map[string]engine.Card, meta 
 				}
 			}
 			if !has {
-				return Deck{}, deckErr("%s không có bản in %s", c.Name, PrintingLabel(l.Printing))
+				return Deck{}, deckErr("deck_no_printing", map[string]any{"card": l.ID, "printing": l.Printing}, "%s không có bản in %s", c.Name, PrintingLabel(l.Printing))
 			}
 			c.Printing = l.Printing
 		}
@@ -85,18 +91,18 @@ func BuildDeck(name string, lines []DeckLine, pool map[string]engine.Card, meta 
 		copies[l.ID] += l.Count
 	}
 	if total < rules.DeckMin {
-		return Deck{}, deckErr("Deck cần ít nhất %d lá (đang có %d)", rules.DeckMin, total)
+		return Deck{}, deckErr("deck_too_small", map[string]any{"min": rules.DeckMin, "count": total}, "Deck cần ít nhất %d lá (đang có %d)", rules.DeckMin, total)
 	}
 	if total > want {
-		return Deck{}, deckErr("Deck tối đa %d lá (đang có %d)", want, total)
+		return Deck{}, deckErr("deck_too_large", map[string]any{"max": want, "count": total}, "Deck tối đa %d lá (đang có %d)", want, total)
 	}
 	for _, l := range lines {
 		limit := limits.Max(l.ID)
 		if limit == 0 {
-			return Deck{}, deckErr("%s bị cấm", pool[l.ID].Name)
+			return Deck{}, deckErr("deck_banned", map[string]any{"card": l.ID}, "%s bị cấm", pool[l.ID].Name)
 		}
 		if copies[l.ID] > limit {
-			return Deck{}, deckErr("%s: tối đa %d bản", pool[l.ID].Name, limit)
+			return Deck{}, deckErr("deck_over_limit", map[string]any{"card": l.ID, "limit": limit}, "%s: tối đa %d bản", pool[l.ID].Name, limit)
 		}
 	}
 	return d, nil

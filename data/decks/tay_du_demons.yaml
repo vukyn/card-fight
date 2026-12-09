@@ -3,6 +3,7 @@
 # attackers. Book of Life and Death returns the fallen to the hand.
 # CRD-035 (2026-12-09): 24 cards, the core at 2-3 copies, 2 faction-less.
 name: Tây Du · Yêu Quái Động
+name_en: Journey West · Demon Caves
 cards:
   - { id: bull_demon_king, count: 2 }
   - { id: princess_iron_fan, count: 3 }

@@ -1,7 +1,8 @@
+import { useTranslation } from "react-i18next";
 import { Box, Button, chakra, Flex, Stack, Text } from "@chakra-ui/react";
 import type { CardInfo, Faction, Keyword, PrintingStyle, Tag } from "@/types";
 import { CardFace, CardTypeText, FactionLine, RulesText, TagLine } from "@/components/card";
-import { collectorCode, hasRules, PRINTING_LABEL, RARITY_LABEL, type OwnedCounts } from "@/utils";
+import { collectorCode, hasRules, printingLabel, rarityLabel, type OwnedCounts } from "@/utils";
 import { cardOf } from "@/components/catalog/cardOf";
 
 export interface DeckCardDetailProps {
@@ -21,8 +22,9 @@ export interface DeckCardDetailProps {
 
 /** The highlighted card in the editor: the chosen printing's face, every printing with its owned count to choose from, and the add button. */
 export function DeckCardDetail({ card, keywords, factions, tags, owned, printing, onChoose, blocked, onAdd }: DeckCardDetailProps) {
+	const { t } = useTranslation();
 	const face = card.printings.find((entry) => entry.style === printing) ?? card.printings[0];
-	const heading = card.series && card.no !== undefined ? `${collectorCode({ series: card.series, no: card.no })}${card.rarity ? ` · ${RARITY_LABEL[card.rarity]}` : ""}` : "";
+	const heading = card.series && card.no !== undefined ? `${collectorCode({ series: card.series, no: card.no })}${card.rarity ? ` · ${rarityLabel(card.rarity)}` : ""}` : "";
 	return (
 		<Stack gap="3">
 			<Box>
@@ -43,9 +45,9 @@ export function DeckCardDetail({ card, keywords, factions, tags, owned, printing
 			</Flex>
 			<Stack gap="1">
 				<Text fontSize="xs" fontWeight="600" color="panel.muted">
-					Bản in ([ ] để đổi)
+					{t("decks.detail.printings")}
 				</Text>
-				<Flex role="radiogroup" aria-label="Bản in" gap="1.5" wrap="wrap" data-native-keys>
+				<Flex role="radiogroup" aria-label={t("decks.detail.printingsAria")} gap="1.5" wrap="wrap" data-native-keys>
 					{card.printings.map((entry) => {
 						const chosen = entry.style === printing;
 						const have = owned[card.id]?.[entry.style] ?? 0;
@@ -68,14 +70,14 @@ export function DeckCardDetail({ card, keywords, factions, tags, owned, printing
 								color={chosen ? "cursor.ink" : "panel.fg"}
 								fontWeight={chosen ? "700" : "500"}
 							>
-								{PRINTING_LABEL[entry.style]} · {have > 0 ? `có ${have}` : "chưa có"}
+								{printingLabel(entry.style)} · {have > 0 ? t("decks.detail.have", { have }) : t("decks.detail.haveNone")}
 							</chakra.button>
 						);
 					})}
 				</Flex>
 			</Stack>
 			<Button size="sm" onClick={onAdd} disabled={blocked !== undefined} bg="cursor.ring" color="cursor.ink" _hover={{ bg: "cursor.ring" }} data-native-keys>
-				Thêm vào deck (Enter)
+				{t("decks.detail.add")}
 			</Button>
 			{blocked && (
 				<Text data-add-blocked fontSize="xs" color="stat.atk">
@@ -83,7 +85,7 @@ export function DeckCardDetail({ card, keywords, factions, tags, owned, printing
 				</Text>
 			)}
 			<Box fontSize="sm" color="panel.fg">
-				{hasRules(cardOf(card)) ? <RulesText card={cardOf(card)} keywords={keywords} factions={factions} tags={tags} /> : <Text color="panel.muted">Chưa có hiệu ứng</Text>}
+				{hasRules(cardOf(card)) ? <RulesText card={cardOf(card)} keywords={keywords} factions={factions} tags={tags} /> : <Text color="panel.muted">{t("catalog.detail.noEffect")}</Text>}
 			</Box>
 		</Stack>
 	);

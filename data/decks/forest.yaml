@@ -4,6 +4,7 @@
 # Acorn Keeper takes a Forest monster back to the hand when destroyed. Cataclysm resets a lost board.
 # CRD-035 (2026-12-09): 25 cards, the core at 2-3 copies, 2 faction-less.
 name: Rừng
+name_en: Forest
 cards:
   - { id: wolf_pup, count: 3 }
   - { id: elf_archer, count: 2 }

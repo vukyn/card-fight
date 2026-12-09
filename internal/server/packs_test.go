@@ -221,3 +221,34 @@ func TestPacksBehindHostAllowList(t *testing.T) {
 		}
 	}
 }
+
+func TestPacksServeNameEN(t *testing.T) {
+	dir := t.TempDir()
+	body := strings.Replace(packYAML, "name: Fixture\n", "name: Fixture\nname_en: Fixture Pack\n", 1)
+	if err := os.WriteFile(filepath.Join(dir, "fix.yaml"), []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	catalog, err := shop.LoadPacks(dir, packMeta())
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool, decks := testDecks()
+	s := New(Config{RunsDir: t.TempDir(), UI: fakeUI(), Packs: catalog}, pool, decks, &fakeLauncher{})
+	ts := serve(t, s)
+	t.Cleanup(s.Close)
+	resp, err := ts.Client().Get(ts.URL + "/api/packs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out []struct {
+		Name   string `json:"name"`
+		NameEN string `json:"name_en"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil || len(out) != 1 {
+		t.Fatalf("decode: %v %+v", err, out)
+	}
+	if out[0].Name != "Fixture" || out[0].NameEN != "Fixture Pack" {
+		t.Fatalf("pack = %+v", out[0])
+	}
+}

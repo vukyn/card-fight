@@ -222,3 +222,8 @@ export function localizeEvents(events: GameEvent[], ctx: LocaleContext): GameEve
 		return { ...event, ...(card && { card }), ...(target && { target }) };
 	});
 }
+
+/** A shipped pack or deck's display name: `name_en` in English when it has one, else `name`. */
+export function localName(item: { name: string; name_en?: string }, lang: Lang): string {
+	return lang === "en" && item.name_en ? item.name_en : item.name;
+}

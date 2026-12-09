@@ -1,7 +1,8 @@
+import { useTranslation } from "react-i18next";
 import { Box, chakra, VisuallyHidden } from "@chakra-ui/react";
 import { CARD_BOX, CardBack, CardFace } from "@/components/card";
 import type { Card, PackPull } from "@/types";
-import { PRINTING_LABEL, RARITY_LABEL, type CardArtResult } from "@/utils";
+import { printingLabel, rarityLabel, type CardArtResult } from "@/utils";
 import { beatMs, motion, MOTION_MS, rarityColorVar } from "./motion";
 
 const BOX = CARD_BOX.hand;
@@ -30,6 +31,7 @@ export interface RevealCardProps {
  * The element stays mounted from deal to overview, so a card never turns twice.
  */
 export function RevealCard({ pull, card, art, index, total, flipped, phase, cursor, flipDelay, reducedMotion, onClick }: RevealCardProps) {
+	const { t } = useTranslation();
 	const legendary = pull.rarity === "legendary";
 	const special = pull.printing !== "normal";
 	const glow = rarityColorVar(pull.rarity);
@@ -40,7 +42,7 @@ export function RevealCard({ pull, card, art, index, total, flipped, phase, curs
 			: motion(reducedMotion, "cardDeal", MOTION_MS.deal, { delay: index * MOTION_MS.dealStagger });
 	// Face up, the name comes from the face itself (its visible text must be in the name, per axe),
 	// with the position and the printing added for screen readers.
-	const downLabel = `Lá ${index + 1}, úp, ${RARITY_LABEL[pull.rarity]}`;
+	const downLabel = t("shop.reveal.down", { position: index + 1, rarity: rarityLabel(pull.rarity) });
 
 	return (
 		<chakra.button
@@ -63,7 +65,7 @@ export function RevealCard({ pull, card, art, index, total, flipped, phase, curs
 			css={{ "--deal-x": `${(Math.floor(total / 2) - index) * (BOX.w + 16)}px` }}
 			{...slot}
 		>
-			{flipped && <VisuallyHidden>{`Lá ${index + 1}: `}</VisuallyHidden>}
+			{flipped && <VisuallyHidden>{t("shop.reveal.up", { position: index + 1 })}</VisuallyHidden>}
 			{flipped ? (
 				<Box data-part="beat" position="relative" {...(legendary && !reducedMotion ? motion(false, "legendaryShake", MOTION_MS.shake, { delay: flipDelay, easing: "ease-in-out" }) : {})}>
 					<Box css={{ perspective: "700px" }}>
@@ -119,7 +121,7 @@ export function RevealCard({ pull, card, art, index, total, flipped, phase, curs
 					<CardBack size="hand" />
 				</Box>
 			)}
-			{flipped && <VisuallyHidden>{`, bản in ${PRINTING_LABEL[art.style]}`}</VisuallyHidden>}
+			{flipped && <VisuallyHidden>{t("shop.reveal.printing", { printing: printingLabel(art.style) })}</VisuallyHidden>}
 		</chakra.button>
 	);
 }

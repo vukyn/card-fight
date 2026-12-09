@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { Box, Button, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
 import { LuFlag, LuSettings } from "react-icons/lu";
 import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, Counter, Faction, GameEvent, Keyword, PlayerView, Tag } from "@/types";
@@ -117,29 +118,30 @@ export interface DuelTableProps {
  * handler is given. It sits outside every block the settings can hide, so the three stay reachable.
  */
 function PanelActions({ onHelp, onNewGame, onSettings, onConcede }: { onHelp?: () => void; onNewGame?: () => void; onSettings?: () => void; onConcede?: () => void }) {
+	const { t } = useTranslation();
 	if (!onHelp && !onNewGame && !onSettings && !onConcede) return null;
 	return (
 		<HStack gap="1" justify="flex-end">
 			{onConcede && (
 				<Button size="xs" variant="outline" colorPalette="red" onClick={onConcede} aria-keyshortcuts="Q" data-concede>
 					<LuFlag aria-hidden />
-					Đầu hàng
+					{t("duel.actions.concede")}
 				</Button>
 			)}
 			{onHelp && (
 				<Button size="xs" variant="outline" colorPalette="gray" onClick={onHelp} aria-keyshortcuts="H">
-					Cách chơi
+					{t("duel.actions.howTo")}
 				</Button>
 			)}
 			{onNewGame && (
 				<Button size="xs" variant="outline" colorPalette="gray" onClick={onNewGame}>
-					Ván mới
+					{t("duel.actions.newMatch")}
 				</Button>
 			)}
 			{onSettings && (
 				<Button size="xs" variant="outline" colorPalette="gray" onClick={onSettings} aria-keyshortcuts="S">
 					<LuSettings aria-hidden />
-					Cài đặt
+					{t("duel.actions.settings")}
 				</Button>
 			)}
 		</HStack>

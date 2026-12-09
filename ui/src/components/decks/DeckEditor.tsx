@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { CatalogFilters, CatalogGrid } from "@/components/catalog";
 import { ConfirmDialog } from "@/components/duel/ConfirmDialog";
+import { errorText, type DeckProblem } from "@/i18n/errors";
 import { useDeckEditorKeys, type DeckEditorZone } from "@/hooks";
 import type { CardInfo, DeckCard, Faction, Keyword, MyDeck, PrintingStyle, SaveDeckRequest, Tag } from "@/types";
 import {
@@ -12,6 +14,7 @@ import {
 	clampCursor,
 	clearDeckDraft,
 	deckDraftKey,
+	deckSnapshot,
 	deckProblem,
 	catalogSeries,
 	DEFAULT_FILTER,
@@ -58,36 +61,34 @@ export interface DeckEditorProps {
 	storage?: Storage;
 }
 
-const nameProblem = (name: string) => {
+const nameProblem = (name: string): DeckProblem | undefined => {
 	const length = [...name.trim()].length;
-	return length < 1 || length > 40 ? "Tên deck 1–40 ký tự" : undefined;
+	return length < 1 || length > 40 ? { code: "deck_bad_name", params: {} } : undefined;
 };
-
-/** Stable comparison of what a save would send. */
-const snapshot = (name: string, lines: DeckCard[], cards: Record<string, CardInfo>) => JSON.stringify({ name: name.trim(), cards: sortLines(lines, cards) });
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /**
  * The deck editor: catalog filters and grid, the highlighted card with its printing choice, and
  * the deck column. Only legal decks save; unsaved changes stay in a per-account draft.
  */
 export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSave, onLeave, draftOwner, storage }: DeckEditorProps) {
+	const { t } = useTranslation();
 	const [deckId, setDeckId] = useState(deck?.id);
 	const draftKey = draftOwner !== undefined ? deckDraftKey(draftOwner, deckId) : undefined;
 	// A draft left for this deck wins over the saved lines, with a notice.
 	const [draft] = useState(() => (draftKey ? readDeckDraft(draftKey, storage) : undefined));
-	const [baseline, setBaseline] = useState(() => snapshot(deck?.name ?? "", deck?.cards ?? [], cards));
-	const [restored, setRestored] = useState(() => draft !== undefined && snapshot(draft.name, draft.cards, cards) !== baseline);
+	const [baseline, setBaseline] = useState(() => deckSnapshot(deck?.name ?? "", deck?.cards ?? []));
+	const [restored, setRestored] = useState(() => draft !== undefined && deckSnapshot(draft.name, draft.cards) !== baseline);
 	const [name, setName] = useState(() => (restored && draft ? draft.name : (deck?.name ?? "")));
-	const [lines, setLines] = useState<DeckCard[]>(() => sortLines(restored && draft ? draft.cards : (deck?.cards ?? []), cards));
+	const [rawLines, setLines] = useState<DeckCard[]>(() => (restored && draft ? draft.cards : (deck?.cards ?? [])));
+	// Shown by the current card names: a language switch re-sorts the lines and never touches the baseline.
+	const lines = useMemo(() => sortLines(rawLines, cards), [rawLines, cards]);
 	const [filter, setFilter] = useState<CatalogFilter>(EDITOR_FILTER);
 	const [cursor, setCursor] = useState(0);
 	const [zone, setZone] = useState<DeckEditorZone>("grid");
 	const [line, setLine] = useState(0);
 	const [chosen, setChosen] = useState<Record<string, PrintingStyle>>({});
 	const [saving, setSaving] = useState(false);
-	const [saveError, setSaveError] = useState<string>();
+	const [saveError, setSaveError] = useState<unknown>();
 	const [saved, setSaved] = useState(false);
 	const [confirmLeave, setConfirmLeave] = useState(false);
 	const searchRef = useRef<HTMLInputElement | null>(null);
@@ -100,8 +101,11 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 	const index = clampCursor(cursor, visible.length);
 	const highlighted = index >= 0 ? visible[index] : undefined;
 	const lineIndex = clampCursor(line, lines.length);
-	const dirty = snapshot(name, lines, cards) !== baseline;
-	const problem = deckProblem(lines, ctx) ?? nameProblem(name);
+	const dirty = deckSnapshot(name, lines) !== baseline;
+	const nameOf = (id: string) => (cards[id] && !cards[id].token ? cards[id].name : id);
+	const show = (found: DeckProblem | undefined) => (found ? errorText(found, nameOf) : undefined);
+	const problemFound = deckProblem(lines, ctx) ?? nameProblem(name);
+	const problem = show(problemFound);
 
 	// Unsaved changes live in the draft; a clean editor leaves none behind.
 	useEffect(() => {
@@ -116,7 +120,7 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 	};
 
 	const edit = (next: DeckCard[]) => {
-		setLines(sortLines(next, cards));
+		setLines(next);
 		setSaveError(undefined);
 		setSaved(false);
 	};
@@ -146,11 +150,11 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 			if (draftKey) clearDeckDraft(draftKey, storage);
 			setDeckId(result.id);
 			setName(body.name);
-			setBaseline(snapshot(body.name, lines, cards));
+			setBaseline(deckSnapshot(body.name, lines));
 			setRestored(false);
 			setSaved(true);
 		} catch (failure) {
-			setSaveError(message(failure));
+			setSaveError(failure);
 		} finally {
 			setSaving(false);
 		}
@@ -198,16 +202,16 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 		<Stack gap="4">
 			<HStack justify="space-between" data-native-keys>
 				<Heading as="h2" size="lg" fontWeight="700">
-					{deck ? `Sửa deck: ${deck.name}` : "Tạo deck"}
+					{deck ? t("decks.editTitle", { name: deck.name }) : t("decks.createTitle")}
 				</Heading>
 				<Button variant="outline" onClick={leave}>
-					Về danh sách
+					{t("decks.backToList")}
 				</Button>
 			</HStack>
 			{restored && (
 				<HStack role="status" gap="3" px="3" py="2" rounded="md" borderWidth="1px" borderColor="cursor.ring" bg="blackAlpha.400" data-native-keys>
 					<Text fontSize="sm" flex="1">
-						Đã khôi phục bản nháp chưa lưu.
+						{t("decks.draftRestored")}
 					</Text>
 					<Button
 						size="xs"
@@ -218,12 +222,12 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 							setRestored(false);
 						}}
 					>
-						Bỏ bản nháp
+						{t("decks.discardDraft")}
 					</Button>
 				</HStack>
 			)}
 			<Flex gap="5" align="start">
-				<Box as="section" aria-label="Tìm và lọc" w="48" flexShrink={0} position="sticky" top="4">
+				<Box as="section" aria-label={t("catalog.filterRegion")} w="48" flexShrink={0} position="sticky" top="4">
 					<CatalogFilters filter={filter} onChange={changeFilter} total={all.length} shown={visible.length} searchRef={searchRef} factions={factions} series={catalogSeries(all)} />
 				</Box>
 				<Box flex="1" minW="0" borderRadius="md" outline={zone === "grid" ? "2px solid" : "none"} outlineColor="cursor.ring" outlineOffset="4px" data-zone="grid">
@@ -240,7 +244,7 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 						}}
 					/>
 				</Box>
-				<Box as="aside" aria-label="Chi tiết lá bài" w="64" flexShrink={0} position="sticky" top="4">
+				<Box as="aside" aria-label={t("catalog.detailRegion")} w="64" flexShrink={0} position="sticky" top="4">
 					{highlighted ? (
 						<DeckCardDetail
 							card={highlighted}
@@ -250,12 +254,12 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 							owned={owned}
 							printing={printingOf(highlighted)}
 							onChoose={(style) => setChosen((current) => ({ ...current, [highlighted.id]: style }))}
-							blocked={addBlock(lines, highlighted.id, printingOf(highlighted), ctx)}
+							blocked={show(addBlock(lines, highlighted.id, printingOf(highlighted), ctx))}
 							onAdd={addHighlighted}
 						/>
 					) : (
 						<Text fontSize="sm" color="panel.muted">
-							Không có lá nào khớp bộ lọc.
+							{t("decks.noMatch")}
 						</Text>
 					)}
 				</Box>
@@ -270,7 +274,7 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 						nameRef={nameRef}
 						lines={lines}
 						cards={cards}
-						addBlockOf={(target) => addBlock(lines, target.card_id, target.printing, ctx)}
+						addBlockOf={(target) => show(addBlock(lines, target.card_id, target.printing, ctx))}
 						onAdd={(target) => add(target.card_id, target.printing)}
 						onRemove={remove}
 						selected={lineIndex}
@@ -282,21 +286,21 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 						problem={problem}
 						onSave={() => void save()}
 						saving={saving}
-						saveError={saveError}
+						saveError={saveError === undefined ? undefined : errorText(saveError, nameOf)}
 						saved={saved && !dirty}
 					/>
 				</Box>
 			</Flex>
 			<Text fontSize="xs" color="panel.muted">
-				<Kbd size="sm">←↑↓→</Kbd> chọn lá · <Kbd size="sm">Enter</Kbd> thêm · <Kbd size="sm">[ ]</Kbd> bản in · <Kbd size="sm">Tab</Kbd> lưới / deck · <Kbd size="sm">⌫</Kbd> bớt một ·{" "}
-				<Kbd size="sm">/</Kbd> tìm · <Kbd size="sm">N</Kbd> tên · <Kbd size="sm">Ctrl+S</Kbd> lưu · <Kbd size="sm">Esc</Kbd> quay lại
+				<Kbd size="sm">←↑↓→</Kbd> {t("decks.keyPick")} · <Kbd size="sm">Enter</Kbd> {t("decks.keyAdd")} · <Kbd size="sm">[ ]</Kbd> {t("decks.keyPrinting")} · <Kbd size="sm">Tab</Kbd> {t("decks.keyZone")} · <Kbd size="sm">⌫</Kbd>{" "}
+				{t("decks.keyRemove")} · <Kbd size="sm">/</Kbd> {t("decks.keySearch")} · <Kbd size="sm">N</Kbd> {t("decks.keyName")} · <Kbd size="sm">Ctrl+S</Kbd> {t("decks.keySave")} · <Kbd size="sm">Esc</Kbd> {t("decks.keyBack")}
 			</Text>
 			<ConfirmDialog
 				open={confirmLeave}
-				title="Bỏ thay đổi chưa lưu?"
-				body="Những thay đổi chưa lưu của deck này sẽ mất."
-				confirmLabel="Bỏ thay đổi"
-				cancelLabel="Ở lại"
+				title={t("decks.leaveTitle")}
+				body={t("decks.leaveBody")}
+				confirmLabel={t("decks.leaveConfirm")}
+				cancelLabel={t("decks.leaveStay")}
 				onConfirm={() => {
 					setConfirmLeave(false);
 					if (draftKey) clearDeckDraft(draftKey, storage);

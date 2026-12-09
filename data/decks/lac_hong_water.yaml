@@ -3,6 +3,7 @@
 # shuffles fallen Lạc Hồng monsters back. Wayfinding fetches Van Lang or Đền Hùng.
 # CRD-035 (2026-12-09): 25 cards, the core at 2-3 copies, 1 faction-less.
 name: Lạc Hồng · Kén Rể
+name_en: Lac Hong · Son Tinh, Thuy Tinh
 cards:
   - { id: son_tinh, count: 3 }
   - { id: thuy_tinh, count: 2 }

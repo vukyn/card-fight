@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import type { PanelId, Settings } from "@/utils";
+import { setUiLanguage } from "@/i18n";
 import { mergeSettings, readSettings, writeSettings } from "@/utils";
 
 // One shared value for the page, persisted in localStorage (a shared external store).
@@ -25,7 +26,9 @@ function subscribe(listener: () => void): () => void {
 }
 
 function applySettings(next: Settings): void {
+	const previous = current;
 	current = next;
+	if (previous !== undefined && previous.uiLang !== next.uiLang) setUiLanguage(next.uiLang);
 	persisted = writeSettings(next);
 	listeners.forEach((listener) => listener());
 }

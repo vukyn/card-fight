@@ -1,6 +1,7 @@
 "use client";
 
 import { isValidElement, useEffect, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Box, Button, Dialog, IconButton, Portal, Text } from "@chakra-ui/react";
 import { LuCheck, LuCopy } from "react-icons/lu";
 import Markdown, { type Components } from "react-markdown";
@@ -33,6 +34,7 @@ function defaultClipboard(): ClipboardLike | null {
 }
 
 function CopyButton({ text, clipboard }: { text: string; clipboard: ClipboardLike }) {
+	const { t } = useTranslation();
 	const [copied, setCopied] = useState(false);
 	const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 	useEffect(() => () => clearTimeout(timer.current), []);
@@ -46,7 +48,7 @@ function CopyButton({ text, clipboard }: { text: string; clipboard: ClipboardLik
 			() => undefined,
 		);
 	};
-	const label = copied ? "Đã chép" : "Sao chép";
+	const label = copied ? t("catalog.source.copied") : t("catalog.source.copy");
 	return (
 		<IconButton
 			aria-label={label}
@@ -159,6 +161,7 @@ function RecordMarkdown({ text, clipboard }: { text: string; clipboard: Clipboar
 }
 
 function SourceBody({ kind, load, clipboard }: Pick<SourceDialogProps, "kind" | "load"> & { clipboard: ClipboardLike | null }) {
+	const { t } = useTranslation();
 	const [result, setResult] = useState<Load>({ state: "loading" });
 	useEffect(() => {
 		let alive = true;
@@ -176,14 +179,14 @@ function SourceBody({ kind, load, clipboard }: Pick<SourceDialogProps, "kind" | 
 	if (result.state === "loading") {
 		return (
 			<Text role="status" color="panel.muted">
-				Đang tải…
+				{t("common.loading")}
 			</Text>
 		);
 	}
 	if (result.state === "error") {
 		return (
 			<Text role="alert" color="stat.atk" fontWeight="600">
-				Không tải được tệp
+				{t("catalog.source.loadFailed")}
 			</Text>
 		);
 	}
@@ -196,6 +199,7 @@ function SourceBody({ kind, load, clipboard }: Pick<SourceDialogProps, "kind" | 
 
 /** A card's script (Lua, highlighted) or art prompt record (Markdown) in a dialog, fetched when it opens; every code box carries a copy icon. Esc closes only this dialog. */
 export function SourceDialog({ open, title, kind, load, onClose, clipboard, finalFocusEl }: SourceDialogProps) {
+	const { t } = useTranslation();
 	const copyTarget = clipboard === undefined ? defaultClipboard() : clipboard;
 	return (
 		<Dialog.Root open={open} placement="center" lazyMount unmountOnExit scrollBehavior="inside" onOpenChange={(details) => !details.open && onClose()} finalFocusEl={finalFocusEl}>
@@ -213,7 +217,7 @@ export function SourceDialog({ open, title, kind, load, onClose, clipboard, fina
 						</Dialog.Body>
 						<Dialog.Footer>
 							<Button variant="outline" borderColor="table.zoneLine" color="panel.fg" onClick={onClose}>
-								Đóng
+								{t("common.close")}
 							</Button>
 						</Dialog.Footer>
 					</Dialog.Content>

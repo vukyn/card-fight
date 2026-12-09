@@ -1,16 +1,11 @@
+import { i18n } from "@/i18n";
 import type { PrintingStyle, Rarity } from "@/types";
 
-export const RARITY_LABEL: Record<Rarity, string> = {
-	common: "Thường",
-	rare: "Hiếm",
-	epic: "Sử thi",
-	legendary: "Huyền thoại",
-};
+/** Every rarity, lowest first. */
+export const RARITIES: Rarity[] = ["common", "rare", "epic", "legendary"];
 
-export const PRINTING_LABEL: Record<PrintingStyle, string> = {
-	normal: "Thường",
-	fullart: "Tràn viền",
-	foil: "Foil",
-	colorless: "Không màu",
-	manga: "Manga",
-};
+/** A rarity's name in the interface language. */
+export const rarityLabel = (rarity: Rarity): string => i18n.t(`cards.rarity.${rarity}`, { defaultValue: rarity });
+
+/** A printing style's name in the interface language. */
+export const printingLabel = (style: PrintingStyle): string => i18n.t(`cards.printing.${style}`, { defaultValue: style });

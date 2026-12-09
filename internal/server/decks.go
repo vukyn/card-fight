@@ -31,7 +31,7 @@ type deckBody struct {
 func (s *Server) handleMyDecks(w http.ResponseWriter, r *http.Request) {
 	user, ok := userFrom(r.Context())
 	if !ok {
-		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Chưa đăng nhập"})
+		writeError(w, http.StatusUnauthorized, codeNotLoggedIn, "Chưa đăng nhập")
 		return
 	}
 	list, err := s.cfg.Decks.List(r.Context(), user.ID)
@@ -46,7 +46,7 @@ func (s *Server) handleMyDecks(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleMyDeck(w http.ResponseWriter, r *http.Request) {
 	user, ok := userFrom(r.Context())
 	if !ok {
-		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Chưa đăng nhập"})
+		writeError(w, http.StatusUnauthorized, codeNotLoggedIn, "Chưa đăng nhập")
 		return
 	}
 	id, ok := deckID(r.PathValue("id"))
@@ -66,7 +66,7 @@ func (s *Server) handleMyDeck(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleCreateDeck(w http.ResponseWriter, r *http.Request) {
 	user, ok := userFrom(r.Context())
 	if !ok {
-		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Chưa đăng nhập"})
+		writeError(w, http.StatusUnauthorized, codeNotLoggedIn, "Chưa đăng nhập")
 		return
 	}
 	body, ok := readDeckBody(w, r)
@@ -85,7 +85,7 @@ func (s *Server) handleCreateDeck(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleUpdateDeck(w http.ResponseWriter, r *http.Request) {
 	user, ok := userFrom(r.Context())
 	if !ok {
-		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Chưa đăng nhập"})
+		writeError(w, http.StatusUnauthorized, codeNotLoggedIn, "Chưa đăng nhập")
 		return
 	}
 	body, ok := readDeckBody(w, r)
@@ -108,7 +108,7 @@ func (s *Server) handleUpdateDeck(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleDeleteDeck(w http.ResponseWriter, r *http.Request) {
 	user, ok := userFrom(r.Context())
 	if !ok {
-		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Chưa đăng nhập"})
+		writeError(w, http.StatusUnauthorized, codeNotLoggedIn, "Chưa đăng nhập")
 		return
 	}
 	if !requireJSON(w, r) {
@@ -147,7 +147,7 @@ func readDeckBody(w http.ResponseWriter, r *http.Request) (deckBody, bool) {
 		return body, false
 	}
 	if len(body.Cards) > maxDeckLines {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "too many cards"})
+		writeError(w, http.StatusBadRequest, codeTooManyCards, "too many cards")
 		return body, false
 	}
 	return body, true
@@ -157,10 +157,10 @@ func readDeckBody(w http.ResponseWriter, r *http.Request) (deckBody, bool) {
 func writeBodyError(w http.ResponseWriter, err error) {
 	var tooLarge *http.MaxBytesError
 	if errors.As(err, &tooLarge) {
-		writeJSON(w, http.StatusRequestEntityTooLarge, map[string]string{"error": "body too large"})
+		writeError(w, http.StatusRequestEntityTooLarge, codeBodyTooLarge, "body too large")
 		return
 	}
-	writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad json"})
+	writeError(w, http.StatusBadRequest, codeBadJSON, "bad json")
 }
 
 // deckID parses a route or key id: a positive int64, else not ok.
@@ -175,46 +175,47 @@ func writeDeckError(w http.ResponseWriter, err error) {
 	var deckErr *cards.DeckError
 	switch {
 	case errors.Is(err, decks.ErrNotFound):
-		writeJSON(w, http.StatusNotFound, map[string]string{"error": "Không tìm thấy deck"})
+		writeError(w, http.StatusNotFound, codeDeckNotFound, "Không tìm thấy deck")
 	case errors.Is(err, decks.ErrNameTaken):
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "Tên deck đã có"})
+		writeError(w, http.StatusConflict, codeDeckNameTaken, "Tên deck đã có")
 	case errors.Is(err, decks.ErrBadName):
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Tên deck 1–40 ký tự"})
+		writeError(w, http.StatusBadRequest, codeDeckBadName, "Tên deck 1–40 ký tự")
 	case errors.As(err, &deckErr):
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": deckErr.Msg})
+		writeErrorParams(w, http.StatusBadRequest, deckErr.Code, deckErr.Msg, deckErr.Params)
 	default:
 		log.Printf("server: decks: %v", err)
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "lỗi máy chủ"})
+		writeError(w, http.StatusInternalServerError, codeServerError, "lỗi máy chủ")
 	}
 }
 
 // resolveHumanDeck finds the human seat's deck for a new match: a shipped key,
 // or my:<id> for one of the session user's decks, re-checked against today's
-// rules and collection. A refusal is 400 with its message; code is 0 on success.
-func (s *Server) resolveHumanDeck(ctx context.Context, key string) (cards.Deck, int, string) {
+// rules and collection. A refusal is 400 with its body; the status is 0 on success.
+func (s *Server) resolveHumanDeck(ctx context.Context, key string) (cards.Deck, int, errorBody) {
+	unknown := errorBody{Error: "unknown deck", Code: codeUnknownDeck}
 	raw, mine := strings.CutPrefix(key, myDeckPrefix)
 	if !mine {
 		if d, ok := s.decks[key]; ok {
-			return d, 0, ""
+			return d, 0, errorBody{}
 		}
-		return cards.Deck{}, http.StatusBadRequest, "unknown deck"
+		return cards.Deck{}, http.StatusBadRequest, unknown
 	}
 	user, ok := userFrom(ctx)
 	id, okID := deckID(raw)
 	if s.cfg.Decks == nil || !ok || !okID {
-		return cards.Deck{}, http.StatusBadRequest, "unknown deck"
+		return cards.Deck{}, http.StatusBadRequest, unknown
 	}
 	deck, err := s.cfg.Decks.Resolve(ctx, user.ID, id)
 	var deckErr *cards.DeckError
 	switch {
 	case err == nil:
-		return deck, 0, ""
+		return deck, 0, errorBody{}
 	case errors.Is(err, decks.ErrNotFound):
-		return cards.Deck{}, http.StatusBadRequest, "unknown deck"
+		return cards.Deck{}, http.StatusBadRequest, unknown
 	case errors.As(err, &deckErr):
-		return cards.Deck{}, http.StatusBadRequest, deckErr.Msg
+		return cards.Deck{}, http.StatusBadRequest, errorBody{Error: deckErr.Msg, Code: deckErr.Code, Params: deckErr.Params}
 	default:
 		log.Printf("server: resolve deck: %v", err)
-		return cards.Deck{}, http.StatusInternalServerError, "lỗi máy chủ"
+		return cards.Deck{}, http.StatusInternalServerError, errorBody{Error: "lỗi máy chủ", Code: codeServerError}
 	}
 }

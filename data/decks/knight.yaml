@@ -4,6 +4,7 @@
 # Squire.
 # CRD-035 (2026-12-09): 24 cards, the core at 2-3 copies, 2 faction-less.
 name: Hiệp sĩ
+name_en: Knights
 cards:
   - { id: squire, count: 3 }
   - { id: knights_page, count: 3 }

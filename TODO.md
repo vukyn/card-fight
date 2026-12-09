@@ -218,12 +218,13 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-023` | done | Slot first, then stance, everywhere: the engine owns the placement steps (Lua API v35 short forms, 16 scripts migrated), and the hand summon picks the slot, then the stance |
 | `WEB-024` | done | A decision option may name a card (`card`, Lua API v41); the dialog shows its face on focus plus a thumbnail per row, closed 2026-11-30 |
 | `WEB-025` | done | Settings: card name language (EN/VI), card text language (EN/VI), show or hide the reason bubble, agent panel, chat and log, agent view; one versioned `localStorage` store, a start-screen page and an in-match dialog (`S`), closed 2026-11-30 |
-| `WEB-026` | open | A full English UI: chrome, log sentences, type line, pills, chips, cost-line connectives and the Sacrifice explanation follow the language |
+| `WEB-026` | open | A full English UI, PR 2 left: the duel table, log sentences, rules lines, decision dialog titles, cost-line connectives and the Sacrifice explanation follow the language (PR 1 shipped the chrome and pages) |
 | `WEB-027` | done | Four chain UI details after `RUL-018`: an answering trap flies when its link is done, a negated environment no longer flies out of the old one's zone, the chain strip announces only its newest link, the negated / no-target log lines name the owner, closed 2026-12-05 |
 | `WEB-028` | done | A `summon_to: opponent` card's slot step (Trọng Thủy) ran on your own row although its slots are the opponent's: the cursor and the highlight now walk the opponent's row; the action sent was always right; closed 2026-12-06 |
 | `WEB-029` | done | The card catalogue loaded slowly with ~200 cards: art loads lazily, the grid re-renders only the tiles a cursor move touches, `FitText` refits only when its text or sizes change, closed 2026-12-09 |
 | `WEB-030` | done | Small card faces loaded the 864x1000 art: committed 256 px webp thumbnails (`make thumbs`, `TestEveryArtHasThumb`), served at `/cards/img/thumbs/`, used by board and hand faces and the reveals; owner decision 2026-12-09, closed 2026-12-09 |
 | `WEB-031` | done | Every page but the start screen waited out React's 300 ms Suspense throttle before it showed: page chunks preload (the hash's page during the session check, the rest when idle) and a loaded page renders without suspending; catalogue first tile 430 ms to 135 ms, closed 2026-12-09 |
+| `WEB-032` | open | HowToPlay is Vietnamese only: an English version, and the open question of its source format |
 | `COL-001` | done | Card series, per-series id, rarity and per-card printings |
 | `COL-002` | done | Deck builder (`#decks`): named 30-card decks per account, built only from owned cards, played from the start screen (your seat only) |
 | `COL-003` | done | Card shop (narrowed): free packs per series with published odds, opened with animations, nothing kept |
@@ -326,10 +327,15 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
       → `internal/collection` (`Buy`, new listing / purchase transactions), `internal/store` (migrations for listings), `internal/server` (gated routes), `ui/src` (`#market`, the `#cards` detail).
 
-- [ ] `WEB-026` **The UI is English only where `WEB-025` put it: card names and card text. Everything else stays Vietnamese.**
-      Raised 2026-11-30 out of `WEB-025` (owner scope: cards first). Still Vietnamese by design: UI chrome, log sentences, the type/kind line, status pills, the "Chỉ Triệu hồi thường" chip, HowToPlay. Also Vietnamese-structured inside English card text: the cost-line connective words ("Phe", "tên có", "Hiến tế (1 Phe Goblin)") and the Sacrifice keyword's English explanation example.
-      ⚠️ `DeckEditor`'s dirty snapshot sorts by display name, so a language switch with the editor open would mark it dirty. Unreachable today (the settings open from the start screen and the duel only), but a full EN UI that adds a switch inside the editor must sort the snapshot by card id first.
-      → `ui/src` (every component with a Vietnamese literal, `describeEvent`, `rulesLines`, `HowToPlayDialog`), `internal/cards/keywords.go` (`explain_en`).
+- [ ] `WEB-026` **A full English UI: PR 1 shipped the chrome and every page; the duel table is left (PR 2).**
+      Raised 2026-11-30 out of `WEB-025`. PR 1 (2026-12-09) shipped `uiLang`, i18next, server error codes, English names for packs and shipped decks, and the login, start screen, catalog, toolbar, dialogs, decks, shop and pack opening in English; the record is in `docs/decisions.md` under `WEB-026`. Spec: `docs/superpowers/specs/2026-12-09-english-ui-design.md`.
+      **Still Vietnamese (PR 2):** the duel table, the game log sentences (`describeEvent`), the rules lines (`rulesLines`), the decision dialog titles, the lock sentences and the `lá Liên tục` fallback name in `sideLockNote` / `sideLockName`, the `còn N lượt` countdown in `continuousNote` (`ui/src/utils/spell.ts`; the type/kind line itself already follows the language), the status pills on the table, the `Chỉ Triệu hồi thường` chip, and the cost-line connectives inside English card text (`Phe`, `tên có`, `Hiến tế (1 Phe Goblin)`). The pack series name stays Vietnamese (not in scope). The stale hint in the settings page ("Nút bấm và câu log vẫn là tiếng Việt") is fixed with PR 2, when it becomes false.
+      **PR 2 also rewords the Sacrifice keyword's `explain_en`** (`internal/cards/keywords.go`, `data/cards/GLOSSARY.md` first) to `Sacrifice (1 Goblin)` / `Sacrifice (1 "X")`, and regenerates the agent-text golden for that one line only (owner approved 2026-12-09, for this change only).
+      → `ui/src/components/duel`, `describeEvent`, `rulesLines`, `ui/src/i18n` (`duel`, `log`, `rules`), `internal/cards/keywords.go`.
+
+- [ ] `WEB-032` **HowToPlay is Vietnamese only.**
+      Raised 2026-12-09 out of `WEB-026`, which leaves it out. `HowToPlayDialog` (about 970 lines, counted with `wc -l`), `components/help/examples.ts` and `docs/HowToPlay.md` stay Vietnamese, so an English-UI player has no rules text. **Open question:** the source format, one Markdown per language or i18n keys; the dialog repeats the doc, so a rule change must still edit both.
+      → `ui/src/components/help/*`, `docs/HowToPlay.md`.
 
 ## Decided against — do not re-raise
 

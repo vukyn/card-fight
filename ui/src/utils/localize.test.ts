@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Card, CardInfo, CounterKindInfo, Faction, GameEvent, Keyword, PlayerView, SideView } from "@/types";
 import type { Lang } from "./settingsStorage";
 import { DEFAULT_FILTER, filterCatalog } from "./catalog";
-import { cardName, localizeCard, localizeCatalog, localizeEvents, searchableCatalog, localizeFactions, localizeKeywords, localizeView, resolveCardRefs, type LocaleContext } from "./localize";
+import { cardName, localizeCard, localizeCatalog, localizeEvents, searchableCatalog, localizeFactions, localizeKeywords, localName, localizeView, resolveCardRefs, type LocaleContext } from "./localize";
 
 const WOLF_PUP: CardInfo = {
 	id: "wolf_pup",
@@ -298,5 +298,14 @@ describe("searchableCatalog", () => {
 	it("returns the same record when no name changed", () => {
 		const shown = localizeCatalog(CATALOG, ctx("en", "en"));
 		expect(searchableCatalog(shown, CATALOG)).toBe(shown);
+	});
+});
+
+describe("localName", () => {
+	it("localName picks name_en in en and falls back to name", () => {
+		const item = { name: "Gói Khởi Đầu", name_en: "Starter Pack" };
+		expect(localName(item, "vi")).toBe("Gói Khởi Đầu");
+		expect(localName(item, "en")).toBe("Starter Pack");
+		expect(localName({ name: "Mono Goblin" }, "en")).toBe("Mono Goblin");
 	});
 });

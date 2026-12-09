@@ -2,7 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { CardInfo } from "@/types";
 import { CATALOG } from "@/fixtures/cards";
+import { uiLangStory } from "@/fixtures";
 import { PACK_BASE, PACK_SECOND } from "@/fixtures/packs";
+import { ApiError } from "@/apis";
 import { ShopPage } from "@/pages";
 
 const onBack = fn();
@@ -368,5 +370,35 @@ export const DetailsScrollByKeys: Story = {
 		const after = body!.scrollTop;
 		await userEvent.keyboard("{ArrowUp}");
 		await waitFor(() => expect(body!.scrollTop).toBeLessThan(after));
+	},
+};
+
+/** The shop in English: wallet, buy button, price, the details dialog; a refused open shows the English text. The pack shows its English name. */
+export const English: Story = {
+	beforeEach: uiLangStory("en"),
+	args: {
+		api: {
+			getPacks: () => Promise.resolve([PACK_BASE]),
+			getCards: () => Promise.resolve(CATALOGUE),
+			getCollection: () => Promise.resolve({ balance: 250, cards: [] }),
+			openPack: () => Promise.reject(new ApiError("Không đủ tiền để mở gói", 402, "insufficient_funds")),
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByRole("heading", { name: "Starter Pack" });
+		await expect(await canvas.findByRole("status", { name: "Balance: 250 gold" })).toHaveTextContent("Gold");
+		await expect(canvas.getByText("5 cards per pack")).toBeVisible();
+		await expect(canvas.getByLabelText("Price: 0 gold")).toHaveTextContent("Gold");
+		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+		const dialog = await screen.findByRole("dialog", { name: "Starter Pack" });
+		await waitFor(() => expect(within(dialog).getByRole("table", { name: /4 cards/ })).toBeVisible());
+		await expect(within(dialog).getByRole("table", { name: "Printings" })).toBeVisible();
+		await expect(within(dialog).getByRole("tab", { name: "Odds" })).toBeVisible();
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		await userEvent.click(canvas.getByRole("button", { name: "Open pack" }));
+		await userEvent.keyboard("{Enter}");
+		await expect(await canvas.findByRole("alert", undefined, { timeout: 4000 })).toHaveTextContent("Not enough gold to open the pack");
 	},
 };

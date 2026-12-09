@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Card, SideView } from "@/types";
-import { cardTypeLine, continuousNote, frameType, isSpell, sideLockName, sideLockNote, SPELL_KIND_LABEL, typeName } from "@/utils/spell";
+import { cardTypeLine, continuousNote, frameType, isSpell, sideLockName, sideLockNote, spellKindLabel, typeName } from "@/utils/spell";
 
 const rummage: Card = { id: "lucky_rummage", name: "Lucky Rummage", atk: 0, def: 0, type: "spell", spell: "instant" };
 const sword: Card = { id: "iron_sword", name: "Iron Sword", atk: 0, def: 0, type: "spell", spell: "equip" };
@@ -12,7 +12,7 @@ const knight: Card = { id: "knight", name: "Knight", atk: 4, def: 4, type: "mons
 
 describe("spell", () => {
 	it("names every spell kind", () => {
-		expect(SPELL_KIND_LABEL).toEqual({ instant: "Dùng ngay", equip: "Trang bị", environment: "Môi trường", continuous: "Liên tục" });
+		expect((["instant", "equip", "environment", "continuous"] as const).map(spellKindLabel)).toEqual(["Dùng ngay", "Trang bị", "Môi trường", "Liên tục"]);
 	});
 
 	it("frames a spell and a trap by type, a monster not at all", () => {

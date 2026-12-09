@@ -5,3 +5,4 @@ export * from "./factions";
 export * from "./tags";
 export * from "./counters";
 export * from "./settings";
+export * from "./uiLang";

@@ -1,6 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { Box, chakra, Stack, Text } from "@chakra-ui/react";
 import type { PackInfo, PrintingStyle, Rarity } from "@/types";
-import { PRINTING_LABEL, RARITY_LABEL } from "@/utils";
+import { printingLabel, rarityLabel } from "@/utils";
 
 const RANK: Rarity[] = ["common", "rare", "epic", "legendary"];
 
@@ -27,13 +28,14 @@ export interface OddsTableProps {
  * Each row is label, a bar of its share (rarity colour; gold for printings) and the percent.
  */
 export function OddsTable({ pack }: OddsTableProps) {
+	const { t } = useTranslation();
 	return (
-		<Stack gap="4" aria-label="Tỉ lệ ra bài">
+		<Stack gap="4" aria-label={t("shop.odds.title")}>
 			{pack.slots.map((slot, index) => (
-				<Box key={index} as="table" w="full" fontSize="sm" aria-label={`${slot.count} lá, bảng ${index + 1}`}>
+				<Box key={index} as="table" w="full" fontSize="sm" aria-label={t("shop.odds.tableAria", { cards: slot.count, table: index + 1 })}>
 					<caption style={{ textAlign: "left" }}>
 						<Text fontWeight="700" mb="1">
-							{slot.count} lá
+							{t("shop.odds.slot", { cards: slot.count })}
 						</Text>
 					</caption>
 					<tbody>
@@ -41,7 +43,7 @@ export function OddsTable({ pack }: OddsTableProps) {
 							<tr key={rarity}>
 								<chakra.th scope="row" textAlign="left" fontWeight="500" py="0.5" pr="4" color="panel.fg" whiteSpace="nowrap">
 									<Box as="span" display="inline-block" w="2" h="2" mr="2" rounded="full" bg={`rarity.${rarity}`} aria-hidden />
-									{RARITY_LABEL[rarity]}
+									{rarityLabel(rarity)}
 								</chakra.th>
 								<OddsBar percent={slot.rarity[rarity] ?? 0} color={`rarity.${rarity}`} />
 								<Box as="td" textAlign="right" py="0.5" color="panel.fg" fontWeight="700">
@@ -52,17 +54,17 @@ export function OddsTable({ pack }: OddsTableProps) {
 					</tbody>
 				</Box>
 			))}
-			<Box as="table" w="full" fontSize="sm" aria-label="Bản in">
+			<Box as="table" w="full" fontSize="sm" aria-label={t("shop.odds.printings")}>
 				<caption style={{ textAlign: "left" }}>
 					<Text fontWeight="700" mb="1">
-						Bản in
+						{t("shop.odds.printings")}
 					</Text>
 				</caption>
 				<tbody>
 					{PRINTINGS.filter((style) => pack.printing[style] !== undefined).map((style) => (
 						<tr key={style}>
 							<chakra.th scope="row" textAlign="left" fontWeight="500" py="0.5" pr="4" color="panel.fg" whiteSpace="nowrap">
-								{PRINTING_LABEL[style]}
+								{printingLabel(style)}
 							</chakra.th>
 							<OddsBar percent={pack.printing[style] ?? 0} color="cardBack.edge" />
 							<Box as="td" textAlign="right" py="0.5" color="panel.fg" fontWeight="700">

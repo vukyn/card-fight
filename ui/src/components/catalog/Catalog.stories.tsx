@@ -4,6 +4,7 @@ import { Box } from "@chakra-ui/react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { CardInfo } from "@/types";
 import { CATALOG } from "@/fixtures";
+import { setUiLanguage } from "@/i18n";
 import { KEYWORDS } from "@/fixtures/keywords";
 import { DEFAULT_FILTER, sortCatalog, type CatalogFilter } from "@/utils";
 import { CatalogDetail, CatalogFilters, CatalogGrid } from ".";
@@ -191,6 +192,22 @@ export const Filters: StoryObj<{ onChange(filter: CatalogFilter): void }> = {
 		await userEvent.type(canvas.getByRole("searchbox"), "g");
 		await waitFor(() => expect(args.onChange).toHaveBeenCalledWith({ ...DEFAULT_FILTER, query: "g" }));
 		expect(canvas.getByText(`${POOL.length} / ${POOL.length} lá`)).toBeInTheDocument();
+	},
+};
+
+/** A rarity label on screen flips with the interface language, without a remount. */
+export const FiltersFollowUiLanguage: Story = {
+	render: () => (
+		<Box p="4" maxW="960px">
+			<CatalogFilters filter={DEFAULT_FILTER} onChange={() => {}} total={POOL.length} shown={POOL.length} searchRef={createRef<HTMLInputElement>()} />
+		</Box>
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Huyền thoại")).toBeInTheDocument();
+		setUiLanguage("en");
+		await waitFor(() => expect(canvas.getByText("Legendary")).toBeInTheDocument());
+		await expect(canvas.queryByText("Huyền thoại")).toBeNull();
 	},
 };
 

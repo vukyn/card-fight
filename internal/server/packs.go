@@ -20,6 +20,7 @@ func (s *Server) handlePacks(w http.ResponseWriter, r *http.Request) {
 	type item struct {
 		ID       string                       `json:"id"`
 		Name     string                       `json:"name"`
+		NameEN   string                       `json:"name_en,omitempty"`
 		Series   cards.Series                 `json:"series"`
 		Size     int                          `json:"size"`
 		Image    string                       `json:"image,omitempty"`
@@ -33,7 +34,7 @@ func (s *Server) handlePacks(w http.ResponseWriter, r *http.Request) {
 	out := []item{}
 	if s.cfg.Packs != nil {
 		for _, p := range s.cfg.Packs.Packs() {
-			it := item{ID: p.ID, Name: p.Name, Series: cards.Series{Code: p.Series, Name: p.SeriesName},
+			it := item{ID: p.ID, Name: p.Name, NameEN: p.NameEN, Series: cards.Series{Code: p.Series, Name: p.SeriesName},
 				Size: p.Size, Price: p.Price, Slots: p.Slots, Printing: p.Printing, Cards: s.cfg.Packs.Cards(p.ID),
 				ComingSoon: p.ComingSoon}
 			if it.Cards == nil {
@@ -56,7 +57,7 @@ func (s *Server) handlePacks(w http.ResponseWriter, r *http.Request) {
 // match POST /api/matches.
 func (s *Server) handleOpenPack(w http.ResponseWriter, r *http.Request) {
 	if mt, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || mt != "application/json" {
-		writeJSON(w, http.StatusUnsupportedMediaType, map[string]string{"error": "content-type must be application/json"})
+		writeError(w, http.StatusUnsupportedMediaType, codeBadContentType, "content-type must be application/json")
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, maxCreateBody)
@@ -64,31 +65,31 @@ func (s *Server) handleOpenPack(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewDecoder(r.Body).Decode(&ignored); err != nil {
 		var tooLarge *http.MaxBytesError
 		if errors.As(err, &tooLarge) {
-			writeJSON(w, http.StatusRequestEntityTooLarge, map[string]string{"error": "body too large"})
+			writeError(w, http.StatusRequestEntityTooLarge, codeBodyTooLarge, "body too large")
 			return
 		}
 		if !errors.Is(err, io.EOF) { // an empty body is fine
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad json"})
+			writeError(w, http.StatusBadRequest, codeBadJSON, "bad json")
 			return
 		}
 	}
 	if s.cfg.Packs == nil {
-		writeJSON(w, http.StatusNotFound, map[string]string{"error": "unknown pack"})
+		writeError(w, http.StatusNotFound, codeUnknownPack, "unknown pack")
 		return
 	}
 	s.packMu.Lock()
 	pulls, err := s.cfg.Packs.Open(r.PathValue("id"), s.packRng)
 	s.packMu.Unlock()
 	if errors.Is(err, shop.ErrUnknownPack) {
-		writeJSON(w, http.StatusNotFound, map[string]string{"error": "unknown pack"})
+		writeError(w, http.StatusNotFound, codeUnknownPack, "unknown pack")
 		return
 	}
 	if errors.Is(err, shop.ErrComingSoon) {
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "Gói sắp ra mắt"})
+		writeError(w, http.StatusConflict, codePackComingSoon, "Gói sắp ra mắt")
 		return
 	}
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeError(w, http.StatusInternalServerError, codePackOpenFailed, err.Error())
 		return
 	}
 	price := 0
@@ -101,17 +102,17 @@ func (s *Server) handleOpenPack(w http.ResponseWriter, r *http.Request) {
 	if s.cfg.Collection != nil {
 		user, ok := userFrom(r.Context())
 		if !ok {
-			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Chưa đăng nhập"})
+			writeError(w, http.StatusUnauthorized, codeNotLoggedIn, "Chưa đăng nhập")
 			return
 		}
 		balance, err := s.cfg.Collection.Buy(r.Context(), user.ID, price, pulls)
 		if errors.Is(err, collection.ErrInsufficientFunds) {
-			writeJSON(w, http.StatusPaymentRequired, map[string]string{"error": "Không đủ tiền để mở gói"})
+			writeError(w, http.StatusPaymentRequired, codeInsufficientFunds, "Không đủ tiền để mở gói")
 			return
 		}
 		if err != nil {
 			log.Printf("server: save pack: %v", err)
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "không lưu được gói"})
+			writeError(w, http.StatusInternalServerError, codePackSaveFailed, "không lưu được gói")
 			return
 		}
 		answer["balance"] = balance
@@ -123,7 +124,7 @@ func (s *Server) handleOpenPack(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleCollection(w http.ResponseWriter, r *http.Request) {
 	user, ok := userFrom(r.Context())
 	if !ok {
-		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Chưa đăng nhập"})
+		writeError(w, http.StatusUnauthorized, codeNotLoggedIn, "Chưa đăng nhập")
 		return
 	}
 	balance, err := s.cfg.Collection.Balance(r.Context(), user.ID)
@@ -135,5 +136,5 @@ func (s *Server) handleCollection(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	log.Printf("server: read collection: %v", err)
-	writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "không đọc được bộ sưu tập"})
+	writeError(w, http.StatusInternalServerError, codeCollectionReadFailed, "không đọc được bộ sưu tập")
 }

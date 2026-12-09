@@ -3,6 +3,7 @@
 # Turtle Claw takes a fallen Lạc Hồng monster back to the hand.
 # CRD-035 (2026-12-09): 24 cards, the core at 2-3 copies, 2 faction-less.
 name: Lạc Hồng · Con Rồng Cháu Tiên
+name_en: Lac Hong · Dragon Lord, Fairy Queen
 cards:
   - { id: au_co, count: 3 }
   - { id: lac_lord, count: 3 }

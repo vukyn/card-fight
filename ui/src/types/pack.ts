@@ -16,6 +16,8 @@ export interface PackCardInfo {
 export interface PackInfo {
 	id: string;
 	name: string;
+	/** English display name (shipped packs); absent falls back to `name`. */
+	name_en?: string;
 	series: { code: string; name: string };
 	size: number;
 	/** Coins one opening costs. */

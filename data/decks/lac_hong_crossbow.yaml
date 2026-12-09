@@ -3,6 +3,7 @@
 # takes a fallen Crossbow back. Guardian Veil and Nullify guard the board, Gleaning refills the deck.
 # CRD-035 (2026-12-09): 25 cards, the core at 2-3 copies, 3 faction-less.
 name: Lạc Hồng · Cổ Loa
+name_en: Lac Hong · Co Loa
 cards:
   - { id: divine_crossbow, count: 2 }
   - { id: cao_lo, count: 3 }

@@ -57,12 +57,12 @@ func (s *Server) requireSession(next http.Handler) http.Handler {
 		}
 		user, err := s.sessionUser(r)
 		if errors.Is(err, auth.ErrNoSession) {
-			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": msgNotLoggedIn})
+			writeError(w, http.StatusUnauthorized, codeNotLoggedIn, msgNotLoggedIn)
 			return
 		}
 		if err != nil {
 			log.Printf("session: %v", err)
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": msgInternal})
+			writeError(w, http.StatusInternalServerError, codeServerError, msgInternal)
 			return
 		}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), userKey{}, user)))
@@ -104,7 +104,7 @@ func clearSessionCookie(w http.ResponseWriter) {
 // application/json passes, so a cross-site HTML form cannot reach the handler.
 func requireJSON(w http.ResponseWriter, r *http.Request) bool {
 	if mt, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || mt != "application/json" {
-		writeJSON(w, http.StatusUnsupportedMediaType, map[string]string{"error": "content-type must be application/json"})
+		writeError(w, http.StatusUnsupportedMediaType, codeBadContentType, "content-type must be application/json")
 		return false
 	}
 	return true
@@ -123,10 +123,10 @@ func readCredentials(w http.ResponseWriter, r *http.Request) (username, password
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		var tooLarge *http.MaxBytesError
 		if errors.As(err, &tooLarge) {
-			writeJSON(w, http.StatusRequestEntityTooLarge, map[string]string{"error": "body too large"})
+			writeError(w, http.StatusRequestEntityTooLarge, codeBodyTooLarge, "body too large")
 			return "", "", false
 		}
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad json"})
+		writeError(w, http.StatusBadRequest, codeBadJSON, "bad json")
 		return "", "", false
 	}
 	return req.Username, req.Password, true
@@ -136,16 +136,16 @@ func readCredentials(w http.ResponseWriter, r *http.Request) (username, password
 func writeAuthError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, auth.ErrInvalidUsername):
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": msgInvalidUsername})
+		writeError(w, http.StatusBadRequest, codeInvalidUsername, msgInvalidUsername)
 	case errors.Is(err, auth.ErrInvalidPassword):
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": msgInvalidPassword})
+		writeError(w, http.StatusBadRequest, codeInvalidPassword, msgInvalidPassword)
 	case errors.Is(err, auth.ErrTaken):
-		writeJSON(w, http.StatusConflict, map[string]string{"error": msgTaken})
+		writeError(w, http.StatusConflict, codeUsernameTaken, msgTaken)
 	case errors.Is(err, auth.ErrBadCredentials):
-		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": msgBadCredentials})
+		writeError(w, http.StatusUnauthorized, codeBadCredentials, msgBadCredentials)
 	default:
 		log.Printf("auth: %v", err)
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": msgInternal})
+		writeError(w, http.StatusInternalServerError, codeServerError, msgInternal)
 	}
 }
 
@@ -195,7 +195,7 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 	user, err := s.sessionUser(r)
 	if errors.Is(err, auth.ErrNoSession) {
-		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": msgNotLoggedIn})
+		writeError(w, http.StatusUnauthorized, codeNotLoggedIn, msgNotLoggedIn)
 		return
 	}
 	if err != nil {

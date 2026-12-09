@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Button, Dialog, Portal } from "@chakra-ui/react";
 
 export interface ConfirmDialogProps {
@@ -24,7 +25,8 @@ export interface ConfirmDialogProps {
  * dialog's own close). The duel keys must be off while it is open (`useDuelKeys` swallows Enter),
  * which the caller does by passing `enabled = !open`.
  */
-export function ConfirmDialog({ open, title, body, confirmLabel = "Đồng ý", cancelLabel = "Huỷ", onConfirm, onCancel, finalFocusEl }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, title, body, confirmLabel, cancelLabel, onConfirm, onCancel, finalFocusEl }: ConfirmDialogProps) {
+	const { t } = useTranslation();
 	const cancelRef = useRef<HTMLButtonElement>(null);
 	return (
 		<Dialog.Root
@@ -47,10 +49,10 @@ export function ConfirmDialog({ open, title, body, confirmLabel = "Đồng ý", 
 						<Dialog.Body>{body}</Dialog.Body>
 						<Dialog.Footer>
 							<Button ref={cancelRef} variant="outline" onClick={onCancel}>
-								{cancelLabel}
+								{cancelLabel ?? t("common.cancelDefault")}
 							</Button>
 							<Button data-confirm bg="cursor.ring" color="cursor.ink" _hover={{ bg: "cursor.ring" }} onClick={onConfirm}>
-								{confirmLabel}
+								{confirmLabel ?? t("common.confirmDefault")}
 							</Button>
 						</Dialog.Footer>
 					</Dialog.Content>

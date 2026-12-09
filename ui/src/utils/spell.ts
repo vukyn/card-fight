@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n";
 import type { Card, SideView, SpellSlot } from "@/types";
 
 export type SpellKind = NonNullable<Card["spell"]>;
@@ -9,12 +10,7 @@ export type FrameType = "spell" | "trap";
  * Name of each spell kind. Never drawn on a face (the face shows the kind as its emblem's icon):
  * it feeds the accessible names, the detail panel, the log and the graveyard list.
  */
-export const SPELL_KIND_LABEL: Record<SpellKind, string> = {
-	instant: "Dùng ngay",
-	equip: "Trang bị",
-	environment: "Môi trường",
-	continuous: "Liên tục",
-};
+export const spellKindLabel = (kind: SpellKind): string => i18n.t(`cards.spellKind.${kind}`);
 
 /**
  * Name of the continuous spell that locks `locked`'s attacks (RUL-015, EFX-046): the first one on
@@ -51,7 +47,7 @@ export function sideLockNote(locked: SideView, other: SideView): string | undefi
 export function continuousNote(slot: SpellSlot): string | undefined {
 	if (slot.card.spell !== "continuous") return undefined;
 	const left = slot.turns_left ?? 0;
-	return left > 0 ? `${SPELL_KIND_LABEL.continuous} · còn ${left} lượt` : SPELL_KIND_LABEL.continuous;
+	return left > 0 ? `${spellKindLabel("continuous")} · còn ${left} lượt` : spellKindLabel("continuous");
 }
 
 /** True for a Lá Phép: it has no ATK/DEF to show. */
@@ -70,15 +66,15 @@ export function frameType(card: Card): FrameType | undefined {
  */
 export function typeName(card: Card): string | undefined {
 	const type = frameType(card);
-	if (type === "trap") return "Lá Bẫy";
+	if (type === "trap") return i18n.t("cards.typeName.trap");
 	if (type !== "spell") return undefined;
-	return card.spell && card.spell !== "instant" ? `Lá Phép ${SPELL_KIND_LABEL[card.spell]}` : "Lá Phép";
+	return card.spell && card.spell !== "instant" ? i18n.t("cards.typeName.spellKind", { kind: spellKindLabel(card.spell) }) : i18n.t("cards.typeName.spell");
 }
 
 /** "PHÉP · <kind>" / "BẪY" for text lists in place of ATK/DEF; undefined for a monster. Never on a face. */
 export function cardTypeLine(card: Card): string | undefined {
 	const type = frameType(card);
-	if (type === "trap") return "BẪY";
+	if (type === "trap") return i18n.t("cards.typeLine.trap");
 	if (type !== "spell") return undefined;
-	return card.spell ? `PHÉP · ${SPELL_KIND_LABEL[card.spell]}` : "PHÉP";
+	return card.spell ? i18n.t("cards.typeLine.spellKind", { kind: spellKindLabel(card.spell) }) : i18n.t("cards.typeLine.spell");
 }

@@ -23,8 +23,10 @@ const maxStat = 99
 
 // Deck is a named, fully expanded list of cards.
 type Deck struct {
-	Name  string
-	Cards []engine.Card
+	Name string
+	// NameEN is the optional English display name (UI only, never read by the agent side).
+	NameEN string
+	Cards  []engine.Card
 }
 
 // Series is the set a card belongs to; Code is unique across the pool.
@@ -481,8 +483,9 @@ type cardFileYAML struct {
 }
 
 type deckYAML struct {
-	Name  string `yaml:"name"`
-	Cards []struct {
+	Name   string `yaml:"name"`
+	NameEN string `yaml:"name_en"`
+	Cards  []struct {
 		ID       string `yaml:"id"`
 		Count    int    `yaml:"count"`
 		Printing string `yaml:"printing"`
@@ -1554,6 +1557,19 @@ func LoadLimits(path string, pool map[string]engine.Card) (Limits, error) {
 	return out, nil
 }
 
+// CheckNameEN validates an optional name_en: absent stays empty, a present one is trimmed
+// and must be 1-40 characters.
+func CheckNameEN(raw string) (string, error) {
+	if raw == "" {
+		return "", nil
+	}
+	name := strings.TrimSpace(raw)
+	if n := utf8.RuneCountInString(name); n < 1 || n > 40 {
+		return "", fmt.Errorf("name_en must be 1-40 characters after trimming, got %d", n)
+	}
+	return name, nil
+}
+
 // LoadDecks reads every *.yaml in dir; the map key is the file name without extension.
 // A line is {id, count, printing?}: it expands in line order, then count, and a
 // missing printing means the card's default one. A deck may hold at most
@@ -1579,6 +1595,9 @@ func LoadDecks(dir string, pool map[string]engine.Card, meta map[string]CardMeta
 		}
 		d, err := BuildDeck(dy.Name, lines, pool, meta, limits)
 		if err != nil {
+			return nil, fmt.Errorf("%s: %w", f, err)
+		}
+		if d.NameEN, err = CheckNameEN(dy.NameEN); err != nil {
 			return nil, fmt.Errorf("%s: %w", f, err)
 		}
 		key := strings.TrimSuffix(filepath.Base(f), filepath.Ext(f))

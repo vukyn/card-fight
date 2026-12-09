@@ -4,6 +4,7 @@ import type { PackInfo } from "@/types";
 export const PACK_BASE: PackInfo = {
 	id: "base",
 	name: "Gói Khởi Đầu",
+	name_en: "Starter Pack",
 	series: { code: "BAS", name: "Bộ cơ bản" },
 	size: 5,
 	price: 0,

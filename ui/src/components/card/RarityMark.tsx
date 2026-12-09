@@ -1,6 +1,7 @@
 import { Box } from "@chakra-ui/react";
 import type { Rarity } from "@/types";
-import { RARITY_LABEL } from "@/utils";
+import { useTranslation } from "react-i18next";
+import { rarityLabel } from "@/utils";
 import type { CardSize } from "./faceProps";
 
 const GEM: Record<CardSize, string> = {
@@ -19,10 +20,11 @@ export interface RarityMarkProps {
  * the Vietnamese rarity name, so the colour is never the only cue; a legendary gem also gets a halo.
  */
 export function RarityMark({ rarity, size }: RarityMarkProps) {
+	const { t } = useTranslation();
 	return (
 		<Box
 			role="img"
-			aria-label={`Độ hiếm: ${RARITY_LABEL[rarity]}`}
+			aria-label={t("cards.rarityAria", { rarity: rarityLabel(rarity) })}
 			data-rarity={rarity}
 			flexShrink={0}
 			w={GEM[size]}

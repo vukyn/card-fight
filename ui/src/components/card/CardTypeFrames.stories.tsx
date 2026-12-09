@@ -4,7 +4,7 @@ import { Box, Flex, Heading, Stack, Text } from "@chakra-ui/react";
 import { expect, within } from "storybook/test";
 import type { Card, PrintingStyle, Rarity } from "@/types";
 import { card, CATALOG, KEYWORDS, STYLES } from "@/fixtures";
-import { PRINTING_LABEL, SPELL_KIND_LABEL, type FrameType, type SpellKind } from "@/utils";
+import { printingLabel, spellKindLabel, type FrameType, type SpellKind } from "@/utils";
 import { CardFace } from "./CardFace";
 import { RulesText } from "./RulesText";
 import { CARD_BOX, type CardSize } from "./faceProps";
@@ -113,7 +113,7 @@ function TypeRow({ style, size, withArt = true, entries = ROW_ENTRIES }: { style
 		<Flex gap="4" align="flex-end" wrap="wrap" data-type-row={size}>
 			<Labeled caption="Quái">{sized(size, <CardFace card={card("knight", style)} image={monsterArt} style={style} rarity="epic" size={size} keywords={KEYWORDS} />)}</Labeled>
 			{entries.map((e) => (
-				<Labeled key={e.card.id} caption={e.kind ? `Phép · ${SPELL_KIND_LABEL[e.kind]}` : "Bẫy"}>
+				<Labeled key={e.card.id} caption={e.kind ? `Phép · ${spellKindLabel(e.kind)}` : "Bẫy"}>
 					{sized(size, <CardFace card={e.card} image={withArt ? e.image : undefined} style={style} rarity={e.rarity} size={size} keywords={KEYWORDS} />)}
 				</Labeled>
 			))}
@@ -127,7 +127,7 @@ function StyleBlock({ style }: { style: PrintingStyle }) {
 	return (
 		<Stack gap="4" data-printing-block={style}>
 			<Heading as="h2" size="sm">
-				{PRINTING_LABEL[style]}
+				{printingLabel(style)}
 			</Heading>
 			{SIZES.map((size) => (
 				<Stack key={size} gap="1">
@@ -263,7 +263,7 @@ export const SmallestSize: Story = {
 			{STYLES.map((style) => (
 				<Stack key={style} gap="1" data-printing-block={style}>
 					<Heading as="h2" size="xs">
-						{PRINTING_LABEL[style]}
+						{printingLabel(style)}
 					</Heading>
 					<TypeRow style={style} size="board" />
 				</Stack>
@@ -294,7 +294,7 @@ export const LongName: Story = {
 			{(["normal", "fullart", "manga"] as PrintingStyle[]).map((style) => (
 				<Stack key={style} gap="2" data-printing-block={style}>
 					<Heading as="h2" size="sm">
-						{PRINTING_LABEL[style]}
+						{printingLabel(style)}
 					</Heading>
 					{SIZES.map((size) => (
 						<TypeRow key={size} style={style} size={size} entries={[ENTRIES.longSpell, ENTRIES.longTrap]} />
@@ -343,7 +343,7 @@ export const NoArt: Story = {
 			{STYLES.map((style) => (
 				<Stack key={style} gap="2" data-printing-block={style}>
 					<Heading as="h2" size="sm">
-						{PRINTING_LABEL[style]}
+						{printingLabel(style)}
 					</Heading>
 					<TypeRow style={style} size="hand" withArt={false} entries={[ENTRIES.rummage, ENTRIES.equip, ENTRIES.environment, ENTRIES.trap]} />
 				</Stack>
