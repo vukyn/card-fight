@@ -207,7 +207,13 @@ type EnvStats struct {
 	// HealBonus (CRD-033, Ancient Forest): each time the env owner heals by an effect, they heal this
 	// much more (still capped at the starting HP); zero = none.
 	HealBonus int `json:"heal_bonus,omitempty"`
+	// Lock is a board-dependent attack lock (EFX-083): EnvLockLargerSide stops the units of the side
+	// holding strictly more monsters from attacking, whoever owns the environment. Empty = none.
+	Lock string `json:"lock,omitempty"`
 }
+
+// EnvLockLargerSide is the only EnvStats.Lock value.
+const EnvLockLargerSide = "larger_side"
 
 // SacrificeWeight: each of the env owner's field monsters whose card id is ID (never a token)
 // counts Weight sacrifices toward a Hiến tế cost.

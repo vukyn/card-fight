@@ -272,13 +272,17 @@ func (g *Game) freeSlots(p PlayerID) []int {
 }
 
 // fieldEmpty reports whether p has no unit in any slot.
-func (g *Game) fieldEmpty(p PlayerID) bool {
+func (g *Game) fieldEmpty(p PlayerID) bool { return g.unitCount(p) == 0 }
+
+// unitCount is the number of units on p's field: every non-empty slot, tokens and any stance.
+func (g *Game) unitCount(p PlayerID) int {
+	n := 0
 	for _, u := range g.fields[p] {
 		if u != nil {
-			return false
+			n++
 		}
 	}
-	return true
+	return n
 }
 
 func (g *Game) Current() PlayerID { return g.current }

@@ -53,6 +53,9 @@ func (g *Game) enterPhase(next Phase) {
 			// discard (RUL-015); this runs once, on entering End, not on resumeEnd.
 			func(g *Game) { g.continuousUpkeep(cur) },
 			stepCheckpoint,
+			// A larger_side lock environment dies when both sides hold the same number of
+			// monsters, counted after every Cuối lượt link resolved (EFX-083).
+			(*Game).envLockCheck,
 			// The water recedes after the upkeep when nothing raised it this turn (RUL-020).
 			(*Game).waterRecede,
 			(*Game).endPhase,

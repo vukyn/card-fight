@@ -108,14 +108,40 @@ func (g *Game) destroySpellZoneDetail(p PlayerID, z int, detail string) {
 
 // attacksLocked reports whether p's units cannot attack: the other side has a continuous spell
 // with the side attack lock in a Phép/Bẫy zone (RUL-015, EFX-046), its cast resolved (a Pending
-// one grants nothing yet, RUL-018). Read live, never stored.
+// one grants nothing yet, RUL-018), or an environment in either zone has the larger_side lock and p
+// holds strictly more units than the opponent (EFX-083; it binds the environment's owner too).
+// Read live, never stored.
 func (g *Game) attacksLocked(p PlayerID) bool {
 	for _, s := range g.spells[other(p)] {
 		if s != nil && !s.Pending && s.Card.Spell == SpellContinuous && s.Card.Continuous.LockOpponentAttacks {
 			return true
 		}
 	}
+	return g.hasLockEnv() && g.unitCount(p) > g.unitCount(other(p))
+}
+
+// hasLockEnv reports whether either environment zone holds a larger_side lock.
+func (g *Game) hasLockEnv() bool {
+	for _, e := range g.envs {
+		if e != nil && e.Environment.Lock == EnvLockLargerSide {
+			return true
+		}
+	}
 	return false
+}
+
+// envLockCheck is the End-phase rule check of the larger_side lock (EFX-083): when both sides hold
+// the same number of units (0-0 included), every lock environment is destroyed, the current
+// player's first. Not a link: no chain window, no effect event. Game over stops it.
+func (g *Game) envLockCheck() {
+	if g.over || g.unitCount(0) != g.unitCount(1) {
+		return
+	}
+	for _, p := range []PlayerID{g.current, other(g.current)} {
+		if e := g.envs[p]; e != nil && e.Environment.Lock == EnvLockLargerSide {
+			g.destroySpellZoneDetail(p, -1, "even")
+		}
+	}
 }
 
 // healCurse returns the continuous spell of p's opponent that turns p's heals into damage

@@ -326,6 +326,8 @@ type envYAML struct {
 	OwnOnly bool    `yaml:"own_only"`
 	// HealBonus (CRD-033): the env owner heals this much more on every effect heal, 1-maxEffect.
 	HealBonus *int `yaml:"heal_bonus"`
+	// Lock is a board-dependent attack lock; only larger_side exists (EFX-083).
+	Lock *string `yaml:"lock"`
 }
 
 // summonFreeYAML is a monster's `summon_free: {opp_tag}` (EFX-076).
@@ -1189,7 +1191,17 @@ func parseFieldSpell(f string, c cardYAML, card *engine.Card) error {
 	if c.Environment == nil {
 		return nil
 	}
+	if lk := c.Environment.Lock; lk != nil {
+		if *lk != engine.EnvLockLargerSide {
+			return fmt.Errorf("%s: card %q environment.lock %q must be %s", f, c.ID, *lk, engine.EnvLockLargerSide)
+		}
+		card.Environment.Lock = *lk
+	}
 	if c.Environment.ATK == nil && c.Environment.DEF == nil {
+		// A lock counts as what the block grants, like atk / def (EFX-083).
+		if c.Environment.Lock != nil {
+			return nil
+		}
 		// An empty block (`environment: {}` or a bare key) on an environment with effects is the same
 		// as leaving it out: no aura (CRD-011). A block that sets only a faction or a sacrifice weight
 		// is still a mistake.
