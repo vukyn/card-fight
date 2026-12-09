@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Box, Button, Flex, Heading, HStack, Stack, Text } from "@chakra-ui/react";
+import { useTranslation } from "react-i18next";
 import { getCards, getKeywords } from "@/apis";
 import { SettingsForm } from "@/components/settings";
 import { useSettings } from "@/hooks";
@@ -25,6 +26,7 @@ const REAL_API: SettingsPageApi = { getCards, getKeywords };
 
 /** `#settings`: the player's settings, saved in this browser and applied to every match. */
 export function SettingsPage({ onBack, api = REAL_API }: SettingsPageProps) {
+	const { t } = useTranslation();
 	const { settings, persisted, update } = useSettings();
 	const [catalog, setCatalog] = useState<Record<string, CardInfo>>();
 	const [keywords, setKeywords] = useState<Keyword[]>();
@@ -65,18 +67,18 @@ export function SettingsPage({ onBack, api = REAL_API }: SettingsPageProps) {
 	}, []);
 
 	return (
-		<Flex as="main" aria-label="Cài đặt" minH="100dvh" justify="center" px="4" py="8" color="panel.fg">
+		<Flex as="main" aria-label={t("settings.title")} minH="100dvh" justify="center" px="4" py="8" color="panel.fg">
 			<Stack gap="5" w="full" maxW="2xl">
 				<HStack justify="space-between" data-native-keys>
 					<Heading as="h1" size="2xl" fontWeight="800">
-						Cài đặt
+						{t("settings.title")}
 					</Heading>
 					<Button variant="outline" onClick={onBack}>
-						Về màn hình chính
+						{t("settings.backHome")}
 					</Button>
 				</HStack>
 				<Text fontSize="sm" color="panel.muted">
-					Lưu trên trình duyệt này, áp dụng cho mọi ván.
+					{t("settings.intro")}
 				</Text>
 				<Box bg="panel.bg" rounded="md" p={{ base: "4", md: "6" }} borderWidth="1px" borderColor="table.zoneLine">
 					<SettingsForm settings={settings} onChange={update} persisted={persisted} catalog={catalog} keywords={keywords} />

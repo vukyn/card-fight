@@ -3,9 +3,10 @@ export type Lang = "en" | "vi";
 export type PanelId = "bubble" | "agent" | "chat" | "log";
 
 export interface Settings {
-	version: 1;
+	version: 2;
 	cardNameLang: Lang;
 	cardTextLang: Lang;
+	uiLang: Lang;
 	panels: Record<PanelId, boolean>;
 	agentView: AgentView;
 }
@@ -15,9 +16,10 @@ export const SETTINGS_STORAGE_KEY = "cardfight.settings";
 const LEGACY_AGENT_VIEW_KEY = "cardfight.agentView";
 
 export const DEFAULT_SETTINGS: Settings = {
-	version: 1,
+	version: 2,
 	cardNameLang: "en",
 	cardTextLang: "vi",
+	uiLang: "vi",
 	panels: { bubble: true, agent: true, chat: true, log: true },
 	agentView: "basic",
 };
@@ -53,9 +55,10 @@ function parseStored(raw: string): Settings {
 		if (typeof storedPanels[id] === "boolean") panels[id] = storedPanels[id];
 	}
 	return {
-		version: 1,
+		version: 2,
 		cardNameLang: isLang(source.cardNameLang) ? source.cardNameLang : DEFAULT_SETTINGS.cardNameLang,
 		cardTextLang: isLang(source.cardTextLang) ? source.cardTextLang : DEFAULT_SETTINGS.cardTextLang,
+		uiLang: isLang(source.uiLang) ? source.uiLang : DEFAULT_SETTINGS.uiLang,
 		panels,
 		agentView: isAgentView(source.agentView) ? source.agentView : DEFAULT_SETTINGS.agentView,
 	};
@@ -103,6 +106,10 @@ export function mergeSettings(settings: Settings, patch: Partial<Omit<Settings, 
 	}
 	if (patch.cardTextLang !== undefined && patch.cardTextLang !== settings.cardTextLang) {
 		next.cardTextLang = patch.cardTextLang;
+		changed = true;
+	}
+	if (patch.uiLang !== undefined && patch.uiLang !== settings.uiLang) {
+		next.uiLang = patch.uiLang;
 		changed = true;
 	}
 	if (patch.agentView !== undefined && patch.agentView !== settings.agentView) {

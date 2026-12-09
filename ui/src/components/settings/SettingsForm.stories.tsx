@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box } from "@chakra-ui/react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { SettingsForm, type SettingsFormProps } from "@/components/settings";
-import { SETTINGS_CATALOG, SETTINGS_KEYWORDS } from "@/fixtures";
+import { SETTINGS_CATALOG, SETTINGS_KEYWORDS, uiLangStory } from "@/fixtures";
 import { DEFAULT_SETTINGS, mergeSettings, type Settings } from "@/utils";
 
 /** Keeps the form live in the story: every change is applied locally and still reported to `onChange`. */
@@ -22,9 +22,10 @@ function LiveForm(props: SettingsFormProps) {
 }
 
 const CUSTOMISED: Settings = {
-	version: 1,
+	version: 2,
 	cardNameLang: "vi",
 	cardTextLang: "en",
+	uiLang: "vi",
 	panels: { bubble: false, agent: true, chat: false, log: true },
 	agentView: "advanced",
 };
@@ -135,5 +136,18 @@ export const NoCatalogue: Story = {
 		await expect(canvasElement.querySelector("[data-language-preview]")).toBeNull();
 		await userEvent.click(canvas.getByRole("checkbox", { name: /^Chat/ }));
 		await expect(args.onChange).toHaveBeenCalledWith({ panels: { ...DEFAULT_SETTINGS.panels, chat: false } });
+	},
+};
+
+/** The interface in English: group headings and rows are English, and the `English` segment is checked. */
+export const English: Story = {
+	args: { settings: { ...DEFAULT_SETTINGS, uiLang: "en" } },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("heading", { name: "Card language" })).toBeInTheDocument();
+		await expect(canvas.getByRole("heading", { name: "Match panels" })).toBeInTheDocument();
+		await expect(canvas.getByRole("radio", { name: "English" })).toBeChecked();
+		await expect(canvas.getByRole("radiogroup", { name: "Ngôn ngữ giao diện · Interface language" })).toBeInTheDocument();
 	},
 };

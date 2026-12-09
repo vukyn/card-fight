@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { Box, CloseButton, Dialog, Kbd, Portal, Text } from "@chakra-ui/react";
+import { useTranslation } from "react-i18next";
 import { LuSettings } from "react-icons/lu";
 import { SettingsForm, type SettingsFormProps } from "./SettingsForm";
 
@@ -18,6 +19,7 @@ export interface SettingsDialogProps extends SettingsFormProps {
  * and the settings; every change is applied at once, so there is no Save button.
  */
 export function SettingsDialog({ open, onClose, finalFocusEl, ...form }: SettingsDialogProps) {
+	const { t } = useTranslation();
 	const bodyRef = useRef<HTMLDivElement>(null);
 	return (
 		<Dialog.Root
@@ -50,11 +52,11 @@ export function SettingsDialog({ open, onClose, finalFocusEl, ...form }: Setting
 								Thay đổi áp dụng ngay
 							</Text>
 							<Text fontSize="xs" color="panel.muted">
-								<Kbd size="sm">Esc</Kbd> đóng
+								<Kbd size="sm">Esc</Kbd> {t("settings.escClose")}
 							</Text>
 						</Dialog.Footer>
 						<Dialog.CloseTrigger asChild>
-							<CloseButton size="sm" aria-label="Đóng" />
+							<CloseButton size="sm" aria-label={t("common.close")} />
 						</Dialog.CloseTrigger>
 					</Dialog.Content>
 				</Dialog.Positioner>

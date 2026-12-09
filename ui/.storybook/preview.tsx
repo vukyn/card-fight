@@ -1,3 +1,4 @@
+import "@/i18n";
 import type { Preview } from "@storybook/react-vite";
 import { Box } from "@chakra-ui/react";
 import "@/index.css";

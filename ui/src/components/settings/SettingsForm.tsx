@@ -2,6 +2,7 @@
 
 import { useId, useMemo, type ReactNode } from "react";
 import { Box, Heading, HStack, SegmentGroup, Separator, Stack, Switch, Text } from "@chakra-ui/react";
+import { useTranslation } from "react-i18next";
 import { LuInfo } from "react-icons/lu";
 import { EffectText } from "@/components/card";
 import type { CardInfo, Keyword } from "@/types";
@@ -30,17 +31,13 @@ const LANG_ITEMS = [
 	{ value: "vi", label: "VI" },
 ];
 
-const AGENT_VIEW_ITEMS = [
-	{ value: "basic", label: "Cơ bản" },
-	{ value: "advanced", label: "Nâng cao" },
+// Labels are not translated: both languages stay findable, so a player who switched by mistake can switch back.
+const UI_LANG_ITEMS = [
+	{ value: "vi", label: "Tiếng Việt" },
+	{ value: "en", label: "English" },
 ];
 
-const PANEL_ROWS: { id: PanelId; label: string; hint: string }[] = [
-	{ id: "bubble", label: "Bong bóng lý do", hint: "Lý do Claude đưa kèm nước đi vừa rồi" },
-	{ id: "agent", label: "Agent", hint: "Trạng thái và luồng của Claude" },
-	{ id: "chat", label: "Chat", hint: "Tán gẫu với Claude. Khi ẩn, phím C không làm gì" },
-	{ id: "log", label: "Log", hint: "Diễn biến ván. Khi ẩn, phím L không làm gì" },
-];
+const PANEL_IDS: PanelId[] = ["bubble", "agent", "chat", "log"];
 
 /** A group: a heading and its rows. */
 function Group({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
@@ -127,16 +124,18 @@ function PanelSwitch({ label, hint, checked, disabled, onChecked }: { label: str
 
 /** The "this session only" note shown when the browser refused to store the settings. */
 function StorageNote() {
+	const { t } = useTranslation();
 	return (
 		<HStack role="status" align="start" gap="2" px="3" py="2" rounded="md" borderWidth="1px" borderColor="cursor.ring" bg="blackAlpha.400" data-storage-blocked>
 			<Box as={LuInfo} aria-hidden flexShrink={0} mt="0.5" color="cursor.ring" />
-			<Text fontSize="sm">Không lưu được cài đặt, chỉ áp dụng trong phiên này</Text>
+			<Text fontSize="sm">{t("settings.storageBlocked")}</Text>
 		</HStack>
 	);
 }
 
 /** One card rendered in the chosen languages, through the same localizer the rest of the UI uses. */
 function LanguagePreview({ settings, catalog, keywords }: { settings: Settings; catalog?: Record<string, CardInfo>; keywords?: Keyword[] }) {
+	const { t } = useTranslation();
 	const nameLang = settings.cardNameLang;
 	const textLang = settings.cardTextLang;
 	const card = useMemo(() => {
@@ -149,7 +148,7 @@ function LanguagePreview({ settings, catalog, keywords }: { settings: Settings; 
 	return (
 		<Box px="3" py="2" rounded="md" bg="blackAlpha.400" fontSize="sm" data-language-preview>
 			<Text fontSize="xs" color="panel.muted">
-				Xem trước
+				{t("settings.cardLang.preview")}
 			</Text>
 			<Text>
 				<Text as="span" fontWeight="700">
@@ -167,33 +166,39 @@ function LanguagePreview({ settings, catalog, keywords }: { settings: Settings; 
  * one patch and applies at once, so there is no Save button.
  */
 export function SettingsForm({ settings, onChange, persisted = true, catalog, keywords }: SettingsFormProps) {
+	const { t } = useTranslation();
+	const agentViewItems = [
+		{ value: "basic", label: t("settings.agent.basic") },
+		{ value: "advanced", label: t("settings.agent.advanced") },
+	];
 	return (
 		<Stack gap="5" data-settings-form>
 			{!persisted && <StorageNote />}
 
-			<Group title="Ngôn ngữ lá bài" hint="Áp dụng ngay, kể cả giữa ván. Nút bấm và câu log vẫn là tiếng Việt.">
-				<Segmented label="Tên lá" hint="Trên mặt bài, trong chi tiết và trong log" value={settings.cardNameLang} items={LANG_ITEMS} onValue={(value) => onChange({ cardNameLang: value as Lang })} />
-				<Segmented label="Text lá" hint="Hiệu ứng, từ khoá, phe và counter" value={settings.cardTextLang} items={LANG_ITEMS} onValue={(value) => onChange({ cardTextLang: value as Lang })} />
+			<Group title={t("settings.cardLang.title")} hint={t("settings.cardLang.hint")}>
+				<Segmented label={t("settings.uiLang")} hint={t("settings.uiLangHint")} value={settings.uiLang} items={UI_LANG_ITEMS} onValue={(value) => onChange({ uiLang: value as Lang })} />
+				<Segmented label={t("settings.cardLang.name")} hint={t("settings.cardLang.nameHint")} value={settings.cardNameLang} items={LANG_ITEMS} onValue={(value) => onChange({ cardNameLang: value as Lang })} />
+				<Segmented label={t("settings.cardLang.text")} hint={t("settings.cardLang.textHint")} value={settings.cardTextLang} items={LANG_ITEMS} onValue={(value) => onChange({ cardTextLang: value as Lang })} />
 				<LanguagePreview settings={settings} catalog={catalog} keywords={keywords} />
 			</Group>
 
 			<Separator borderColor="table.zoneLine" />
 
-			<Group title="Bảng trong trận" hint="Khối bị ẩn nhường chỗ cho các khối còn lại.">
-				<PanelSwitch label="Chi tiết bài" hint="Luôn hiện" checked disabled />
-				{PANEL_ROWS.map((row) => (
-					<PanelSwitch key={row.id} label={row.label} hint={row.hint} checked={settings.panels[row.id]} onChecked={(checked) => onChange({ panels: { ...settings.panels, [row.id]: checked } })} />
+			<Group title={t("settings.panels.title")} hint={t("settings.panels.hint")}>
+				<PanelSwitch label={t("settings.panels.details")} hint={t("settings.panels.detailsHint")} checked disabled />
+				{PANEL_IDS.map((id) => (
+					<PanelSwitch key={id} label={t(`settings.panels.${id}`)} hint={t(`settings.panels.${id}Hint`)} checked={settings.panels[id]} onChecked={(checked) => onChange({ panels: { ...settings.panels, [id]: checked } })} />
 				))}
 			</Group>
 
 			<Separator borderColor="table.zoneLine" />
 
-			<Group title="Agent">
+			<Group title={t("settings.agent.title")}>
 				<Segmented
-					label="Chế độ xem"
-					hint="Cơ bản: lời và nước đi. Nâng cao: mọi lệnh gọi công cụ."
+					label={t("settings.agent.view")}
+					hint={t("settings.agent.viewHint")}
 					value={settings.agentView}
-					items={AGENT_VIEW_ITEMS}
+					items={agentViewItems}
 					onValue={(value) => onChange({ agentView: value as AgentView })}
 				/>
 			</Group>

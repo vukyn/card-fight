@@ -36,7 +36,7 @@ export default defineConfig({
 				plugins: [react(), storybookTest({ configDir: path.join(__dirname, ".storybook") })],
 				// Pre-bundle everything stories import so vite never re-optimizes
 				// (and reloads the page) mid-run on a cold cache.
-				optimizeDeps: { include: ["react-icons/lu"] },
+				optimizeDeps: { include: ["react-icons/lu", "i18next", "react-i18next"] },
 				test: {
 					name: "storybook",
 					// Story files run one at a time: CDP emulation overrides are

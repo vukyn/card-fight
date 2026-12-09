@@ -34,12 +34,40 @@ describe("settingsStorage", () => {
 		const settings = readSettings(memoryStorage());
 		expect(settings).toEqual(DEFAULT_SETTINGS);
 		expect(settings).toEqual({
-			version: 1,
+			version: 2,
 			cardNameLang: "en",
 			cardTextLang: "vi",
+			uiLang: "vi",
 			panels: { bubble: true, agent: true, chat: true, log: true },
 			agentView: "basic",
 		});
+	});
+
+	it("defaults uiLang to vi", () => {
+		expect(DEFAULT_SETTINGS.uiLang).toBe("vi");
+		expect(readSettings(memoryStorage()).uiLang).toBe("vi");
+	});
+
+	it("reads a version-1 object with uiLang vi and keeps its fields", () => {
+		const storage = memoryStorage({
+			[SETTINGS_STORAGE_KEY]: JSON.stringify({ version: 1, cardNameLang: "vi", agentView: "advanced" }),
+		});
+		const settings = readSettings(storage);
+		expect(settings.uiLang).toBe("vi");
+		expect(settings.cardNameLang).toBe("vi");
+		expect(settings.agentView).toBe("advanced");
+		expect(settings.version).toBe(2);
+	});
+
+	it("round-trips uiLang", () => {
+		const storage = memoryStorage();
+		writeSettings({ ...DEFAULT_SETTINGS, uiLang: "en" }, storage);
+		expect(readSettings(storage).uiLang).toBe("en");
+	});
+
+	it("falls back to vi on an invalid uiLang", () => {
+		const storage = memoryStorage({ [SETTINGS_STORAGE_KEY]: JSON.stringify({ version: 2, uiLang: "fr" }) });
+		expect(readSettings(storage).uiLang).toBe("vi");
 	});
 
 	it("uses the cardfight.settings key", () => {
@@ -49,9 +77,10 @@ describe("settingsStorage", () => {
 	it("reads back what was written", () => {
 		const storage = memoryStorage();
 		const saved: Settings = {
-			version: 1,
+			version: 2,
 			cardNameLang: "vi",
 			cardTextLang: "en",
+			uiLang: "en",
 			panels: { bubble: false, agent: true, chat: false, log: true },
 			agentView: "advanced",
 		};
@@ -106,6 +135,11 @@ describe("mergeSettings", () => {
 		expect(mergeSettings(DEFAULT_SETTINGS, {})).toBe(DEFAULT_SETTINGS);
 		expect(mergeSettings(DEFAULT_SETTINGS, { cardNameLang: "en", agentView: "basic" })).toBe(DEFAULT_SETTINGS);
 		expect(mergeSettings(DEFAULT_SETTINGS, { panels: { ...DEFAULT_SETTINGS.panels } })).toBe(DEFAULT_SETTINGS);
+	});
+
+	it("returns the same object for a no-op uiLang patch", () => {
+		expect(mergeSettings(DEFAULT_SETTINGS, { uiLang: "vi" })).toBe(DEFAULT_SETTINGS);
+		expect(mergeSettings(DEFAULT_SETTINGS, { uiLang: "en" }).uiLang).toBe("en");
 	});
 
 	it("ignores undefined values", () => {

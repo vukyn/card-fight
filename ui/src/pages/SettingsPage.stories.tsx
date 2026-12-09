@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import type { SettingsPatch } from "@/components/settings";
-import { SETTINGS_CATALOG, SETTINGS_KEYWORDS } from "@/fixtures";
+import { SETTINGS_CATALOG, SETTINGS_KEYWORDS, uiLangStory } from "@/fixtures";
 import { updateSettings } from "@/hooks";
 import { SettingsPage } from "@/pages";
 import { DEFAULT_SETTINGS, readSettings } from "@/utils";
@@ -9,6 +9,7 @@ import { DEFAULT_SETTINGS, readSettings } from "@/utils";
 const DEFAULTS: SettingsPatch = {
 	cardNameLang: DEFAULT_SETTINGS.cardNameLang,
 	cardTextLang: DEFAULT_SETTINGS.cardTextLang,
+	uiLang: DEFAULT_SETTINGS.uiLang,
 	panels: { ...DEFAULT_SETTINGS.panels },
 	agentView: DEFAULT_SETTINGS.agentView,
 };
@@ -110,5 +111,16 @@ export const TabletAllHidden: Story = {
 	globals: { viewport: { value: "tablet_landscape", isRotated: false } },
 	play: async () => {
 		await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+	},
+};
+
+/** The page in English; a click on `Tiếng Việt` switches it back live, with no reload. */
+export const English: Story = {
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("heading", { level: 1, name: "Settings" })).toBeInTheDocument();
+		await userEvent.click(canvas.getByRole("radio", { name: "Tiếng Việt" }));
+		await waitFor(() => expect(canvas.getByRole("heading", { level: 1, name: "Cài đặt" })).toBeInTheDocument());
 	},
 };
