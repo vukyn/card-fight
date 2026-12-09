@@ -7,3 +7,4 @@ JOURNEY WEST (Tay Du). Record: as Lac Hong vs JW won t19 and t17; JW mirror (tay
 - Probe the first attack with a recall monster. Guardian Veil on a growing monster stops Soldier attacks.
 - Style (a) heals 4 per Peach plus Mountain 2 per turn, so damage must outpace ~4 per turn. When its field is empty go all-in.
 - It concedes when low on HP with an empty field (2-4 HP); push damage there and it quits.
+g39 JW demons AI: Book of Life T1, White Bone Demon, set Spider Web, Iron Fan T3 recalling my lone Tang every turn and attacking direct with everything (9 dmg per turn by t5). It stopped attacking into Tang DEF 4, then sacrificed WBD + Boy for Bull Demon King 7 ATK (Lucky Rummage dug it), killed Tang and went direct for lethal at 1 HP. Plan: kill Fan early, keep HP above ~8, expect a 7-8 ATK King around t13.

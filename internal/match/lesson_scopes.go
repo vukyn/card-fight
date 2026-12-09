@@ -32,8 +32,8 @@ const GeneralScope = "general"
 // Word caps per lesson file (owner 2026-12-03): the prompt holds at most
 // GeneralLessonsWords + 2*ScopedLessonsWords words of lessons, however many games.
 const (
-	GeneralLessonsWords = 1200
-	ScopedLessonsWords  = 600
+	GeneralLessonsWords = 1500 // AGT-025: was 1200
+	ScopedLessonsWords  = 800  // AGT-025: was 600
 )
 
 // FactionLabel is the English label of a VsFaction value ("mixed" for MainFaction's none).

@@ -280,7 +280,7 @@ func TestReviewPromptScopes(t *testing.T) {
 	m := newShortMatch(t, "m-review-scopes")
 	m.SetLessonScopes(match.LessonScopes{AsDeck: "knight", VsFaction: "dragon"})
 	p := l.reviewPrompt(m)
-	for _, s := range []string{"submit_lessons", "`general`", "`as_deck`", "`vs_faction`", "1200", "600",
+	for _, s := range []string{"submit_lessons", "`general`", "`as_deck`", "`vs_faction`", "1500", "800", "Never drop a field",
 		"LESSON-MARK", "AS-MARK", "VS-MARK", "knight", "Dragon",
 		// AGT-024: numbered lines, edited one by one; a delete needs a why.
 		"1| AS-MARK knight lessons", "1| VS-MARK dragon lessons", "LIST OF LINE EDITS", "op: delete, line, why", "stays word for word"} {
