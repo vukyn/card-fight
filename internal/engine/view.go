@@ -75,7 +75,8 @@ func (g *Game) side(p PlayerID, viewer PlayerID, withHand bool) SideView {
 		Field:     make([]*Unit, len(g.fields[p])),
 		Discard:   append([]Card{}, g.discard[p]...),
 		Spells:    make([]*SpellSlot, len(g.spells[p])),
-		// Read live from the other side's continuous spells (RUL-015, EFX-046).
+		// Read live from the other side's continuous spells (RUL-015, EFX-046) and from a larger_side
+		// lock environment in either zone (EFX-083).
 		AttacksLocked: g.attacksLocked(p),
 		Revealed:      g.sideRevealed(p),
 		Wards:         g.activeWards(p),

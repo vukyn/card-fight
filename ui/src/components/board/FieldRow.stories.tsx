@@ -123,7 +123,7 @@ export const ExtraAttacks: Story = {
 export const SideLocked: Story = {
 	args: {
 		units: [unit("knight", "attack"), null, { ...unit("wolf_pup", "defense"), counters: [{ kind: "evil", label: "Ác", count: 1 }] }],
-		sideLock: "Forest Labyrinth",
+		sideLock: "Bị trói: không tấn công được khi Forest Labyrinth còn trên sân",
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

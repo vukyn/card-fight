@@ -150,7 +150,7 @@ first: those are where repeats were found.
 | +1 ATK, the opponent's turn start (`opp_turn_start`): 1 damage to them | Flaming Mountains / Hoả Diệm Sơn | Tây Du | shipped (`EFX-071`) |
 | Mỗi lượt: a token, no aura (an environment may have no `environment:` block when it has effects) | Dark Forest / Khu Rừng Tối | Cổ Tích | shipped `CRD-011` (MYT 80) |
 | your Phòng thủ monsters +2 DEF (`environment: {stance: defense, own_only: true}`) | Enchanted Castle / Lâu Đài Phép | Cổ Tích | shipped `CRD-011` (MYT 91) |
-| no aura: the side with more monsters cannot attack; destroys itself at a turn end with equal counts | Barren Waste / Đồng Hoang | — | planned (`CRD-028`, `EFX-083`) |
+| no aura: the side with more monsters cannot attack; destroys itself at a turn end with equal counts | Barren Waste / Đồng Hoang | — | shipped (`EFX-083`, MYT 118) |
 
 ⚠️ The three Tây Du environments share one shape (approved before the "differ in kind" rule). A new faction
 should not copy it.

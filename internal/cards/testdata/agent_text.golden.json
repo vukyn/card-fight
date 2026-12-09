@@ -108,6 +108,12 @@
       "text": ""
     },
     {
+      "id": "barren_waste",
+      "name": "Barren Waste",
+      "effects": [],
+      "text": "Monsters of the side with more monsters cannot attack. At the end of each turn, if both sides have the same number of monsters, destroy this card."
+    },
+    {
       "id": "battle_mage",
       "name": "Battle Mage",
       "effects": [

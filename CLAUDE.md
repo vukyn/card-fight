@@ -263,7 +263,7 @@ inside `match.Play`'s lock (`internal/effects/sandbox.go`, `effects.go`):
 
 **Card data rules** (details in `docs/ui-keys.md`). Card names are English with a required `name_vi` (display only:
 never in `engine.Card`, a view, an MCP result or the prompt). Every new card ships a `text_en` beside every `text`
-and names other cards only through `{card:<id>}`. An environment with an `effects` block may have no aura (`environment:` omitted or empty); without effects it still needs atk and/or def (`TestEnvironmentWithoutAuraLoads`, `TestEnvironmentWithoutAuraOrEffectsFails`). The agent-text golden
+and names other cards only through `{card:<id>}`. An environment with an `effects` block may have no aura (`environment:` omitted or empty); an environment with `lock` needs neither aura nor effects; without effects or lock it still needs atk and/or def (`TestEnvironmentWithoutAuraLoads`, `TestEnvironmentWithoutAuraOrEffectsFails`). The agent-text golden
 (`internal/cards/testdata/agent_text.golden.json`) is regenerated only with the owner's approval.
 
 **Engine design rule** (owner): the same rule with another number is card data, not a script; a per-card extra is an

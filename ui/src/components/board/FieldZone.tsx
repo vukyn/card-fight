@@ -170,7 +170,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 	// Worded so it holds in both turns the lock covers: the caster's (ends after the owner's next turn) and the owner's (ends with it).
 	if (unit?.attack_lock_while) parts.push(attackLockNote(unit) ?? "");
 	else if (unit?.attack_locked) parts.push("Bị trói: Không tấn công được cho đến khi lượt của chủ nó kết thúc");
-	if (unit && sideLock) parts.push(`Bị trói: không tấn công được khi ${sideLock} còn trên sân`);
+	if (unit && sideLock) parts.push(sideLock);
 	const locked = unit !== undefined && (unit.attack_locked === true || sideLock !== undefined);
 	const immune = unit?.effect_immune === true;
 	const asleep = unit?.attack_asleep === true;

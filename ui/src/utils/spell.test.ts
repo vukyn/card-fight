@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Card, SideView } from "@/types";
-import { cardTypeLine, continuousNote, frameType, isSpell, sideLockName, SPELL_KIND_LABEL, typeName } from "@/utils/spell";
+import { cardTypeLine, continuousNote, frameType, isSpell, sideLockName, sideLockNote, SPELL_KIND_LABEL, typeName } from "@/utils/spell";
 
 const rummage: Card = { id: "lucky_rummage", name: "Lucky Rummage", atk: 0, def: 0, type: "spell", spell: "instant" };
 const sword: Card = { id: "iron_sword", name: "Iron Sword", atk: 0, def: 0, type: "spell", spell: "equip" };
@@ -45,6 +45,27 @@ describe("spell", () => {
 		expect(cardTypeLine(slime)).toBeUndefined();
 	});
 
+	describe("sideLockNote (EFX-083)", () => {
+		const side = (over: Partial<SideView> = {}): SideView => ({ hp: 30, deck_count: 20, hand_count: 5, field: [null, null, null], discard: [], spells: [null, null, null], ...over });
+		const barren: Card = { id: "barren_waste", name: "Barren Waste", atk: 0, def: 0, type: "spell", spell: "environment", environment: { atk: 0, lock: "larger_side" } };
+		const labyrinth: Card = { id: "forest_labyrinth", name: "Forest Labyrinth", atk: 0, def: 0, type: "spell", spell: "continuous", continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true } };
+		const rule = "Không được tấn công: bên này nhiều quái hơn (Barren Waste)";
+
+		it("reads a lock environment as a count rule on either side, owner or not", () => {
+			expect(sideLockNote(side({ attacks_locked: true }), side({ env: barren }))).toBe(rule);
+			expect(sideLockNote(side({ attacks_locked: true, env: barren }), side())).toBe(rule);
+		});
+
+		it("keeps the Forest Labyrinth text", () => {
+			const other = side({ spells: [{ card: labyrinth, equip_to: -1, turns_left: 2 }, null, null] });
+			expect(sideLockNote(side({ attacks_locked: true }), other)).toBe("Bị trói: không tấn công được khi Forest Labyrinth còn trên sân");
+		});
+
+		it("is undefined while the side is not locked", () => {
+			expect(sideLockNote(side(), side({ env: barren }))).toBeUndefined();
+		});
+	});
+
 	describe("sideLockName (WEB-020)", () => {
 		const labyrinth: Card = { id: "forest_labyrinth", name: "Forest Labyrinth", atk: 0, def: 0, type: "spell", spell: "continuous", continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true } };
 		const side = (over: Partial<SideView> = {}): SideView => ({ hp: 30, deck_count: 20, hand_count: 5, field: [null, null, null], discard: [], spells: [null, null, null], ...over });
@@ -52,6 +73,23 @@ describe("spell", () => {
 		it("names the locking continuous spell on the other side", () => {
 			const other = side({ spells: [{ card: sword, equip_to: 0 }, { card: labyrinth, equip_to: -1, turns_left: 2 }, null] });
 			expect(sideLockName(side({ attacks_locked: true }), other)).toBe("Forest Labyrinth");
+		});
+
+		it("names an environment with lock larger_side, read from either side's env (EFX-083)", () => {
+			const barren: Card = { id: "barren_waste", name: "Barren Waste", atk: 0, def: 0, type: "spell", spell: "environment", environment: { atk: 0, lock: "larger_side" } };
+			expect(sideLockName(side({ attacks_locked: true }), side({ env: barren }))).toBe("Barren Waste");
+			expect(sideLockName(side({ attacks_locked: true, env: barren }), side())).toBe("Barren Waste");
+		});
+
+		it("the continuous spell wins when both exist (EFX-083)", () => {
+			const barren: Card = { id: "barren_waste", name: "Barren Waste", atk: 0, def: 0, type: "spell", spell: "environment", environment: { atk: 0, lock: "larger_side" } };
+			const other = side({ env: barren, spells: [{ card: labyrinth, equip_to: -1, turns_left: 2 }, null, null] });
+			expect(sideLockName(side({ attacks_locked: true }), other)).toBe("Forest Labyrinth");
+		});
+
+		it("an environment lock names nothing without attacks_locked (EFX-083)", () => {
+			const barren: Card = { id: "barren_waste", name: "Barren Waste", atk: 0, def: 0, type: "spell", spell: "environment", environment: { atk: 0, lock: "larger_side" } };
+			expect(sideLockName(side(), side({ env: barren }))).toBeUndefined();
 		});
 
 		it("is undefined while the side is not locked", () => {

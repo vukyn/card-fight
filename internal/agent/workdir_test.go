@@ -1028,6 +1028,8 @@ func TestPromptContinuousSpells(t *testing.T) {
 	}
 	for _, s := range []string{
 		"**Continuous**", "`turns_left`", "`attacks_locked`", "Forest Labyrinth", "loses 3 HP", "HP ≤ 3", "Gust", "Goblin Village",
+		// EFX-083: Barren Waste locks the side with more monsters.
+		"Barren Waste", "more monsters",
 		// AGT-009: the side lock carries the same Dark Knight warning as Bị trói.
 		"activating Dark Knight while your side is `attacks_locked` wastes 3 HP",
 	} {
