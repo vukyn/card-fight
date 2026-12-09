@@ -46,12 +46,23 @@ describe("spell", () => {
 	});
 
 	describe("sideLockNote (EFX-083)", () => {
-		it("reads Barren Waste as a count rule, not a fixed lock", () => {
-			expect(sideLockNote("Barren Waste")).toBe("Không được tấn công: bên bạn nhiều quái hơn (Barren Waste)");
+		const side = (over: Partial<SideView> = {}): SideView => ({ hp: 30, deck_count: 20, hand_count: 5, field: [null, null, null], discard: [], spells: [null, null, null], ...over });
+		const barren: Card = { id: "barren_waste", name: "Barren Waste", atk: 0, def: 0, type: "spell", spell: "environment", environment: { atk: 0, lock: "larger_side" } };
+		const labyrinth: Card = { id: "forest_labyrinth", name: "Forest Labyrinth", atk: 0, def: 0, type: "spell", spell: "continuous", continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true } };
+		const rule = "Không được tấn công: bên này nhiều quái hơn (Barren Waste)";
+
+		it("reads a lock environment as a count rule on either side, owner or not", () => {
+			expect(sideLockNote(side({ attacks_locked: true }), side({ env: barren }))).toBe(rule);
+			expect(sideLockNote(side({ attacks_locked: true, env: barren }), side())).toBe(rule);
 		});
 
 		it("keeps the Forest Labyrinth text", () => {
-			expect(sideLockNote("Forest Labyrinth")).toBe("Bị trói: không tấn công được khi Forest Labyrinth còn trên sân");
+			const other = side({ spells: [{ card: labyrinth, equip_to: -1, turns_left: 2 }, null, null] });
+			expect(sideLockNote(side({ attacks_locked: true }), other)).toBe("Bị trói: không tấn công được khi Forest Labyrinth còn trên sân");
+		});
+
+		it("is undefined while the side is not locked", () => {
+			expect(sideLockNote(side(), side({ env: barren }))).toBeUndefined();
 		});
 	});
 

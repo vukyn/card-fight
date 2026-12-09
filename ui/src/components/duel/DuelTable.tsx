@@ -6,7 +6,7 @@ import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, R
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { SPELL_SLOTS } from "@/consts";
 import { useDrawsInFlight, useOptionLabels, useReducedMotion, useSettings } from "@/hooks";
-import { DEFAULT_SETTINGS, attackLockNote, cardArt, continuousNote, equippedUnit, equipsOn, costParts, costSuffix, describeEvent, effectiveFlying, effectiveTaunt, effectiveUndying, NEGATED_NOTE, negatedCard, handArrivals, modNotes, sideLockName, sideLockNote, unitBonus, unitDefBonus, type BoardEffect, type PanelId } from "@/utils";
+import { DEFAULT_SETTINGS, attackLockNote, cardArt, continuousNote, equippedUnit, equipsOn, costParts, costSuffix, describeEvent, effectiveFlying, effectiveTaunt, effectiveUndying, NEGATED_NOTE, negatedCard, handArrivals, modNotes, sideLockNote, unitBonus, unitDefBonus, type BoardEffect, type PanelId } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { ChainStrip } from "./ChainStrip";
 import { EffectsLayer } from "./EffectsLayer";
@@ -336,8 +336,8 @@ function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: str
 	if (unit.water_immune_granted) parts.push("Không bị Mực nước Thu hồi (trang bị)");
 	if (unit.attack_asleep) parts.push("Đang ngủ: chưa tấn công được khi chưa có lá cần thiết trên sân");
 	if (unit.negated) parts.push(NEGATED_NOTE);
-	const sideLock = sideLockName(side, side === view.me ? view.opponent : view.me);
-	if (sideLock) parts.push(sideLockNote(sideLock));
+	const sideLock = sideLockNote(side, side === view.me ? view.opponent : view.me);
+	if (sideLock) parts.push(sideLock);
 	parts.push(...modNotes(unit, view.turn));
 	const undying = effectiveUndying(unit);
 	if (undying > 0 && (unit.undying_used ?? 0) >= undying) parts.push("hết Bất tử lượt này");
@@ -543,7 +543,7 @@ export function DuelTable({
 							catalog={catalog}
 							spells={opponent.spells}
 							otherSpells={me.spells}
-							sideLock={sideLockName(opponent, me)}
+							sideLock={sideLockNote(opponent, me)}
 							cursorIdx={cursor?.row === "oppField" ? cursor.idx : undefined}
 							targetIdxs={targeting?.targetIdxs}
 							usedIdxs={usedTheirs}
@@ -613,7 +613,7 @@ export function DuelTable({
 							catalog={catalog}
 							spells={me.spells}
 							otherSpells={opponent.spells}
-							sideLock={sideLockName(me, opponent)}
+							sideLock={sideLockNote(me, opponent)}
 							cursorIdx={cursor?.row === "myField" ? cursor.idx : undefined}
 							usedIdxs={usedMine}
 							actionableIdxs={equipping && !equipping.opponent ? equipping.slots : actionableMine}

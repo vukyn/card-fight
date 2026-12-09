@@ -31,10 +31,16 @@ export function sideLockName(locked: SideView, other: SideView): string | undefi
 	return environment?.name ?? "lá Liên tục";
 }
 
-/** Cell note for a unit on a locked side: Barren Waste's lock follows the monster count, so it says so (EFX-083). */
-export function sideLockNote(name: string): string {
-	if (name === "Barren Waste") return "Không được tấn công: bên bạn nhiều quái hơn (Barren Waste)";
-	return `Bị trói: không tấn công được khi ${name} còn trên sân`;
+/**
+ * Cell note for a unit on a locked side, or undefined while it is not locked. A lock environment
+ * (`lock: "larger_side"`, EFX-083) follows the monster count, so its note says that and reads the
+ * same on either side; any other lock is the fixed one of a continuous spell.
+ */
+export function sideLockNote(locked: SideView, other: SideView): string | undefined {
+	const name = sideLockName(locked, other);
+	if (!name) return undefined;
+	const countLock = [other.env, locked.env].some((card) => card?.name === name && card.environment?.lock === "larger_side");
+	return countLock ? `Không được tấn công: bên này nhiều quái hơn (${name})` : `Bị trói: không tấn công được khi ${name} còn trên sân`;
 }
 
 /**
