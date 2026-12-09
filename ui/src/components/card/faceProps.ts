@@ -11,6 +11,8 @@ export interface FaceProps {
 	focusY?: number;
 	/** Load the art at once instead of when it nears the viewport (see `CardArt`). */
 	eager?: boolean;
+	/** Show the art's small thumbnail instead of the full file (see `CardArt`); `CardFace` sets it from the size. */
+	thumb?: boolean;
 	/** Drawn as a small mark in the face's corner; absent when the catalogue has no entry for the card. */
 	rarity?: Rarity;
 	size: CardSize;

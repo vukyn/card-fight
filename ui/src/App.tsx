@@ -1,15 +1,37 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { getMe, logout, setUnauthorizedHandler, type AuthUser } from "@/apis";
+import { lazyPage } from "@/pages/lazyPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { StartPage } from "@/pages/StartPage";
 import { isCardsHash, isDecksHash, isSettingsHash, isShopHash, parseMatchHash } from "@/utils";
 
-// The start screen ships in the entry chunk; every other page is its own chunk, fetched when first shown.
-const DuelPage = lazy(() => import("@/pages/DuelPage").then((module) => ({ default: module.DuelPage })));
-const ShopPage = lazy(() => import("@/pages/ShopPage").then((module) => ({ default: module.ShopPage })));
-const CardsPage = lazy(() => import("@/pages/CardsPage").then((module) => ({ default: module.CardsPage })));
-const DecksPage = lazy(() => import("@/pages/DecksPage").then((module) => ({ default: module.DecksPage })));
-const SettingsPage = lazy(() => import("@/pages/SettingsPage").then((module) => ({ default: module.SettingsPage })));
+// The start screen ships in the entry chunk; every other page is its own chunk.
+const DuelPage = lazyPage(() => import("@/pages/DuelPage").then((module) => module.DuelPage));
+const ShopPage = lazyPage(() => import("@/pages/ShopPage").then((module) => module.ShopPage));
+const CardsPage = lazyPage(() => import("@/pages/CardsPage").then((module) => module.CardsPage));
+const DecksPage = lazyPage(() => import("@/pages/DecksPage").then((module) => module.DecksPage));
+const SettingsPage = lazyPage(() => import("@/pages/SettingsPage").then((module) => module.SettingsPage));
+const PAGES = [CardsPage, DecksPage, ShopPage, SettingsPage, DuelPage];
+
+/** The page the hash opens, if any; read without clearing a malformed hash. */
+const pageOfHash = (hash: string) => {
+	if (isShopHash(hash)) return ShopPage;
+	if (isCardsHash(hash)) return CardsPage;
+	if (isDecksHash(hash)) return DecksPage;
+	if (isSettingsHash(hash)) return SettingsPage;
+	return parseMatchHash(hash) ? DuelPage : undefined;
+};
+
+/** Every page chunk, once the browser is idle, so a later page opens without waiting for its download. */
+const preloadPagesWhenIdle = () => {
+	const preloadAll = () => PAGES.forEach((page) => void page.preload().catch(() => undefined));
+	if ("requestIdleCallback" in window) {
+		const handle = requestIdleCallback(preloadAll, { timeout: 2000 });
+		return () => cancelIdleCallback(handle);
+	}
+	const timer = setTimeout(preloadAll, 500);
+	return () => clearTimeout(timer);
+};
 
 /** The match id in the hash; a malformed hash is cleared and shows the start screen. */
 const hashId = () => {
@@ -25,6 +47,10 @@ export function App() {
 
 	useEffect(() => {
 		let alive = true;
+		// The page the hash opens downloads while the session is checked, not after.
+		void pageOfHash(location.hash)
+			?.preload()
+			.catch(() => undefined);
 		getMe().then(
 			(me) => alive && setUser(me),
 			() => alive && setUser(null),
@@ -62,6 +88,8 @@ function Route({ username, onLogout }: { username: string; onLogout: () => void 
 	const [settings, setSettings] = useState(() => isSettingsHash(location.hash));
 	// Set by "Ván mới" after the player agreed to drop an unfinished match.
 	const [force, setForce] = useState(false);
+
+	useEffect(preloadPagesWhenIdle, []);
 
 	useEffect(() => {
 		const onHash = () => {

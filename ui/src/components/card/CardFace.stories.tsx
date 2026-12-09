@@ -111,6 +111,31 @@ export const BrokenImage: Story = {
 	},
 };
 
+/**
+ * Served art (`/cards/img/`) at the table sizes loads its small thumbnail (`make thumbs`,
+ * 256 px wide); the detail face loads the full file.
+ */
+export const ThumbnailAtTableSizes: Story = {
+	render: () => (
+		<Flex p="6" gap="5" align="flex-end" wrap="wrap">
+			<AllSizes id="slime_token" style="normal" />
+		</Flex>
+	),
+	play: async ({ canvasElement }) => {
+		const imageOf = (selector: string) => canvasElement.querySelector<HTMLImageElement>(`${selector} img`)!;
+		const board = imageOf('[data-size="board"]');
+		const hand = imageOf('[data-size="hand"]'); // the first hand face is AllSizes' own
+		const detail = imageOf('[data-size="detail"]');
+		for (const image of [board, hand]) await expect(image.getAttribute("src")).toBe("/cards/img/thumbs/slime_token.webp");
+		await expect(detail.getAttribute("src")).toBe("/cards/img/slime_token.webp");
+		await waitFor(() => {
+			for (const image of [board, hand, detail]) expect(image.naturalWidth).toBeGreaterThan(0);
+		});
+		await expect(board.naturalWidth).toBe(256);
+		await expect(detail.naturalWidth).toBeGreaterThan(256);
+	},
+};
+
 export const LongName: Story = {
 	render: () => <Showcase render={(style) => <AllSizes id="long_name_hero" style={style} />} />,
 	play: async ({ canvasElement }) => {

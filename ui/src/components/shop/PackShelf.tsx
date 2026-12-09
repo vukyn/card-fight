@@ -3,6 +3,7 @@ import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { useReducedMotion } from "@/hooks";
 import type { PackInfo } from "@/types";
 import { wrapIndex, type ShowcaseCard } from "@/utils";
+import { ThumbImage } from "@/components/card";
 import { ComingSoonBadge } from "./ComingSoonBadge";
 import { PackWrapper } from "./PackWrapper";
 
@@ -87,7 +88,7 @@ export function PackShelf({ packs, index, onIndex, showcase }: PackShelfProps) {
 						{showcase.map((card, at) => {
 							const fan = FAN[at] ?? FAN[FAN.length - 1];
 							return (
-								<Image
+								<ThumbImage
 									key={card.id}
 									src={card.image}
 									alt=""

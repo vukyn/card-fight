@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Card, CardInfo } from "@/types";
-import { cardArt, collectorCode } from "./cardArt";
+import { artCandidates, cardArt, collectorCode, thumbUrl } from "./cardArt";
 
 // A real (non-token) catalogue entry, so the collector's code is always defined.
 type RealCardInfo = Exclude<CardInfo, { token: true }>;
@@ -108,5 +108,38 @@ describe("collectorCode", () => {
 		expect(collectorCode(info())).toBe("BAS-001");
 		expect(collectorCode(info({ no: 42 }))).toBe("BAS-042");
 		expect(collectorCode(info({ no: 1234 }))).toBe("BAS-1234");
+	});
+});
+
+describe("thumbUrl", () => {
+	it("maps a served art URL to its webp thumbnail", () => {
+		expect(thumbUrl("/cards/img/knight.webp")).toBe("/cards/img/thumbs/knight.webp");
+		expect(thumbUrl("/cards/img/knight.png")).toBe("/cards/img/thumbs/knight.webp");
+		expect(thumbUrl("/cards/img/a.b.JPEG")).toBe("/cards/img/thumbs/a.b.webp");
+	});
+	it("keeps an escaped name escaped", () => {
+		expect(thumbUrl("/cards/img/big%20wolf.webp")).toBe("/cards/img/thumbs/big%20wolf.webp");
+	});
+	it("has no thumbnail for anything else", () => {
+		expect(thumbUrl(undefined)).toBeUndefined();
+		expect(thumbUrl("")).toBeUndefined();
+		expect(thumbUrl("/n.webp")).toBeUndefined();
+		expect(thumbUrl("/cards/img/thumbs/knight.webp")).toBeUndefined();
+		expect(thumbUrl("/cards/img/knight")).toBeUndefined();
+		expect(thumbUrl("https://example.com/cards/img/knight.webp")).toBeUndefined();
+	});
+});
+
+describe("artCandidates", () => {
+	it("tries the thumbnail first, then the full art", () => {
+		expect(artCandidates("/cards/img/knight.webp", true)).toEqual(["/cards/img/thumbs/knight.webp", "/cards/img/knight.webp"]);
+	});
+	it("is the full art alone without thumb or without a thumbnail URL", () => {
+		expect(artCandidates("/cards/img/knight.webp", false)).toEqual(["/cards/img/knight.webp"]);
+		expect(artCandidates("/fixtures/knight.svg", true)).toEqual(["/fixtures/knight.svg"]);
+	});
+	it("is empty without art", () => {
+		expect(artCandidates(undefined, true)).toEqual([]);
+		expect(artCandidates("", false)).toEqual([]);
 	});
 });

@@ -1602,6 +1602,15 @@ func ValidImageName(name string) bool {
 	return false
 }
 
+// ThumbsDir is the subdirectory of the images directory holding one small WebP
+// thumbnail per art file, built by `make thumbs`.
+const ThumbsDir = "thumbs"
+
+// ThumbName is the thumbnail file name of an art file: the same stem, always .webp.
+func ThumbName(image string) string {
+	return strings.TrimSuffix(image, filepath.Ext(image)) + ".webp"
+}
+
 // ValidScriptName accepts a bare file name (no path separator, no "..", no NUL)
 // ending in .lua with a non-empty stem.
 func ValidScriptName(name string) bool {

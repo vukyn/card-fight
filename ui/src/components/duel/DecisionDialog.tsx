@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import type { Lang } from "@/utils";
-import { Button, Dialog, Flex, Image, Portal, Stack, Text } from "@chakra-ui/react";
+import { Button, Dialog, Flex, Portal, Stack, Text } from "@chakra-ui/react";
 import type { Card, CardInfo, ChainLink, ChoiceOption, Decision, Faction, GameEvent, Keyword, SpellSlot, Tag } from "@/types";
+import { ThumbImage } from "@/components/card";
 import { cardOf } from "@/components/catalog";
 import { CardDetail } from "@/components/panel";
 import { useSettings } from "@/hooks";
@@ -201,7 +202,7 @@ export function DecisionDialog({ decision, catalog, keywords, factions, tags, on
 													onMouseEnter={() => setFocusedId(option.id)}
 											>
 												{thumb?.image && (
-													<Image src={thumb.image} alt="" aria-hidden="true" boxSize="8" rounded="sm" objectFit="cover" objectPosition={`center ${thumb.focusY ?? 50}%`} flexShrink={0} />
+													<ThumbImage src={thumb.image} alt="" aria-hidden="true" boxSize="8" rounded="sm" objectFit="cover" objectPosition={`center ${thumb.focusY ?? 50}%`} flexShrink={0} />
 												)}
 												{optionLabel(option, lang)}
 											</Button>
