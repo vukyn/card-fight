@@ -204,6 +204,26 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 - **Roles that got cards:** hand traps came with `RUL-030`; the rest of the entry's table (board breaker, draw, side floodgate) is covered by the register in `docs/card-design.md`.
 - **Not pursued (owner's choice, 2026-12-09):** the "protect / bait the answer" role (Called by the Grave, Crossout Designator, Triple Tactics Talent: answer an answer) and any other role of the table with no card. Nothing is designed for them; a new idea gets its own code.
 
+## `WEB-029`
+
+**The card catalogue (`#cards`, and the deck editor's grid) was slow with the full pool.** Raised 2026-12-09 by the owner ("khi vào màn hình tra cứu bài thì web đang load khá chậm do hiện tại đang có nhiều lá"), closed the same day. 194 cards plus tokens: 205 tiles.
+
+- **What was there.** Every tile's `CardArt` was a plain `<img>`: the first view fetched and decoded all 205 full-size arts (864x1000 webp) for 92x128 tiles. The grid had no memoised tile, so every arrow-key move re-rendered all 205 faces. `FitText` refitted (a forced layout per shrink step) and rebuilt its `ResizeObserver` on every render.
+- **Fix.** `CardArt` loads lazily with `decoding="async"`; `eager` (on `CardArt`, `CardFace`, `FaceProps`) loads at once, set where art must show the moment a face appears: the pack reveal flip (`RevealCard`), the duel's flying cards (`EffectsLayer`) and the reveal overlay (`RevealOverlay`). `CatalogGrid` renders a memoised `CatalogTile` with primitive props and one stable pick callback (it reads the caller's latest `onPick` through a ref), so a move re-renders the two tiles it touches. `FitText` refits only when its text (`textContent`), `fontSize` or `maxH` changed, keeps one `ResizeObserver` per mount, and counts its fits in `data-fit-runs`.
+- **Measured** (headless Chromium, built binary on loopback, 1600x1000 viewport, fresh account, 40 arrow moves inside the first row; two runs each, figures stable within 10%):
+
+  | | before | after |
+  |---|---|---|
+  | art requests on first view | 205 (34.3 MB) | 120 (21.5 MB) |
+  | main-thread script per cursor move | 40-47 ms | 5 ms |
+  | main-thread task time per cursor move | 47-56 ms | 10 ms |
+  | wall time per move (key + 2 frames) | 70-84 ms | 33.5 ms (2-frame floor) |
+  | reload, warm cache | 205 x 304, 0.03 MB | same |
+
+  The 304s show `Cache-Control: no-cache` on `/cards/img/` revalidates without re-downloading, so the header stayed. Time to the first tile (~0.9 s) did not change: it is not the art.
+- **Not done.** Chrome's lazy-load distance is thousands of pixels, so 120 of 205 arts still load on the first view, each 864x1000 for a 92x128 tile. Small thumbnails per art (built offline or by the server) would cut the first view to a few MB; left for a separate item.
+- **Guards.** Story `Card/CardFace` `FitTextKeepsFitOnRerender` (three parent re-renders leave `data-fit-runs` unchanged, a new text refits) and `WithImage` (art is `loading="lazy"`).
+
 ## `CRD-039`
 
 **Eighty-One Tribulations reworked: a journey that moves every turn and pays along the way.** Raised 2026-12-09 by the owner when `CRD-035` cut it from both Tây Du decks ("ghi nhận lại để tối ưu chứ ko phải lá chết luôn của phe"); design approved the same day ("A, duyệt, nâng lua api"), closed the same day. Spec: `docs/superpowers/specs/2026-12-09-tribulations-rework-design.md`.

@@ -54,7 +54,7 @@ const SPEC: Record<CardSize, {
  * border, rim and bands, leads its name with the type emblem, shapes its art window (arched / cut
  * corners) and has a thin tone strip in place of the stats.
  */
-export function ParchmentFace({ card, image, focusY, rarity, size, atkBonus, defBonus, keywords, factions, tags, artOverlay }: FaceProps & {
+export function ParchmentFace({ card, image, focusY, eager, rarity, size, atkBonus, defBonus, keywords, factions, tags, artOverlay }: FaceProps & {
 	/** Laid over the art and clipped to its frame (the foil sheen). */
 	artOverlay?: ReactNode;
 }) {
@@ -67,7 +67,7 @@ export function ParchmentFace({ card, image, focusY, rarity, size, atkBonus, def
 	const rim = token ? "token.band" : type ? typeTone(type, "rim") : "parchment.rim";
 	const art = (
 		<>
-			<CardArt src={image} alt="" fit="frame" focusY={focusY} />
+			<CardArt src={image} alt="" fit="frame" focusY={focusY} eager={eager} />
 			{artOverlay}
 		</>
 	);

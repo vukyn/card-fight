@@ -10,6 +10,11 @@ export interface CardArtProps {
 	fit: "frame" | "bleed" | "tone";
 	/** Where the art's subject sits vertically, 0-100 % from the top (`focus_y`); absent = `DEFAULT_FOCUS_Y[fit]`. */
 	focusY?: number;
+	/**
+	 * Load at once. Default: lazy (`loading="lazy"`), so a long list fetches only the art near the
+	 * viewport; a face that must show its art the moment it appears (a reveal, an animation) sets it.
+	 */
+	eager?: boolean;
 }
 
 /**
@@ -27,7 +32,7 @@ const PATTERN: Record<CardArtProps["fit"], string> = {
 	tone: "radial-gradient({colors.manga.tone} 1.2px, transparent 1.6px)",
 };
 
-export function CardArt({ src, alt, fit, focusY }: CardArtProps) {
+export function CardArt({ src, alt, fit, focusY, eager = false }: CardArtProps) {
 	// Remember WHICH src failed, so a new src gets its own attempt without an effect.
 	const [failedSrc, setFailedSrc] = useState<string>();
 	const showImage = Boolean(src) && src !== failedSrc;
@@ -38,6 +43,8 @@ export function CardArt({ src, alt, fit, focusY }: CardArtProps) {
 				<Image
 					src={src}
 					alt={alt}
+					loading={eager ? "eager" : "lazy"}
+					decoding="async"
 					w="100%"
 					h="100%"
 					objectFit="cover"

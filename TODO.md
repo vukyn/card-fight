@@ -221,6 +221,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `WEB-026` | open | A full English UI: chrome, log sentences, type line, pills, chips, cost-line connectives and the Sacrifice explanation follow the language |
 | `WEB-027` | done | Four chain UI details after `RUL-018`: an answering trap flies when its link is done, a negated environment no longer flies out of the old one's zone, the chain strip announces only its newest link, the negated / no-target log lines name the owner, closed 2026-12-05 |
 | `WEB-028` | done | A `summon_to: opponent` card's slot step (Trọng Thủy) ran on your own row although its slots are the opponent's: the cursor and the highlight now walk the opponent's row; the action sent was always right; closed 2026-12-06 |
+| `WEB-029` | done | The card catalogue loaded slowly with ~200 cards: art loads lazily, the grid re-renders only the tiles a cursor move touches, `FitText` refits only when its text or sizes change, closed 2026-12-09 |
 | `COL-001` | done | Card series, per-series id, rarity and per-card printings |
 | `COL-002` | done | Deck builder (`#decks`): named 30-card decks per account, built only from owned cards, played from the start screen (your seat only) |
 | `COL-003` | done | Card shop (narrowed): free packs per series with published odds, opened with animations, nothing kept |
