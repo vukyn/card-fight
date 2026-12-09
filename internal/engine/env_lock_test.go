@@ -212,3 +212,22 @@ func TestEnvLockAfterGameOver(t *testing.T) {
 		t.Fatal("no destroy after game over")
 	}
 }
+
+// A kill in the Battle phase flips the lock at once: 2-2 is free, 2-1 locks the attacker's side.
+func TestEnvLockFlipsAfterKillInBattle(t *testing.T) {
+	g := setup(t)
+	putLockEnv(g, 1)
+	g.setField(0, unit(5, 5, StanceAttack, 1), unit(5, 5, StanceAttack, 1))
+	g.setField(1, unit(1, 1, StanceAttack, 1), unit(1, 1, StanceAttack, 1))
+	mustApply(t, g, 0, "to_battle")
+	if len(actionIDs(g, 0, "attack:")) == 0 {
+		t.Fatal("2-2: attacks must be listed")
+	}
+	mustApply(t, g, 0, "attack:0:0")
+	if g.fields[1][0] != nil {
+		t.Fatal("defender not destroyed")
+	}
+	if !g.attacksLocked(0) || len(actionIDs(g, 0, "attack:")) != 0 {
+		t.Fatalf("2-1: the remaining attacker must be locked, got %v", actionIDs(g, 0, "attack:"))
+	}
+}

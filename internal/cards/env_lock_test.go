@@ -28,6 +28,14 @@ func TestEnvironmentLockUnknownFails(t *testing.T) {
 	}
 }
 
+func TestEnvironmentLockWithDroppedKeysFails(t *testing.T) {
+	for _, k := range []string{"faction: goblin", "stance: attack", "own_only: true", "heal_bonus: 2", "sacrifice_weight: {id: x, weight: 2}"} {
+		if _, _, _, err := LoadPool(tokenDir(t, fieldSpell("environment", "    environment: {lock: larger_side, "+k+"}\n", textLine))); err == nil {
+			t.Errorf("lock with %s loaded", k)
+		}
+	}
+}
+
 func TestEnvironmentFilterOnlyStillFails(t *testing.T) {
 	_, _, _, err := LoadPool(tokenDir(t, fieldSpell("environment", "    environment: {faction: goblin}\n", textLine)))
 	if err == nil || !strings.Contains(err.Error(), "needs atk and/or def") {

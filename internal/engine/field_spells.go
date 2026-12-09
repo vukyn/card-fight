@@ -85,7 +85,8 @@ func (g *Game) destroySpellZone(p PlayerID, z int) { g.destroySpellZoneDetail(p,
 
 // destroySpellZoneDetail is destroySpellZone with a detail on the destroy event: "upkeep" or
 // "expired" for a continuous spell leaving at its owner's End phase (RUL-015), "negated" or
-// "no_target" for a field spell whose cast link was negated or whose equip target left (RUL-018).
+// "no_target" for a field spell whose cast link was negated or whose equip target left (RUL-018),
+// or "even" for a larger_side lock environment whose sides hold equal monster counts (EFX-083).
 func (g *Game) destroySpellZoneDetail(p PlayerID, z int, detail string) {
 	var c Card
 	zone := ZoneEnv

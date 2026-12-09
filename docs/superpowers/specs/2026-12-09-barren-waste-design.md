@@ -57,7 +57,7 @@ with another number is card data, so this is an environment key the engine reads
   Reason: every Cuối lượt link (monster and continuous-spell `turn_end`) has resolved by then, together with any
   decision it opened (`then` keeps the remaining steps pending until the checkpoint clears), so the counts are the
   board the turn really ends on; the upkeep cannot change a monster count, and nothing after the check (water, the
-  hand discard) touches the field. Like the upkeep it runs once, on entering End, not on `resumeEnd`.
+  hand discard) touches the field. Like the upkeep it runs once, on entering End, not on `resumeEnd`. Queued offers/placements and the third-summon window open in settle after the check, and a unit placed then does not re-trigger it (`resumeEnd` re-runs only `endPhase`); no shipped card reaches this.
 
 ### Card
 

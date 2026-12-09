@@ -31,6 +31,12 @@ export function sideLockName(locked: SideView, other: SideView): string | undefi
 	return environment?.name ?? "lá Liên tục";
 }
 
+/** Cell note for a unit on a locked side: Barren Waste's lock follows the monster count, so it says so (EFX-083). */
+export function sideLockNote(name: string): string {
+	if (name === "Barren Waste") return "Không được tấn công: bên bạn nhiều quái hơn (Barren Waste)";
+	return `Bị trói: không tấn công được khi ${name} còn trên sân`;
+}
+
 /**
  * The detail panel's note for a continuous spell's zone: "Liên tục · còn N lượt", the same
  * countdown the strip's pill shows (WEB-020); just "Liên tục" without `turns_left`. Undefined for

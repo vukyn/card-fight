@@ -54,7 +54,9 @@ func (g *Game) enterPhase(next Phase) {
 			func(g *Game) { g.continuousUpkeep(cur) },
 			stepCheckpoint,
 			// A larger_side lock environment dies when both sides hold the same number of
-			// monsters, counted after every Cuối lượt link resolved (EFX-083).
+			// monsters, counted after every Cuối lượt link resolved (EFX-083). Queued offers/placements
+			// and the third-summon window open in settle after this check, and a unit placed then does
+			// not re-trigger it (resumeEnd re-runs only endPhase); no shipped card reaches this.
 			(*Game).envLockCheck,
 			// The water recedes after the upkeep when nothing raised it this turn (RUL-020).
 			(*Game).waterRecede,

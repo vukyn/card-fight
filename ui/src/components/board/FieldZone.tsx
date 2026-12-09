@@ -2,7 +2,7 @@ import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
 import type { Unit } from "@/types";
 import { CARD_BOX, CardFace } from "@/components/card";
 import { EFFECT_MS } from "@/consts";
-import { attackLockNote, cardLabel, effectiveUndying, NEGATED_NOTE, unitBonus, unitDefBonus, type CardArtResult } from "@/utils";
+import { attackLockNote, cardLabel, effectiveUndying, NEGATED_NOTE, sideLockNote, unitBonus, unitDefBonus, type CardArtResult } from "@/utils";
 import { CounterPills } from "./CounterPills";
 import { EquipMark } from "./EquipMark";
 import { ZONE_SIZE } from "./zone";
@@ -170,7 +170,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 	// Worded so it holds in both turns the lock covers: the caster's (ends after the owner's next turn) and the owner's (ends with it).
 	if (unit?.attack_lock_while) parts.push(attackLockNote(unit) ?? "");
 	else if (unit?.attack_locked) parts.push("Bị trói: Không tấn công được cho đến khi lượt của chủ nó kết thúc");
-	if (unit && sideLock) parts.push(`Bị trói: không tấn công được khi ${sideLock} còn trên sân`);
+	if (unit && sideLock) parts.push(sideLockNote(sideLock));
 	const locked = unit !== undefined && (unit.attack_locked === true || sideLock !== undefined);
 	const immune = unit?.effect_immune === true;
 	const asleep = unit?.attack_asleep === true;

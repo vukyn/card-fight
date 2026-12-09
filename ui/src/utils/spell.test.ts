@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Card, SideView } from "@/types";
-import { cardTypeLine, continuousNote, frameType, isSpell, sideLockName, SPELL_KIND_LABEL, typeName } from "@/utils/spell";
+import { cardTypeLine, continuousNote, frameType, isSpell, sideLockName, sideLockNote, SPELL_KIND_LABEL, typeName } from "@/utils/spell";
 
 const rummage: Card = { id: "lucky_rummage", name: "Lucky Rummage", atk: 0, def: 0, type: "spell", spell: "instant" };
 const sword: Card = { id: "iron_sword", name: "Iron Sword", atk: 0, def: 0, type: "spell", spell: "equip" };
@@ -43,6 +43,16 @@ describe("spell", () => {
 		expect(cardTypeLine(bareSpell)).toBe("PHÉP");
 		expect(cardTypeLine(net)).toBe("BẪY");
 		expect(cardTypeLine(slime)).toBeUndefined();
+	});
+
+	describe("sideLockNote (EFX-083)", () => {
+		it("reads Barren Waste as a count rule, not a fixed lock", () => {
+			expect(sideLockNote("Barren Waste")).toBe("Không được tấn công: bên bạn nhiều quái hơn (Barren Waste)");
+		});
+
+		it("keeps the Forest Labyrinth text", () => {
+			expect(sideLockNote("Forest Labyrinth")).toBe("Bị trói: không tấn công được khi Forest Labyrinth còn trên sân");
+		});
 	});
 
 	describe("sideLockName (WEB-020)", () => {
