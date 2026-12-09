@@ -133,6 +133,8 @@ type Match struct {
 	overDone bool // game-over callbacks already fired
 	closed   bool // Close ran: plays and chat are refused
 	lessons  bool // submit_lessons saved this match's lessons (AGT-005)
+	// lessonScopes holds the lesson files submit_lessons already wrote in this match (AGT-025).
+	lessonScopes map[string]bool
 
 	agentCount int         // agent panel items published so far
 	agentItems []agentItem // published items that still hide a name (AGT-013) or are sealed (RUL-027)
@@ -659,6 +661,24 @@ func (m *Match) LessonsSaved() bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	return m.lessons
+}
+
+// MarkLessonScopeSaved records that submit_lessons wrote one lesson file (a scope stem) in this
+// match (AGT-025): its line numbers no longer match the review prompt, so it takes no more edits.
+func (m *Match) MarkLessonScopeSaved(scope string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.lessonScopes == nil {
+		m.lessonScopes = map[string]bool{}
+	}
+	m.lessonScopes[scope] = true
+}
+
+// LessonScopeSaved reports whether submit_lessons already wrote that lesson file in this match.
+func (m *Match) LessonScopeSaved(scope string) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.lessonScopes[scope]
 }
 
 // MaxHP is the game's HP cap (Ruleset.StartHP); it never changes during a match.

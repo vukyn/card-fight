@@ -19,3 +19,6 @@
 20261209-012050: as tay_du_pilgrims vs goblin (Goblin) - lost, turn 15, hp_zero
 20261209-012938: as tay_du_pilgrims vs knight (Knight) - lost, turn 14, concede
 20261209-013447: as tay_du_pilgrims vs fairy_tale_forest (Fairy Tale) - won, turn 22, hp_zero
+20261209-233937: as tay_du_pilgrims vs fairy_tale_palace (Fairy Tale) - won, turn 12, concede
+20261210-000021: as tay_du_pilgrims vs fairy_tale_palace (Fairy Tale) - lost, turn 17, hp_zero
+20261210-000458: as tay_du_pilgrims vs tay_du_demons (Journey West) - lost, turn 13, hp_zero

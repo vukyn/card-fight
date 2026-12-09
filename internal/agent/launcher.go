@@ -374,7 +374,7 @@ func (l *Launcher) reviewPrompt(m *match.Match) string {
 		"{op: delete, line, why} removes a lesson that no longer holds, and why is required. Every line you do not name stays word for word, so do NOT re-add or rewrite lessons that still hold. "+
 		"Line numbers are the ones shown below, before any edit. "+
 		"Put points about playing your own deck in `as_deck`, points about the opponent's faction in `vs_faction`, and rules, action syntax and habits that hold for every game in `general`. "+
-		"Leave a field empty to keep that file unchanged. Compress (replace with a shorter line) or delete only when a file would run over its cap; the reply to a call over the cap says so.", outcome, reason)
+		"Leave a field empty to keep that file unchanged. Compress (replace with a shorter line) or delete only when a file would run over its cap; the reply to a call over the cap says by how many words. If a call is refused, nothing in it was saved: resend it fixed, with every field. Never drop a field to get the others saved.", outcome, reason)
 	for _, s := range ls {
 		text := match.NumberLessonLines(s.Text)
 		if text == "" {

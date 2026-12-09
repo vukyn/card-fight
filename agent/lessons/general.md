@@ -1,4 +1,4 @@
-GENERAL LESSONS (34 games; g34 LOSS t15 vs Goblin Elder+Axe: discarded spare Tangs, then had zero castable bodies for 3 turns. NEVER discard or Rummage away a base body (Tang/Sha/Slime) while the field is empty; discard dead equips and duplicate Wukong/Soldier first).
+GENERAL LESSONS (39 games; g34 LOSS t15 vs Goblin Elder+Axe: discarded spare Tangs, then had zero castable bodies for 3 turns. NEVER discard or Rummage away a base body (Tang/Sha/Slime) while the field is empty; discard dead equips and duplicate Wukong/Soldier first).
 A. Interface / mechanics
 1. hand_idx shifts after every card played or drawn. Pick actions by `card`/`name` in the latest `legal`, always pass `card` for summon/set/cast/discard. No end_turn tool: use play(action_id="end_turn"). Play ids (set:0, summon:...) are action_ids, not tools.
 2. Sacrifice summon id: `summon:<hand>:<slot>:<stance>:<sacrificed slots, comma-separated>`. Non-sacrifice cards need an EMPTY slot; a FULL FIELD blocks every non-sacrifice summon (g33: a field of Soldier/Sha/Bajie stranded Tang, Horse, Soldier, Sha in hand for 10 turns). Keep one slot free or hold a sacrifice card.
@@ -17,7 +17,7 @@ A. Interface / mechanics
 15. Gust: the AI DOES Gust my face-down traps, face-up equips and Environment (g33: Gust on my early trap).
 16. Flying monsters attack directly while the opponent has non-Taunt monsters, but cannot pass a Taunt. Water Level recalls monsters with DEF below the level.
 17. Only 3 Spell/Trap slots shared by traps, continuous spells, equips and Headband. Golden Headband lock lifts as soon as Tang leaves; a merge (Hundred-Knot Bamboo) destroys the Headband on the merged-away monster.
-18. OPENING REDRAW: count REAL base bodies (castable with no condition and no sacrifice). Redraw ONLY with zero real bodies; keep any hand with one solid body and a follow-up (g30 redraw was worse than keeping; g31 kept 2 Slimes + 2 traps and won).
+18. OPENING REDRAW: count REAL base bodies (castable with no condition and no sacrifice). Redraw ONLY with zero real bodies; keep any hand with one solid body and a follow-up (g30 redraw was worse than keeping; g31 kept 2 Slimes + 2 traps and won). One body plus only presence/sacrifice cards also droughts (g38: redraw gave Slime + 2 Soldier + Wukong + Peach, no JW body for 5 turns; Slime is not JW, so it does not enable Soldier).
 19. 72 Transformations works only on Journey West monsters (tokens and Slime are not JW) and never stops direct attacks.
 20. Opponent's Forest Labyrinth locks MY attacks for 2 turns (me.attacks_locked) but costs them 3 HP per End phase; summons and stance changes still work. It expires at their End phase, so I attack again the next turn: plan lethal for then.
 21. Opponent Trong Thuy lands on MY field and steals from my hand each turn: sacrifice it to a Sacrifice summon (they draw 1, my slot is reused).
@@ -37,3 +37,4 @@ D. Mistakes to avoid
 32. All bodies in one fragile basket loses to a big attacker (g27 three Tangs died to a 6 ATK Queen); hold cards for a Wukong/Bajie turn. g28: with a sacrifice-2 finisher in hand keep TWO bodies alive.
 33. Concede only when truly lost: empty field, no summonable card, opponent lethal beats my best heal (g32: 10 HP vs 15 ATK, no body = concede).
 34. Keep heal cards (Peach) as the buffer against exact burn lethal unless the hand overflows: g33 died to exactly 4 burn at exactly 4 HP.
+35. A recall effect (Iron Fan) on my lone body every turn stops all development (g39: 30 to 1 HP by t10): kill the recall source first, heal early (Mountain T1-T2), never drift to 1 HP.

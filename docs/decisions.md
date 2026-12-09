@@ -316,6 +316,15 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 - **Step 2, measured from `agent/lessons/games.md`:** 11 games after the change, all piloted by Claude, 2026-12-06 to 2026-12-07: won 4 (vs `fairy_tale_palace`, `lac_hong_growth`, `knight`, `forest`), lost 7 (vs `fairy_tale_forest`, `lac_hong_growth`, `goblin`, `dragon`, `forest`, `lac_hong_swarm`, `lac_hong_crossbow`). 36%, at the plan's keep line (about 35%); 11 games is a small sample.
 - **Ruling:** list kept, no card changed. What the lessons keep naming (Heavenly Soldier and White Dragon Horse stuck in hand, Golden Headband dead against walls, a full field stranding non-sacrifice cards in g33) is in `docs/card-watchlist.md`; the thinner rebuild and the next measurement belong to `CRD-035` (`RUL-033`).
 
+## `AGT-025`
+
+**A refused review call no longer loses lessons; the caps grow to 1500 / 800 words.** Raised 2026-12-10 when the owner asked to check the Tây Du lessons ("check lesson của tây du"); decided the same day ("làm cả 3 việc, và nâng giới hạn bài học lên chút").
+
+- **What happened.** Reviews of `20261210-000021` (g38, vs `fairy_tale_palace`) and `20261210-000458` (g39, vs `tay_du_demons`): `general` (1273, 1282 words) and `as_deck` (646, 708) ran over their caps, so the first call was refused; the agent resent only `vs_faction`, which saved; its compressed `general` / `as_deck` then met `AGT-024`'s "lessons already saved for this match". Both games' general and deck lessons were lost (kept only in `runs/<id>/agent-stream.jsonl`). The files had no room: the `AGT-024` restoration left `general.md` at 1189 of 1200.
+- **What shipped.** (1) The lock is per file: `Match.MarkLessonScopeSaved` / `LessonScopeSaved`; a field whose file was saved this match is refused (the whole call, nothing written), a file not saved yet can be saved by a later call. `LessonsSaved` still marks any save (`AGT-005`). (2) The over-cap reply says nothing was saved, gives the excess and asks to resend that field with replace edits that shorten old lines by at least that many words. The review prompt adds: a refused call saved nothing, resend it fixed with every field, never drop a field. (3) `match.GeneralLessonsWords` 1200 → 1500, `match.ScopedLessonsWords` 600 → 800 (owner: "nâng giới hạn bài học lên chút"); the prompt grows by up to 900 words.
+- **Restored by hand:** the g38 / g39 general and deck lessons from the refused calls, added as new lines (not the agent's compressions, which had overwritten the record line and deleted the win recaps); the demons game renamed g39 in `vs-tay_du.md` (the agent numbered both games g38).
+- **Guards:** `TestSubmitLessonsOncePerFile` (replaces `TestSubmitLessonsOnce`), `TestSubmitLessonsTooLongSaysCompress`, the cap tests now read the constants (`internal/mcpserver`); `TestReviewPromptScopes` (`internal/agent`).
+
 ## `AGT-024`
 
 **The review edits its lessons line by line; a whole-file rewrite no longer drops details.** Raised and decided 2026-12-08 by the owner ("vấn đề bị cắt bài học có cách nào giải quyết ko", then "làm cách 3 luôn").

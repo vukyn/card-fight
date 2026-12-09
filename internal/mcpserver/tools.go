@@ -96,9 +96,9 @@ type historyInput struct {
 // lessons line by line and never resubmits a whole file, so an old lesson leaves only through an
 // explicit delete with a reason.
 type lessonsInput struct {
-	General   []lessonEdit `json:"general,omitempty" jsonschema:"edits to the general lessons (rules, action syntax, habits for every game), file at most 1200 words; empty keeps the file"`
-	AsDeck    []lessonEdit `json:"as_deck,omitempty" jsonschema:"edits to the lessons on playing the deck you held this game, file at most 600 words; empty keeps the file"`
-	VsFaction []lessonEdit `json:"vs_faction,omitempty" jsonschema:"edits to the lessons on the opponent's faction and how to beat it, file at most 600 words; empty keeps the file"`
+	General   []lessonEdit `json:"general,omitempty" jsonschema:"edits to the general lessons (rules, action syntax, habits for every game), file at most 1500 words; empty keeps the file"`
+	AsDeck    []lessonEdit `json:"as_deck,omitempty" jsonschema:"edits to the lessons on playing the deck you held this game, file at most 800 words; empty keeps the file"`
+	VsFaction []lessonEdit `json:"vs_faction,omitempty" jsonschema:"edits to the lessons on the opponent's faction and how to beat it, file at most 800 words; empty keeps the file"`
 }
 
 // lessonsField is one submit_lessons field bound to its scope file; text is the file after the
@@ -351,7 +351,7 @@ func newServer(m *match.Match, lessons Lessons, wait time.Duration) *mcp.Server 
 
 	mcp.AddTool(s, &mcp.Tool{
 		Name:        "submit_lessons",
-		Description: "After the game is over, save lessons learned for future games, ONCE: each field is a list of line edits to one lesson file (op add / replace / delete, line = the number the review prompt shows; delete needs a why). Lines you do not name stay word for word. Files: general (max 1200 words), as_deck and vs_faction (max 600 words each); an empty field keeps the file.",
+		Description: "After the game is over, save lessons learned for future games: each field is a list of line edits to one lesson file (op add / replace / delete, line = the number the review prompt shows; delete needs a why). Lines you do not name stay word for word. Files: general (max 1500 words), as_deck and vs_faction (max 800 words each); an empty field keeps the file. A file is saved once per match: after a refusal, resend every field that was not saved, fixed.",
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in lessonsInput) (*mcp.CallToolResult, any, error) {
 		if v, _ := m.View(me); !v.Over {
 			return errResult("game is not over yet"), nil, nil
@@ -359,14 +359,17 @@ func newServer(m *match.Match, lessons Lessons, wait time.Duration) *mcp.Server 
 		if lessons == nil {
 			return errResult("lessons not configured"), nil, nil
 		}
-		// Edits name the line numbers of the files as the review prompt showed them; after a save
-		// those numbers no longer hold, so a second call would edit the wrong lines (AGT-024).
-		if m.LessonsSaved() {
-			return errResult("lessons already saved for this match"), nil, nil
-		}
 		fields, msg := lessonsFields(m, in)
 		if msg != "" {
 			return errResult(msg), nil, nil
+		}
+		// Edits name the line numbers of the files as the review prompt showed them; once a file
+		// is saved its numbers no longer hold, so it takes no more edits this match (AGT-024).
+		// A file not saved yet still matches the prompt, so a later call may save it (AGT-025).
+		for _, f := range fields {
+			if m.LessonScopeSaved(f.scope) {
+				return errResult(fmt.Sprintf("%s already saved for this match; leave it empty and resend only the fields not saved yet", f.name)), nil, nil
+			}
 		}
 		// Every field is checked before any file is written.
 		for i := range fields {
@@ -384,7 +387,7 @@ func newServer(m *match.Match, lessons Lessons, wait time.Duration) *mcp.Server 
 				return errResult(fmt.Sprintf("%s too long: %d bytes (max %d)", f.name, n, maxLessonsBytes)), nil, nil
 			}
 			if n := len(strings.Fields(f.text)); n > f.cap {
-				return errResult(fmt.Sprintf("%s too long: %d words after the edits (max %d). Use replace to compress old lines and delete (with a why) only the weakest or outdated ones; never drop all the old lessons.", f.name, n, f.cap)), nil, nil
+				return errResult(fmt.Sprintf("%s too long: %d words after the edits (max %d, %d over). Nothing was saved. Resend %s with your new edits PLUS replace edits that shorten old lines by at least %d words (delete, with a why, only the weakest or outdated ones); never drop the field or all the old lessons.", f.name, n, f.cap, n-f.cap, f.name, n-f.cap)), nil, nil
 			}
 			if msg := lessonsShrinkRefusal(old, *f); msg != "" {
 				return errResult(msg), nil, nil
@@ -395,6 +398,7 @@ func newServer(m *match.Match, lessons Lessons, wait time.Duration) *mcp.Server 
 			if err := lessons.Write(m.ID, f.scope, f.text); err != nil {
 				return errResult(err.Error()), nil, nil
 			}
+			m.MarkLessonScopeSaved(f.scope)
 			done = append(done, f.name+": "+f.counts.String())
 		}
 		m.MarkLessonsSaved() // a review that ends without this can be restarted (AGT-005)
