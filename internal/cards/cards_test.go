@@ -372,10 +372,10 @@ func TestBasicPoolHasSixtySixCardsNormalFirst(t *testing.T) {
 	}
 }
 
-// TestMythPoolHas117CardsNormalFirst pins the MYT pool the MYT pack rolls from (CRD-014): the
+// TestMythPoolHas118CardsNormalFirst pins the MYT pool the MYT pack rolls from (CRD-014): the
 // card count (tokens excluded), numbering 1..N with no gap, a normal printing first, and at
 // least one card of every rarity the pack's slot tables weigh.
-func TestMythPoolHas117CardsNormalFirst(t *testing.T) {
+func TestMythPoolHas118CardsNormalFirst(t *testing.T) {
 	pool, meta, tokens, err := LoadPool("../../data/cards")
 	if err != nil {
 		t.Fatal(err)
@@ -397,8 +397,8 @@ func TestMythPoolHas117CardsNormalFirst(t *testing.T) {
 			t.Errorf("%s printings %+v, want normal first", id, m.Printings)
 		}
 	}
-	if myt != 117 {
-		t.Fatalf("MYT=%d, want 117", myt)
+	if myt != 118 {
+		t.Fatalf("MYT=%d, want 118", myt)
 	}
 	for _, r := range []string{"common", "rare", "epic", "legendary"} {
 		if byRarity[r] == 0 {
