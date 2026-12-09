@@ -334,7 +334,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       → `ui/src/components/duel`, `describeEvent`, `rulesLines`, `ui/src/i18n` (`duel`, `log`, `rules`), `internal/cards/keywords.go`.
 
 - [ ] `WEB-032` **HowToPlay is Vietnamese only.**
-      Raised 2026-12-09 out of `WEB-026`, which leaves it out. `HowToPlayDialog` (290 Vietnamese lines), `components/help/examples.ts` and `docs/HowToPlay.md` stay Vietnamese, so an English-UI player has no rules text. **Open question:** the source format, one Markdown per language or i18n keys; the dialog repeats the doc, so a rule change must still edit both.
+      Raised 2026-12-09 out of `WEB-026`, which leaves it out. `HowToPlayDialog` (about 970 lines, counted with `wc -l`), `components/help/examples.ts` and `docs/HowToPlay.md` stay Vietnamese, so an English-UI player has no rules text. **Open question:** the source format, one Markdown per language or i18n keys; the dialog repeats the doc, so a rule change must still edit both.
       → `ui/src/components/help/*`, `docs/HowToPlay.md`.
 
 ## Decided against — do not re-raise
