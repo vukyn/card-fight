@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { setUiLanguage } from "@/i18n";
+import { errorText } from "@/i18n/errors";
 import type { PackPull } from "@/types";
 import { enterFlip, INITIAL_OPENING, openingReducer, parsePulls, type OpeningState } from "./packOpening";
 
@@ -147,16 +148,30 @@ describe("parsePulls", () => {
 describe("opening error texts", () => {
 	afterEach(() => setUiLanguage("vi"));
 
-	it("an empty pack reads in the interface language", () => {
+	it("an empty pack keeps its problem and reads in the language of the moment", () => {
 		const opened = openingReducer(openingReducer(INITIAL_OPENING, { type: "tear" }), { type: "opened", pulls: [] });
-		expect(opened.error).toBe("Gói không có lá nào");
+		expect(opened.error).toEqual({ code: "pack_empty", params: {} });
+		expect(errorText(opened.error)).toBe("Gói không có lá nào");
 		setUiLanguage("en");
-		expect(openingReducer(openingReducer(INITIAL_OPENING, { type: "tear" }), { type: "opened", pulls: [] }).error).toBe("The pack has no cards");
+		expect(errorText(opened.error)).toBe("The pack has no cards");
 	});
 
-	it("a malformed answer reads in the interface language", () => {
-		expect(() => parsePulls("nope")).toThrow("Máy chủ trả về dữ liệu không hợp lệ");
+	it("a malformed answer keeps its code and reads in the language of the moment", () => {
+		const failure = (() => {
+			try {
+				parsePulls("nope");
+			} catch (error) {
+				return error;
+			}
+		})();
+		expect(errorText(failure)).toBe("Máy chủ trả về dữ liệu không hợp lệ");
 		setUiLanguage("en");
-		expect(() => parsePulls("nope")).toThrow("The server returned invalid data");
+		expect(errorText(failure)).toBe("The server returned invalid data");
+	});
+
+	it("a malformed answer in the reducer follows the language too", () => {
+		const broken = openingReducer(openingReducer(INITIAL_OPENING, { type: "tear" }), { type: "opened", pulls: "x" as never });
+		setUiLanguage("en");
+		expect(errorText(broken.error)).toBe("The server returned invalid data");
 	});
 });

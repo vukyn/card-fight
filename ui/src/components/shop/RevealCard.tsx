@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Box, chakra, VisuallyHidden } from "@chakra-ui/react";
 import { CARD_BOX, CardBack, CardFace } from "@/components/card";
 import type { Card, PackPull } from "@/types";
@@ -30,6 +31,7 @@ export interface RevealCardProps {
  * The element stays mounted from deal to overview, so a card never turns twice.
  */
 export function RevealCard({ pull, card, art, index, total, flipped, phase, cursor, flipDelay, reducedMotion, onClick }: RevealCardProps) {
+	useTranslation();
 	const legendary = pull.rarity === "legendary";
 	const special = pull.printing !== "normal";
 	const glow = rarityColorVar(pull.rarity);

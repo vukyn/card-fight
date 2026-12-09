@@ -77,8 +77,8 @@ export const en: Messages = {
 		deck_unknown_card: "Unknown card: {{card}}",
 		deck_bad_count: "{{card}}: the count must be at least 1",
 		deck_no_printing: "{{card}} has no {{printing}} printing",
-		deck_too_small: "A deck needs at least {{min}} cards (it has {{count}})",
-		deck_too_large: "A deck holds at most {{max}} cards (it has {{count}})",
+		deck_too_small: "A deck needs at least {{min}} cards (it has {{size}})",
+		deck_too_large: "A deck holds at most {{max}} cards (it has {{size}})",
 		deck_banned: "{{card}} is banned",
 		deck_over_limit: "{{card}}: at most {{limit}} copies",
 		deck_not_owned: "{{card}} ({{printing}}): you own only {{have}}",
@@ -95,6 +95,7 @@ export const en: Messages = {
 		agent_start_failed: "The agent could not start",
 		pack_empty: "The pack has no cards",
 		pack_malformed: "The server returned invalid data",
+		unknown: "Something went wrong",
 		deck_full: "The deck already has {{max}} cards",
 	},
 };

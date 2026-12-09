@@ -34,4 +34,24 @@ describe("errorText", () => {
 		expect(errorText(new Error("plain"))).toBe("plain");
 		expect(errorText("odd")).toBe("odd");
 	});
+
+	it("an unknown DeckProblem code reads as a generic text, never [object Object]", () => {
+		expect(errorText({ code: "brand_new", params: {} })).toBe("Đã có lỗi xảy ra");
+		setUiLanguage("en");
+		expect(errorText({ code: "brand_new", params: {} })).toBe("Something went wrong");
+	});
+
+	it("a dynamic server text stays in vi and turns generic in en", () => {
+		const failure = new ApiError("start agent: exec failed", 500, "agent_start_failed");
+		expect(errorText(failure)).toBe("start agent: exec failed");
+		setUiLanguage("en");
+		expect(errorText(failure)).toBe("The agent could not start");
+	});
+
+	it("deck_too_large names its count in both languages", () => {
+		const problem = { code: "deck_too_large", params: { max: 30, count: 31 } };
+		expect(errorText(problem)).toBe("Deck tối đa 30 lá (đang có 31)");
+		setUiLanguage("en");
+		expect(errorText(problem)).toBe("A deck holds at most 30 cards (it has 31)");
+	});
 });

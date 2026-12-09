@@ -1,11 +1,12 @@
 "use client";
 
-import { errorText } from "@/i18n/errors";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { CATALOG_COLUMNS, CatalogDetail, CatalogFilters, CatalogGrid, SourceDialog, type ClipboardLike } from "@/components/catalog";
 import { fetchCardArt, fetchCardScript, getCards, getCollection, getFactions, getKeywords, getTags } from "@/apis";
 import { useCatalogKeys, useLocale } from "@/hooks";
+import { errorText } from "@/i18n/errors";
 import { catalogSeries, clampCursor, DEFAULT_FILTER, filterCatalog, ownedCounts, sortCatalog, type CatalogFilter, type OwnedCounts } from "@/utils";
 import type { CardInfo, Collection, Faction, Keyword, Tag } from "@/types";
 
@@ -35,11 +36,11 @@ export interface CardsPageProps {
 
 const REAL_API: CardsPageApi = { getCards, getKeywords, getFactions, getTags, getCollection, getCardScript: fetchCardScript, getCardArt: fetchCardArt };
 
-
-type Load = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; cards: CardInfo[] };
+type Load = { state: "loading" } | { state: "error"; error: unknown } | { state: "ready"; cards: CardInfo[] };
 
 /** The card catalogue: every card (tokens too) as a filterable grid; the highlighted card opens in a detail panel. */
 export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
+	useTranslation();
 	const [load, setLoad] = useState<Load>({ state: "loading" });
 	const [attempt, setAttempt] = useState(0);
 	const [rawKeywords, setKeywords] = useState<Keyword[]>();
@@ -73,7 +74,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 						state: "ready",
 						cards: Object.values(catalogue ?? {}).filter((card) => !!card && typeof card.id === "string"),
 					}),
-				(failure) => alive && setLoad({ state: "error", message: errorText(failure) }),
+				(failure) => alive && setLoad({ state: "error", error: failure }),
 			);
 		return () => {
 			alive = false;
@@ -235,7 +236,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 							Không tải được danh sách bài
 						</Text>
 						<Text fontSize="sm" mb="2">
-							{load.message}
+							{errorText(load.error)}
 						</Text>
 						<Button
 							size="sm"

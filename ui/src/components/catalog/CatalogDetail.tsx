@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import type { CardInfo, Faction, Keyword, Tag } from "@/types";
 import { CardFace, CardTypeText, FactionLine, RulesText, TagLine } from "@/components/card";
@@ -20,6 +21,7 @@ export interface CatalogDetailProps {
 
 /** One card in full: every printing side by side, then effect, script file and art record. */
 export function CatalogDetail({ card, keywords, factions, tags, owned, onOpenScript, onOpenPrompt }: CatalogDetailProps) {
+	useTranslation();
 	const heading =
 		card.token || !card.series || card.no === undefined
 			? "Token"

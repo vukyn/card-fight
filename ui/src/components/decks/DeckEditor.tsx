@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { CatalogFilters, CatalogGrid } from "@/components/catalog";
 import { ConfirmDialog } from "@/components/duel/ConfirmDialog";
@@ -67,12 +68,12 @@ const nameProblem = (name: string): DeckProblem | undefined => {
 /** Stable comparison of what a save would send. */
 const snapshot = (name: string, lines: DeckCard[], cards: Record<string, CardInfo>) => JSON.stringify({ name: name.trim(), cards: sortLines(lines, cards) });
 
-
 /**
  * The deck editor: catalog filters and grid, the highlighted card with its printing choice, and
  * the deck column. Only legal decks save; unsaved changes stay in a per-account draft.
  */
 export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSave, onLeave, draftOwner, storage }: DeckEditorProps) {
+	useTranslation();
 	const [deckId, setDeckId] = useState(deck?.id);
 	const draftKey = draftOwner !== undefined ? deckDraftKey(draftOwner, deckId) : undefined;
 	// A draft left for this deck wins over the saved lines, with a notice.
@@ -87,7 +88,7 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 	const [line, setLine] = useState(0);
 	const [chosen, setChosen] = useState<Record<string, PrintingStyle>>({});
 	const [saving, setSaving] = useState(false);
-	const [saveError, setSaveError] = useState<string>();
+	const [saveError, setSaveError] = useState<unknown>();
 	const [saved, setSaved] = useState(false);
 	const [confirmLeave, setConfirmLeave] = useState(false);
 	const searchRef = useRef<HTMLInputElement | null>(null);
@@ -153,7 +154,7 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 			setRestored(false);
 			setSaved(true);
 		} catch (failure) {
-			setSaveError(errorText(failure, nameOf));
+			setSaveError(failure);
 		} finally {
 			setSaving(false);
 		}
@@ -285,7 +286,7 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 						problem={problem}
 						onSave={() => void save()}
 						saving={saving}
-						saveError={saveError}
+						saveError={saveError === undefined ? undefined : errorText(saveError, nameOf)}
 						saved={saved && !dirty}
 					/>
 				</Box>

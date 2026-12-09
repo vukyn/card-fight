@@ -1,10 +1,11 @@
 "use client";
 
-import { errorText } from "@/i18n/errors";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ConfirmDialog, StartScreen, type DeckOption, type DeckSeat, type StartFocus } from "@/components/duel";
 import { HowToPlayDialog } from "@/components/help";
 import { createMatch, getCards, getDecks, getKeywords, type ApiError, type CreateMatchRequest } from "@/apis";
+import { errorText } from "@/i18n/errors";
 import type { CardInfo, Keyword } from "@/types";
 
 export interface StartPageApi {
@@ -41,10 +42,11 @@ const REAL_API: StartPageApi = { getDecks, createMatch, getCards, getKeywords };
 
 /** Deck choice and match creation; a 409 asks before stopping the unfinished match. */
 export function StartPage({ force = false, onStarted, onShop, onCards, onDecks, onSettings, username, onLogout, api = REAL_API }: StartPageProps) {
+	useTranslation();
 	const [decks, setDecks] = useState<DeckOption[]>([]);
 	const [picked, setPicked] = useState<Record<DeckSeat, string>>({ human: "", agent: "" });
 	const [focused, setFocused] = useState<StartFocus>("human");
-	const [error, setError] = useState<string>();
+	const [error, setError] = useState<unknown>();
 	const [busy, setBusy] = useState(false);
 	const [conflict, setConflict] = useState<ApiError>();
 	const [help, setHelp] = useState(false);
@@ -61,7 +63,7 @@ export function StartPage({ force = false, onStarted, onShop, onCards, onDecks, 
 				const shipped = list.filter((deck) => !deck.mine);
 				setPicked({ human: list[0]?.key ?? "", agent: shipped[shipped.length - 1]?.key ?? "" });
 			},
-			(failure) => alive && setError(errorText(failure)),
+			(failure) => alive && setError(failure),
 		);
 		return () => {
 			alive = false;
@@ -97,7 +99,7 @@ export function StartPage({ force = false, onStarted, onShop, onCards, onDecks, 
 			if ("conflict" in result) setConflict(result.conflict);
 			else onStarted(result.id);
 		} catch (failure) {
-			setError(errorText(failure));
+			setError(failure);
 		} finally {
 			setBusy(false);
 		}
@@ -110,7 +112,7 @@ export function StartPage({ force = false, onStarted, onShop, onCards, onDecks, 
 				humanDeck={picked.human}
 				agentDeck={picked.agent}
 				focused={focused}
-				error={error}
+				error={error === undefined ? undefined : errorText(error)}
 				busy={busy}
 				onPick={(seat, key) => setPicked((previous) => ({ ...previous, [seat]: key }))}
 				onFocusChange={setFocused}

@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { Box, Button, chakra, Flex, HStack, Input, Stack, Text } from "@chakra-ui/react";
 import type { CardInfo, DeckCard } from "@/types";
 import { DECK_MAX, DECK_MIN, printingLabel } from "@/utils";
@@ -31,6 +32,7 @@ export interface DeckColumnProps {
 
 /** The deck being built: name, `N / 30`, the first broken rule, its lines with `−` / `+`, and `Lưu`. */
 export function DeckColumn({ name, onNameChange, nameRef, lines, cards, addBlockOf, onAdd, onRemove, selected, onSelect, active, problem, onSave, saving = false, saveError, saved = false }: DeckColumnProps) {
+	useTranslation();
 	const size = lines.reduce((sum, line) => sum + line.count, 0);
 	return (
 		<Stack

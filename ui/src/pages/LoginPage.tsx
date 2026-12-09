@@ -1,9 +1,10 @@
 "use client";
 
-import { errorText } from "@/i18n/errors";
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Box, Button, Field, Flex, Heading, HStack, Input, Stack, Text } from "@chakra-ui/react";
 import { login, register, type AuthUser } from "@/apis";
+import { errorText } from "@/i18n/errors";
 
 export interface LoginPageApi {
 	login: (username: string, password: string) => Promise<AuthUser>;
@@ -28,10 +29,11 @@ const TABS: { mode: Mode; label: string }[] = [
 
 /** One form with a login / register switch; the server's messages are shown as they come. */
 export function LoginPage({ onDone, api = REAL_API }: LoginPageProps) {
+	useTranslation();
 	const [mode, setMode] = useState<Mode>("login");
 	const [username, setUsername] = useState("");
 	const [password, setPassword] = useState("");
-	const [error, setError] = useState<string>();
+	const [error, setError] = useState<unknown>();
 	const [busy, setBusy] = useState(false);
 
 	const submit = async (event: FormEvent) => {
@@ -43,7 +45,7 @@ export function LoginPage({ onDone, api = REAL_API }: LoginPageProps) {
 			const user = await (mode === "login" ? api.login : api.register)(username, password);
 			onDone(user);
 		} catch (failure) {
-			setError(errorText(failure));
+			setError(failure);
 			setBusy(false);
 		}
 	};
@@ -116,10 +118,10 @@ export function LoginPage({ onDone, api = REAL_API }: LoginPageProps) {
 					/>
 				</Field.Root>
 
-				{error && (
+				{error !== undefined && (
 					<Box role="alert" px="3" py="2" rounded="md" borderWidth="1px" borderColor="stat.atk" bg="blackAlpha.400">
 						<Text fontSize="sm" color="panel.fg">
-							{error}
+							{errorText(error)}
 						</Text>
 					</Box>
 				)}

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { errorText } from "@/i18n/errors";
+import { useTranslation } from "react-i18next";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { openPack } from "@/apis";
 import { cardOf } from "@/components/catalog";
 import { CardDetail } from "@/components/panel";
 import { usePackKeys, useReducedMotion, type PackKey } from "@/hooks";
+import { errorText } from "@/i18n/errors";
 import type { Card, CardInfo, Faction, Keyword, PackInfo, PackOpenResult, PackPull, Tag } from "@/types";
 import { cardArt, enterFlip, INITIAL_OPENING, openingReducer, OVERVIEW_COLUMNS, parsePulls, type OpeningEvent, type OpeningState } from "@/utils";
 import { MOTION_MS, REDUCED_TEAR_MS, revealMs } from "./motion";
@@ -41,7 +42,6 @@ const OPEN_TIMEOUT_MS = 10_000;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-
 /** A pulled card as a table card: the catalogue's rule fields (as `cardOf` draws them), the pulled printing. */
 function pullCard(catalog: Record<string, CardInfo>, pull: PackPull): Card {
 	const info = catalog[pull.id];
@@ -75,6 +75,7 @@ const HINTS: Partial<Record<OpeningState["step"], [string, string][]>> = {
  * in the order they came. `open` fires once on entering the tear, and once more per retry.
  */
 export function PackOpening({ pack, catalog, keywords, factions, tags, onBack, open = openPack, onOpened, initialState = INITIAL_OPENING, canOpenAgain = true }: PackOpeningProps) {
+	useTranslation();
 	const { reducedMotion } = useReducedMotion();
 	// Read by `send`, which key handlers may hold from an earlier render.
 	const canOpenAgainRef = useRef(canOpenAgain);
@@ -121,7 +122,7 @@ export function PackOpening({ pack, catalog, keywords, factions, tags, onBack, o
 		Promise.allSettled([call, minimum]).then(([result]) => {
 			if (token !== request.current) return;
 			if (result.status === "fulfilled") send({ type: "opened", pulls: result.value });
-			else send({ type: "failed", error: errorText(result.reason) });
+			else send({ type: "failed", error: result.reason });
 		});
 	};
 
@@ -263,7 +264,7 @@ export function PackOpening({ pack, catalog, keywords, factions, tags, onBack, o
 					<Text fontSize="sm" color="stat.atk" fontWeight="600">
 						Không mở được gói
 					</Text>
-					<Text fontSize="sm">{state.error}</Text>
+					<Text fontSize="sm">{errorText(state.error)}</Text>
 				</Box>
 			)}
 

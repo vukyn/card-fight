@@ -1,3 +1,5 @@
+import { ApiError } from "@/apis/http";
+import type { DeckProblem } from "@/i18n/errors";
 import { i18n } from "@/i18n";
 import type { PackPull } from "@/types";
 
@@ -12,13 +14,14 @@ export interface OpeningState {
 	flipped: boolean[];
 	/** The highlighted card (keyboard cursor). */
 	cursor: number;
-	error?: string;
+	/** A failed open, kept as an object (`ApiError`, `DeckProblem`, `Error`) so it reads in the language of the moment it is shown. */
+	error?: unknown;
 }
 
 export type OpeningEvent =
 	| { type: "tear" }
 	| { type: "opened"; pulls: PackPull[] }
-	| { type: "failed"; error: string }
+	| { type: "failed"; error: unknown }
 	| { type: "dealt" }
 	| { type: "flip"; index?: number }
 	| { type: "flipAll" }
@@ -33,10 +36,10 @@ export const OVERVIEW_COLUMNS = 3;
 export const INITIAL_OPENING: OpeningState = { step: "ready", pulls: [], flipped: [], cursor: 0 };
 
 /** The empty-pack message: the server never sends one, but an empty reveal would have nothing to flip. */
-const emptyPack = () => i18n.t("errors.pack_empty");
+const EMPTY_PACK: DeckProblem = { code: "pack_empty", params: {} };
 
 /** The message of an answer that is not a list of pulls. */
-const malformed = () => i18n.t("errors.pack_malformed");
+const malformed = () => new ApiError(i18n.t("errors.pack_malformed"), 0, "pack_malformed");
 
 const RARITIES = new Set(["common", "rare", "epic", "legendary"]);
 
@@ -53,7 +56,7 @@ export function parsePulls(body: unknown): PackPull[] {
 				typeof pull.rarity === "string" &&
 				RARITIES.has(pull.rarity),
 		);
-	if (!valid) throw new Error(malformed());
+	if (!valid) throw malformed();
 	return body as PackPull[];
 }
 
@@ -76,7 +79,7 @@ export function openingReducer(state: OpeningState, event: OpeningEvent): Openin
 		case "opened":
 			if (state.step !== "tearing") return state;
 			if (!Array.isArray(event.pulls)) return { ...state, step: "error", error: malformed() };
-			if (event.pulls.length === 0) return { ...state, step: "error", error: emptyPack() };
+			if (event.pulls.length === 0) return { ...state, step: "error", error: EMPTY_PACK };
 			return { step: "dealing", pulls: event.pulls, flipped: event.pulls.map(() => false), cursor: 0 };
 		case "failed":
 			return state.step === "tearing" ? { ...state, step: "error", error: event.error } : state;

@@ -1,11 +1,12 @@
 "use client";
 
-import { errorText } from "@/i18n/errors";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { LuInfo } from "react-icons/lu";
 import { ComingSoonBadge, PackDetailDialog, PackOpening, PackShelf } from "@/components/shop";
 import { useLocale } from "@/hooks";
+import { errorText } from "@/i18n/errors";
 import { packShowcase, wrapIndex } from "@/utils";
 import { getCards, getCollection, getFactions, getKeywords, getPacks, getTags, openPack } from "@/apis";
 import type { CardInfo, Collection, Faction, Keyword, PackInfo, PackOpenResult, PackPull, Tag } from "@/types";
@@ -39,14 +40,14 @@ export interface ShopPageProps {
 
 const REAL_API: ShopPageApi = { getPacks, getCards, getKeywords, getFactions, getTags, openPack, getCollection };
 
-
-type Load = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; packs: PackInfo[] };
+type Load = { state: "loading" } | { state: "error"; error: unknown } | { state: "ready"; packs: PackInfo[] };
 
 /**
  * The shop: the packs on a shelf (the selected one large, its best cards fanned out behind it), its
  * name, price and `Mở gói`; the odds and the card list wait in a details dialog (`Chi tiết`, `I`).
  */
 export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProps) {
+	useTranslation();
 	const [load, setLoad] = useState<Load>({ state: "loading" });
 	const [attempt, setAttempt] = useState(0);
 	const [selectedId, setSelectedId] = useState<string>();
@@ -146,7 +147,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 			.then(() => apiRef.current.getPacks())
 			.then(
 				(packs) => alive && setLoad({ state: "ready", packs }),
-				(failure) => alive && setLoad({ state: "error", message: errorText(failure) }),
+				(failure) => alive && setLoad({ state: "error", error: failure }),
 			);
 		return () => {
 			alive = false;
@@ -286,7 +287,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 						Không tải được gói bài
 					</Text>
 					<Text fontSize="sm" mb="2">
-						{load.message}
+						{errorText(load.error)}
 					</Text>
 					<Button
 						size="sm"

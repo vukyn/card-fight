@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Box, Flex, Stack, Text } from "@chakra-ui/react";
 import type { Card, Counter, Faction, Keyword, Tag } from "@/types";
 import { CardFace, CardTypeText, FactionLine, TagLine } from "@/components/card";
@@ -31,6 +32,7 @@ export interface CardDetailProps {
  * and, for a spell or trap, its type in words; a hint when there is none.
  */
 export function CardDetail({ card, art, note, atkBonus, defBonus, counters, extraAttacks, keywords, factions, tags }: CardDetailProps) {
+	useTranslation();
 	if (!card) {
 		return (
 			<Flex data-card-detail align="center" justify="center" minH="40" px="4" textAlign="center">

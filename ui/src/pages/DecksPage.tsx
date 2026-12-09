@@ -1,12 +1,13 @@
 "use client";
 
-import { errorText } from "@/i18n/errors";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Box, Button, Flex, Heading, HStack, Stack, Text } from "@chakra-ui/react";
 import { DeckEditor, DeckList } from "@/components/decks";
 import { ConfirmDialog } from "@/components/duel";
 import { createMyDeck, deleteMyDeck, getCards, getCollection, getFactions, getKeywords, getTags, getMyDeck, getMyDecks, updateMyDeck } from "@/apis";
 import { isTyping, useLocale } from "@/hooks";
+import { errorText } from "@/i18n/errors";
 import { clearDeckDraft, deckDraftKey, ownedCounts, searchableCatalog, type OwnedCounts } from "@/utils";
 import type { CardInfo, Collection, Faction, Keyword, Tag, MyDeck, MyDeckSummary, SaveDeckRequest } from "@/types";
 
@@ -39,14 +40,14 @@ export interface DecksPageProps {
 
 const REAL_API: DecksPageApi = { getCards, getKeywords, getFactions, getTags, getCollection, getMyDecks, getMyDeck, createMyDeck, updateMyDeck, deleteMyDeck };
 
-
-type Load = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; decks: MyDeckSummary[]; cards: Record<string, CardInfo>; owned: OwnedCounts };
+type Load = { state: "loading" } | { state: "error"; error: unknown } | { state: "ready"; decks: MyDeckSummary[]; cards: Record<string, CardInfo>; owned: OwnedCounts };
 const NO_CARDS: Record<string, CardInfo> = {};
 
 type View = { kind: "list" } | { kind: "opening"; id: number } | { kind: "edit"; deck?: MyDeck };
 
 /** `Bộ deck`: the account's decks, and the editor for a new or an existing one. */
 export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: DecksPageProps) {
+	useTranslation();
 	const [load, setLoad] = useState<Load>({ state: "loading" });
 	const [attempt, setAttempt] = useState(0);
 	const [rawKeywords, setKeywords] = useState<Keyword[]>();
@@ -54,7 +55,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 	const [rawTags, setTags] = useState<Tag[]>();
 	const [view, setView] = useState<View>({ kind: "list" });
 	const [deleting, setDeleting] = useState<MyDeckSummary>();
-	const [error, setError] = useState<string>();
+	const [error, setError] = useState<unknown>();
 	// The latest api, read by the loads below: an `api` object rebuilt on every render must not refetch.
 	const apiRef = useRef(api);
 	useEffect(() => {
@@ -75,7 +76,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 						cards: cards ?? {},
 						owned: ownedCounts(Array.isArray(collection?.cards) ? collection.cards : []),
 					}),
-				(failure) => alive && setLoad({ state: "error", message: errorText(failure) }),
+				(failure) => alive && setLoad({ state: "error", error: failure }),
 			);
 		return () => {
 			alive = false;
@@ -130,7 +131,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 	const refreshList = () => {
 		apiRef.current.getMyDecks().then(
 			(decks) => setLoad((current) => (current.state === "ready" ? { ...current, decks: Array.isArray(decks) ? decks : [] } : current)),
-			(failure) => setError(errorText(failure)),
+			(failure) => setError(failure),
 		);
 	};
 
@@ -141,7 +142,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 			(full) => setView((current) => (current.kind === "opening" && current.id === deck.id ? { kind: "edit", deck: full } : current)),
 			(failure) => {
 				setView({ kind: "list" });
-				setError(errorText(failure));
+				setError(failure);
 			},
 		);
 	};
@@ -154,7 +155,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 			// A draft of a deleted deck would come back if the id were ever reused; storage failures are ignored inside.
 			if (username !== undefined) clearDeckDraft(deckDraftKey(username, deck.id), draftStorage);
 		} catch (failure) {
-			setError(errorText(failure));
+			setError(failure);
 		}
 		refreshList();
 	};
@@ -198,7 +199,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 							Không tải được bộ deck
 						</Text>
 						<Text fontSize="sm" mb="2">
-							{load.message}
+							{errorText(load.error)}
 						</Text>
 						<Button
 							size="sm"
@@ -212,10 +213,10 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 					</Box>
 				)}
 
-				{error && (
+				{error !== undefined && (
 					<Box role="alert" px="3" py="2" rounded="md" borderWidth="1px" borderColor="stat.atk" bg="blackAlpha.400">
 						<Text fontSize="sm" color="stat.atk">
-							{error}
+							{errorText(error)}
 						</Text>
 					</Box>
 				)}

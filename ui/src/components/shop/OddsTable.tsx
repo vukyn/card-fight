@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Box, chakra, Stack, Text } from "@chakra-ui/react";
 import type { PackInfo, PrintingStyle, Rarity } from "@/types";
 import { printingLabel, rarityLabel } from "@/utils";
@@ -27,6 +28,7 @@ export interface OddsTableProps {
  * Each row is label, a bar of its share (rarity colour; gold for printings) and the percent.
  */
 export function OddsTable({ pack }: OddsTableProps) {
+	useTranslation();
 	return (
 		<Stack gap="4" aria-label="Tỉ lệ ra bài">
 			{pack.slots.map((slot, index) => (

@@ -76,8 +76,8 @@ export const vi = {
 		deck_unknown_card: "Lá không tồn tại: {{card}}",
 		deck_bad_count: "{{card}}: số lượng phải ≥ 1",
 		deck_no_printing: "{{card}} không có bản in {{printing}}",
-		deck_too_small: "Deck cần ít nhất {{min}} lá (đang có {{count}})",
-		deck_too_large: "Deck tối đa {{max}} lá (đang có {{count}})",
+		deck_too_small: "Deck cần ít nhất {{min}} lá (đang có {{size}})",
+		deck_too_large: "Deck tối đa {{max}} lá (đang có {{size}})",
 		deck_banned: "{{card}} bị cấm",
 		deck_over_limit: "{{card}}: tối đa {{limit}} bản",
 		deck_not_owned: "{{card}} ({{printing}}): bạn chỉ có {{have}} bản",
@@ -94,6 +94,7 @@ export const vi = {
 		agent_start_failed: "không khởi động được agent",
 		pack_empty: "Gói không có lá nào",
 		pack_malformed: "Máy chủ trả về dữ liệu không hợp lệ",
+		unknown: "Đã có lỗi xảy ra",
 		deck_full: "Deck đã đủ {{max}} lá",
 	},
 } as const;

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Box, HoverCard, HStack, Portal, Stack, Text } from "@chakra-ui/react";
 import { CardFace } from "@/components/card";
 import { cardOf } from "@/components/catalog";
@@ -37,6 +38,7 @@ function CardPreview({ info, rarity, children }: { info: CardInfo; rarity: Rarit
 
 /** Every card the pack can hold, grouped by rarity, each with its printings. */
 export function PackCardList({ cards, names = {}, catalog = {} }: PackCardListProps) {
+	useTranslation();
 	if (!RANK.some((rarity) => cards[rarity]?.length)) {
 		// A coming-soon pack (CRD-006) lists no card yet.
 		return (

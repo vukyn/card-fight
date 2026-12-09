@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { Input, NativeSelect, Stack, Text } from "@chakra-ui/react";
 import type { Faction, Rarity } from "@/types";
 import { FACTIONLESS, RARITIES, rarityLabel, type CatalogFilter, type Tri } from "@/utils";
@@ -16,7 +17,6 @@ export interface CatalogFiltersProps {
 	/** The series of the listed cards, by code (`catalogSeries`); the `Series` select offers `Tất cả` plus each. */
 	series?: { code: string; name: string }[];
 }
-
 
 function Pick({ label, value, options, onPick, disabled }: { label: string; value: string; options: [string, string][]; onPick(value: string): void; disabled?: boolean }) {
 	return (
@@ -46,6 +46,7 @@ const TRI = (yes: string, no: string): [string, string][] => [
 
 /** Search plus rarity / series / faction / art / effect / token filters and the `N / M lá` count, stacked in one column. */
 export function CatalogFilters({ filter, onChange, total, shown, searchRef, collectionFailed = false, factions, series }: CatalogFiltersProps) {
+	useTranslation();
 	const set = (patch: Partial<CatalogFilter>) => onChange({ ...filter, ...patch });
 	return (
 		<Stack gap="4">

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Box, Button, chakra, Flex, Stack, Text } from "@chakra-ui/react";
 import type { CardInfo, Faction, Keyword, PrintingStyle, Tag } from "@/types";
 import { CardFace, CardTypeText, FactionLine, RulesText, TagLine } from "@/components/card";
@@ -21,6 +22,7 @@ export interface DeckCardDetailProps {
 
 /** The highlighted card in the editor: the chosen printing's face, every printing with its owned count to choose from, and the add button. */
 export function DeckCardDetail({ card, keywords, factions, tags, owned, printing, onChoose, blocked, onAdd }: DeckCardDetailProps) {
+	useTranslation();
 	const face = card.printings.find((entry) => entry.style === printing) ?? card.printings[0];
 	const heading = card.series && card.no !== undefined ? `${collectorCode({ series: card.series, no: card.no })}${card.rarity ? ` · ${rarityLabel(card.rarity)}` : ""}` : "";
 	return (
