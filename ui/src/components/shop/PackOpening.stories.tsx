@@ -3,6 +3,7 @@ import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/tes
 import { CATALOG } from "@/fixtures/cards";
 import { KEYWORDS } from "@/fixtures/keywords";
 import { TAGS } from "@/fixtures/tags";
+import { uiLangStory } from "@/fixtures";
 import { PACK_BASE } from "@/fixtures/packs";
 import type { PackPull } from "@/types";
 import type { OpeningState } from "@/utils";
@@ -476,5 +477,18 @@ export const MalformedOpen: Story = {
 		await userEvent.keyboard("{Enter}");
 		await expect(await canvas.findByRole("alert", undefined, { timeout: 3000 })).toHaveTextContent("dữ liệu không hợp lệ");
 		await expect(canvas.getByRole("button", { name: "Thử lại" })).toBeVisible();
+	},
+};
+
+/** The reveal step in English: the button, the key hints and the card labels. */
+export const English: Story = {
+	beforeEach: uiLangStory("en"),
+	args: { initialState: state("revealing", [true, false, false, false, false]) },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByRole("button", { name: "Flip all" })).toBeVisible();
+		await expect(canvas.getByText(/flip the selected card/)).toBeVisible();
+		await expect(canvas.getByRole("group", { name: "Cards in the pack" })).toBeVisible();
+		await expect(canvas.queryByText(/Lật/)).toBeNull();
 	},
 };

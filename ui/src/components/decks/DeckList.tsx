@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Button, chakra, Flex, HStack, Stack, Text } from "@chakra-ui/react";
 import type { MyDeckSummary } from "@/types";
 
@@ -10,24 +11,25 @@ export interface DeckListProps {
 
 /** The account's decks: name and size with `Sửa` / `Xoá` each, and `Tạo deck`. Buttons keep their own Tab / Enter. */
 export function DeckList({ decks, onCreate, onEdit, onDelete }: DeckListProps) {
+	const { t } = useTranslation();
 	return (
 		<Stack gap="4">
 			<HStack justify="space-between">
 				<Text fontSize="sm" color="panel.muted">
-					Deck 20-30 lá, tối đa 3 bản mỗi lá, chỉ dùng lá bạn có.
+					{t("decks.list.rules")}
 				</Text>
 				<Button onClick={onCreate} bg="cursor.ring" color="cursor.ink" _hover={{ bg: "cursor.ring" }}>
-					Tạo deck
+					{t("decks.createTitle")}
 				</Button>
 			</HStack>
 			{decks.length === 0 ? (
 				<Flex align="center" justify="center" minH="32" px="4" textAlign="center" borderWidth="1px" borderStyle="dashed" borderColor="whiteAlpha.300" rounded="md">
 					<Text fontSize="sm" color="panel.muted">
-						Bạn chưa có deck nào. Mở gói ở Cửa hàng để có thêm lá, rồi Tạo deck.
+						{t("decks.list.empty")}
 					</Text>
 				</Flex>
 			) : (
-				<chakra.ul listStyleType="none" display="flex" flexDirection="column" gap="2" aria-label="Deck của tôi">
+				<chakra.ul listStyleType="none" display="flex" flexDirection="column" gap="2" aria-label={t("decks.list.ariaLabel")}>
 					{decks.map((deck) => (
 						<chakra.li key={deck.id} data-my-deck={deck.id} px="4" py="3" rounded="md" borderWidth="1px" borderColor="table.zoneLine" bg="blackAlpha.300">
 							<HStack justify="space-between" gap="3">
@@ -36,15 +38,15 @@ export function DeckList({ decks, onCreate, onEdit, onDelete }: DeckListProps) {
 										{deck.name}
 									</Text>
 									<Text fontSize="xs" color="panel.muted">
-										{deck.size} lá
+										{t("decks.list.size", { size: deck.size })}
 									</Text>
 								</Stack>
 								<HStack gap="2" flexShrink={0}>
-									<Button size="sm" variant="outline" color="panel.fg" aria-label={`Sửa ${deck.name}`} onClick={() => onEdit(deck)}>
-										Sửa
+									<Button size="sm" variant="outline" color="panel.fg" aria-label={t("decks.list.editAria", { name: deck.name })} onClick={() => onEdit(deck)}>
+										{t("decks.list.edit")}
 									</Button>
-									<Button size="sm" variant="outline" color="stat.atk" aria-label={`Xoá ${deck.name}`} onClick={() => onDelete(deck)}>
-										Xoá
+									<Button size="sm" variant="outline" color="stat.atk" aria-label={t("decks.list.deleteAria", { name: deck.name })} onClick={() => onDelete(deck)}>
+										{t("decks.delete")}
 									</Button>
 								</HStack>
 							</HStack>

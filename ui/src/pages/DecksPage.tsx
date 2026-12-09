@@ -47,7 +47,7 @@ type View = { kind: "list" } | { kind: "opening"; id: number } | { kind: "edit";
 
 /** `Bộ deck`: the account's decks, and the editor for a new or an existing one. */
 export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: DecksPageProps) {
-	useTranslation();
+	const { t } = useTranslation();
 	const [load, setLoad] = useState<Load>({ state: "loading" });
 	const [attempt, setAttempt] = useState(0);
 	const [rawKeywords, setKeywords] = useState<Keyword[]>();
@@ -128,6 +128,8 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 	const { keywords, factions, tags, cards: shownCards } = useLocale(rawCards, rawKeywords, rawFactions, undefined, rawTags);
 	const cards = useMemo(() => searchableCatalog(shownCards, rawCards), [shownCards, rawCards]);
 
+	const nameOf = (id: string) => (cards[id] && !cards[id].token ? cards[id].name : id);
+
 	const refreshList = () => {
 		apiRef.current.getMyDecks().then(
 			(decks) => setLoad((current) => (current.state === "ready" ? { ...current, decks: Array.isArray(decks) ? decks : [] } : current)),
@@ -177,29 +179,29 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 	}, []);
 
 	return (
-		<Flex as="main" aria-label="Bộ deck" minH="100dvh" justify="center" px="4" py="8" color="panel.fg">
+		<Flex as="main" aria-label={t("decks.title")} minH="100dvh" justify="center" px="4" py="8" color="panel.fg">
 			<Stack gap="5" w="full" maxW={view.kind === "edit" ? "8xl" : "3xl"}>
 				<HStack justify="space-between" data-native-keys>
 					<Heading as="h1" size="2xl" fontWeight="800">
-						Bộ deck
+						{t("decks.title")}
 					</Heading>
 					<Button variant="outline" onClick={onBack}>
-						Về màn hình chính
+						{t("common.backHome")}
 					</Button>
 				</HStack>
 
 				{load.state === "loading" && (
 					<Text role="status" color="panel.muted">
-						Đang tải bộ deck…
+						{t("decks.loading")}
 					</Text>
 				)}
 				{load.state === "error" && (
 					<Box role="alert" px="3" py="2" rounded="md" borderWidth="1px" borderColor="stat.atk" bg="blackAlpha.400">
 						<Text fontSize="sm" color="stat.atk" fontWeight="600">
-							Không tải được bộ deck
+							{t("decks.loadFailed")}
 						</Text>
 						<Text fontSize="sm" mb="2">
-							{errorText(load.error)}
+							{errorText(load.error, nameOf)}
 						</Text>
 						<Button
 							size="sm"
@@ -208,7 +210,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 								setAttempt((count) => count + 1);
 							}}
 						>
-							Thử lại
+							{t("common.retry")}
 						</Button>
 					</Box>
 				)}
@@ -216,7 +218,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 				{error !== undefined && (
 					<Box role="alert" px="3" py="2" rounded="md" borderWidth="1px" borderColor="stat.atk" bg="blackAlpha.400">
 						<Text fontSize="sm" color="stat.atk">
-							{errorText(error)}
+							{errorText(error, nameOf)}
 						</Text>
 					</Box>
 				)}
@@ -234,7 +236,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 				)}
 				{load.state === "ready" && view.kind === "opening" && (
 					<Text role="status" color="panel.muted">
-						Đang mở deck…
+						{t("decks.opening")}
 					</Text>
 				)}
 				{load.state === "ready" && view.kind === "edit" && (
@@ -258,9 +260,9 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 
 				<ConfirmDialog
 					open={deleting !== undefined}
-					title={`Xoá deck "${deleting?.name ?? ""}"?`}
-					body="Deck sẽ bị xoá hẳn; các lá bài vẫn ở trong bộ sưu tập."
-					confirmLabel="Xoá"
+					title={t("decks.deleteTitle", { name: deleting?.name ?? "" })}
+					body={t("decks.deleteBody")}
+					confirmLabel={t("decks.delete")}
 					onConfirm={() => deleting && void confirmDelete(deleting)}
 					onCancel={() => setDeleting(undefined)}
 				/>

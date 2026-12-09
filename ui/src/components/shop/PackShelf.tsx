@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Box, Flex, HStack, IconButton, Image, Text } from "@chakra-ui/react";
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { useReducedMotion } from "@/hooks";
@@ -64,6 +65,7 @@ export interface PackShelfProps {
  * (←/→) lives on the page; the arrows and dots are plain buttons.
  */
 export function PackShelf({ packs, index, onIndex, showcase }: PackShelfProps) {
+	const { t } = useTranslation();
 	const { reducedMotion } = useReducedMotion();
 	const selected = packs[index];
 	const many = packs.length > 1;
@@ -71,10 +73,10 @@ export function PackShelf({ packs, index, onIndex, showcase }: PackShelfProps) {
 	const bob = reducedMotion ? undefined : { animationName: "packBob", animationDuration: "2.4s", animationTimingFunction: "ease-in-out", animationIterationCount: "infinite" };
 	if (!selected) return null;
 	return (
-		<Flex direction="column" align="center" gap="5" w="full" role="group" aria-label="Các gói bài">
+		<Flex direction="column" align="center" gap="5" w="full" role="group" aria-label={t("shop.shelf.ariaLabel")}>
 			<HStack gap={{ base: "3", md: "7" }} justify="center" w="full">
 				{many && (
-					<IconButton aria-label="Gói trước" variant="outline" rounded="full" size="lg" borderColor="table.zoneLine" color="panel.fg" _hover={{ borderColor: "cursor.ring", bg: "whiteAlpha.100" }} onClick={() => onIndex(wrapIndex(index - 1, packs.length))}>
+					<IconButton aria-label={t("shop.shelf.prev")} variant="outline" rounded="full" size="lg" borderColor="table.zoneLine" color="panel.fg" _hover={{ borderColor: "cursor.ring", bg: "whiteAlpha.100" }} onClick={() => onIndex(wrapIndex(index - 1, packs.length))}>
 						<LuChevronLeft />
 					</IconButton>
 				)}
@@ -131,13 +133,13 @@ export function PackShelf({ packs, index, onIndex, showcase }: PackShelfProps) {
 					</Box>
 				)}
 				{many && (
-					<IconButton aria-label="Gói sau" variant="outline" rounded="full" size="lg" borderColor="table.zoneLine" color="panel.fg" _hover={{ borderColor: "cursor.ring", bg: "whiteAlpha.100" }} onClick={() => onIndex(wrapIndex(index + 1, packs.length))}>
+					<IconButton aria-label={t("shop.shelf.next")} variant="outline" rounded="full" size="lg" borderColor="table.zoneLine" color="panel.fg" _hover={{ borderColor: "cursor.ring", bg: "whiteAlpha.100" }} onClick={() => onIndex(wrapIndex(index + 1, packs.length))}>
 						<LuChevronRight />
 					</IconButton>
 				)}
 			</HStack>
 			{many && (
-				<HStack gap="2" aria-label="Chọn gói">
+				<HStack gap="2" aria-label={t("shop.shelf.pick")}>
 					{packs.map((pack, at) => (
 						<Box
 							as="button"

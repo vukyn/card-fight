@@ -46,3 +46,12 @@ export function clearDeckDraft(key: string, given?: Storage): void {
 		// A draft is a convenience.
 	}
 }
+
+/**
+ * A stable comparison string for what a save would send: the trimmed name and the lines sorted by
+ * card id, then printing. It reads no catalogue, so a display-language switch never changes it.
+ */
+export function deckSnapshot(name: string, lines: DeckCard[]): string {
+	const cards = [...lines].sort((left, right) => (left.card_id < right.card_id ? -1 : left.card_id > right.card_id ? 1 : left.printing < right.printing ? -1 : left.printing > right.printing ? 1 : 0));
+	return JSON.stringify({ name: name.trim(), cards });
+}

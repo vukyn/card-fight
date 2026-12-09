@@ -28,14 +28,14 @@ export interface OddsTableProps {
  * Each row is label, a bar of its share (rarity colour; gold for printings) and the percent.
  */
 export function OddsTable({ pack }: OddsTableProps) {
-	useTranslation();
+	const { t } = useTranslation();
 	return (
-		<Stack gap="4" aria-label="Tỉ lệ ra bài">
+		<Stack gap="4" aria-label={t("shop.odds.title")}>
 			{pack.slots.map((slot, index) => (
-				<Box key={index} as="table" w="full" fontSize="sm" aria-label={`${slot.count} lá, bảng ${index + 1}`}>
+				<Box key={index} as="table" w="full" fontSize="sm" aria-label={t("shop.odds.tableAria", { cards: slot.count, table: index + 1 })}>
 					<caption style={{ textAlign: "left" }}>
 						<Text fontWeight="700" mb="1">
-							{slot.count} lá
+							{t("shop.odds.slot", { cards: slot.count })}
 						</Text>
 					</caption>
 					<tbody>
@@ -54,10 +54,10 @@ export function OddsTable({ pack }: OddsTableProps) {
 					</tbody>
 				</Box>
 			))}
-			<Box as="table" w="full" fontSize="sm" aria-label="Bản in">
+			<Box as="table" w="full" fontSize="sm" aria-label={t("shop.odds.printings")}>
 				<caption style={{ textAlign: "left" }}>
 					<Text fontWeight="700" mb="1">
-						Bản in
+						{t("shop.odds.printings")}
 					</Text>
 				</caption>
 				<tbody>

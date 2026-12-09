@@ -1,4 +1,5 @@
 import { useRef, type PointerEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Box, chakra, Image, Text, VisuallyHidden } from "@chakra-ui/react";
 import type { PackInfo } from "@/types";
 import { motion, MOTION_MS, TEAR_DRAG_PX } from "./motion";
@@ -46,6 +47,7 @@ export interface TornPackProps {
 
 /** The pack in the middle of the opening: click, Enter (handled by the page) or a drag tears it. */
 export function TornPack({ pack, state, entrance, reducedMotion, onTear }: TornPackProps) {
+	const { t } = useTranslation();
 	const start = useRef<{ x: number; y: number }>(undefined);
 
 	if (state === "torn") {
@@ -103,7 +105,7 @@ export function TornPack({ pack, state, entrance, reducedMotion, onTear }: TornP
 			{...(entrance === "zoom" ? motion(reducedMotion, "packZoom", MOTION_MS.zoom) : motion(reducedMotion, "packFlyIn", MOTION_MS.flyIn))}
 		>
 			{/* The name is the pack's visible text after this prefix (axe: label-content-name-mismatch). */}
-			<VisuallyHidden>Xé gói: </VisuallyHidden>
+			<VisuallyHidden>{t("shop.tearPrefix")}</VisuallyHidden>
 			<PackArt pack={pack} />
 		</chakra.button>
 	);

@@ -38,17 +38,17 @@ function CardPreview({ info, rarity, children }: { info: CardInfo; rarity: Rarit
 
 /** Every card the pack can hold, grouped by rarity, each with its printings. */
 export function PackCardList({ cards, names = {}, catalog = {} }: PackCardListProps) {
-	useTranslation();
+	const { t } = useTranslation();
 	if (!RANK.some((rarity) => cards[rarity]?.length)) {
 		// A coming-soon pack (CRD-006) lists no card yet.
 		return (
 			<Text fontSize="sm" color="panel.muted">
-				Chưa có lá nào
+				{t("shop.noCards")}
 			</Text>
 		);
 	}
 	return (
-		<Stack gap="3" aria-label="Các lá có thể ra">
+		<Stack gap="3" aria-label={t("shop.cardListAria")}>
 			{RANK.filter((rarity) => cards[rarity]?.length).map((rarity) => (
 				<Box key={rarity} as="section" aria-label={rarityLabel(rarity)}>
 					<Text fontSize="sm" fontWeight="700" mb="1">

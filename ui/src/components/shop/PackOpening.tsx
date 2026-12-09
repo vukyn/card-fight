@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { openPack } from "@/apis";
 import { cardOf } from "@/components/catalog";
 import { CardDetail } from "@/components/panel";
 import { usePackKeys, useReducedMotion, type PackKey } from "@/hooks";
-import { errorText } from "@/i18n/errors";
+import { errorText, type DeckProblem } from "@/i18n/errors";
 import type { Card, CardInfo, Faction, Keyword, PackInfo, PackOpenResult, PackPull, Tag } from "@/types";
 import { cardArt, enterFlip, INITIAL_OPENING, openingReducer, OVERVIEW_COLUMNS, parsePulls, type OpeningEvent, type OpeningState } from "@/utils";
 import { MOTION_MS, REDUCED_TEAR_MS, revealMs } from "./motion";
@@ -40,6 +41,9 @@ export interface PackOpeningProps {
 /** An open that has not answered by then fails, so the tear always ends. */
 const OPEN_TIMEOUT_MS = 10_000;
 
+/** The failure of an open that never answered: a coded problem, so `errorText` renders it in the interface language. */
+const OPEN_TIMEOUT: DeckProblem = { code: "pack_open_timeout", params: {} };
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** A pulled card as a table card: the catalogue's rule fields (as `cardOf` draws them), the pulled printing. */
@@ -49,25 +53,25 @@ function pullCard(catalog: Record<string, CardInfo>, pull: PackPull): Card {
 	return { ...cardOf(info), printing: pull.printing };
 }
 
-const HINTS: Partial<Record<OpeningState["step"], [string, string][]>> = {
+const hints = (t: TFunction): Partial<Record<OpeningState["step"], [string, string][]>> => ({
 	ready: [
-		["Enter", "xé gói"],
-		["Esc", "về shop"],
+		["Enter", t("shop.opening.hintTear")],
+		["Esc", t("shop.opening.hintBack")],
 	],
-	dealing: [["Enter", "bỏ qua"]],
+	dealing: [["Enter", t("shop.opening.hintSkip")]],
 	revealing: [
-		["←/→", "chọn lá"],
-		["Enter", "lật lá đang chọn"],
-		["Space", "lật lá tiếp"],
-		["A", "lật hết"],
+		["←/→", t("shop.opening.hintPick")],
+		["Enter", t("shop.opening.hintFlipCurrent")],
+		["Space", t("shop.opening.hintFlipNext")],
+		["A", t("shop.opening.hintFlipAll")],
 	],
 	overview: [
-		["←/→/↑/↓", "chọn lá"],
-		["Enter", "mở tiếp"],
-		["Esc", "về shop"],
+		["←/→/↑/↓", t("shop.opening.hintPick")],
+		["Enter", t("shop.opening.hintNext")],
+		["Esc", t("shop.opening.hintBack")],
 	],
-	error: [["Esc", "về shop"]],
-};
+	error: [["Esc", t("shop.opening.hintBack")]],
+});
 
 /**
  * One pack opening: zoom, tear (Enter, click or a drag), deal face down, flip one by one or all at
@@ -75,7 +79,7 @@ const HINTS: Partial<Record<OpeningState["step"], [string, string][]>> = {
  * in the order they came. `open` fires once on entering the tear, and once more per retry.
  */
 export function PackOpening({ pack, catalog, keywords, factions, tags, onBack, open = openPack, onOpened, initialState = INITIAL_OPENING, canOpenAgain = true }: PackOpeningProps) {
-	useTranslation();
+	const { t } = useTranslation();
 	const { reducedMotion } = useReducedMotion();
 	// Read by `send`, which key handlers may hold from an earlier render.
 	const canOpenAgainRef = useRef(canOpenAgain);
@@ -116,7 +120,7 @@ export function PackOpening({ pack, catalog, keywords, factions, tags, onBack, o
 				if (typeof answer.balance === "number") onOpened?.(answer.balance);
 				return pulls;
 			})(),
-			wait(OPEN_TIMEOUT_MS).then(() => Promise.reject(new Error("Máy chủ không trả lời, hãy thử lại"))),
+			wait(OPEN_TIMEOUT_MS).then(() => Promise.reject(OPEN_TIMEOUT)),
 		]);
 		// allSettled: a fast failure still waits for the tear, like a fast success.
 		Promise.allSettled([call, minimum]).then(([result]) => {
@@ -236,7 +240,7 @@ export function PackOpening({ pack, catalog, keywords, factions, tags, onBack, o
 	const detailCard = detailPull && pullCard(catalog, detailPull);
 
 	return (
-		<Flex as="main" aria-label="Mở gói" data-step={step} minH="100dvh" direction="column" align="center" gap="6" px="4" py="8" color="panel.fg" overflow="hidden">
+		<Flex as="main" aria-label={t("shop.opening.ariaLabel")} data-step={step} minH="100dvh" direction="column" align="center" gap="6" px="4" py="8" color="panel.fg" overflow="hidden">
 			<Heading as="h1" size="xl" fontWeight="800">
 				{pack.name}
 			</Heading>
@@ -255,14 +259,14 @@ export function PackOpening({ pack, catalog, keywords, factions, tags, onBack, o
 			)}
 			{step === "tearing" && (
 				<Text role="status" color="panel.muted">
-					Đang xé gói…
+					{t("shop.opening.tearing")}
 				</Text>
 			)}
 
 			{step === "error" && (
 				<Box role="alert" px="4" py="3" rounded="md" borderWidth="1px" borderColor="stat.atk" bg="blackAlpha.400" maxW="md">
 					<Text fontSize="sm" color="stat.atk" fontWeight="600">
-						Không mở được gói
+						{t("shop.opening.failed")}
 					</Text>
 					<Text fontSize="sm">{errorText(state.error)}</Text>
 				</Box>
@@ -272,7 +276,7 @@ export function PackOpening({ pack, catalog, keywords, factions, tags, onBack, o
 				<Flex gap="8" align="start" justify="center" wrap="wrap" w="full">
 					<Box
 						role="group"
-						aria-label="Các lá trong gói"
+						aria-label={t("shop.opening.cardsAria")}
 						data-layout={step === "overview" ? "grid" : "row"}
 						display={step === "overview" ? "grid" : "flex"}
 						gridTemplateColumns={`repeat(${Math.min(count, OVERVIEW_COLUMNS)}, auto)`}
@@ -320,36 +324,36 @@ export function PackOpening({ pack, catalog, keywords, factions, tags, onBack, o
 			<HStack data-native-keys gap="3" wrap="wrap" justify="center">
 				{step === "revealing" && (
 					<Button variant="outline" onClick={() => send({ type: "flipAll" })}>
-						Lật hết
+						{t("shop.opening.flipAll")}
 					</Button>
 				)}
 				{step === "overview" && (
 					<>
 						<Button bg="cursor.ring" color="cursor.ink" fontWeight="700" _hover={{ bg: "cursor.ring" }} disabled={!canOpenAgain} onClick={() => send({ type: "next" })}>
-							Mở tiếp
+							{t("shop.opening.next")}
 						</Button>
 						{!canOpenAgain && (
 							<Text fontSize="sm" color="panel.muted">
-								Không đủ vàng để mở tiếp
+								{t("shop.opening.cannotNext")}
 							</Text>
 						)}
 					</>
 				)}
 				{step === "error" && (
 					<Button ref={retryRef} onClick={() => send({ type: "retry" })}>
-						Thử lại
+						{t("common.retry")}
 					</Button>
 				)}
 				{(step === "ready" || step === "overview" || step === "error") && (
 					<Button variant="outline" onClick={onBack}>
-						Về shop
+						{t("shop.opening.backToShop")}
 					</Button>
 				)}
 			</HStack>
 
 			<Stack gap="1" align="center">
 				<Text fontSize="xs" color="panel.muted">
-					{(HINTS[step] ?? []).map(([key, what], index) => (
+					{(hints(t)[step] ?? []).map(([key, what], index) => (
 						<span key={key}>
 							{index > 0 && " · "}
 							<Kbd size="sm">{key}</Kbd> {what}
@@ -358,7 +362,7 @@ export function PackOpening({ pack, catalog, keywords, factions, tags, onBack, o
 				</Text>
 				{step === "ready" && (
 					<Text fontSize="xs" color="panel.muted">
-						Hoặc kéo ngang qua gói để xé
+						{t("shop.opening.dragHint")}
 					</Text>
 				)}
 			</Stack>
