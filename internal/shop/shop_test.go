@@ -91,12 +91,29 @@ func TestLoadBasBooster(t *testing.T) {
 	if len(packs) != 2 {
 		t.Fatalf("want 2 packs, got %d", len(packs))
 	}
-	// MYT's pack is on the shelf but not for sale yet (CRD-006).
-	if m := packs[1]; m.ID != "myt_booster" || m.Series != "MYT" || m.SeriesName != "Miền Cổ Tích" ||
-		!m.ComingSoon || m.Price != 100 || m.Size != 5 {
+	// MYT's pack is for sale (CRD-014) with the same size, tables, printing and price as BAS.
+	m := packs[1]
+	if m.ID != "myt_booster" || m.Name != "Gói Miền Cổ Tích" || m.Series != "MYT" || m.SeriesName != "Miền Cổ Tích" ||
+		m.ComingSoon || m.Image != "pack_myt_booster.webp" || m.Price != 100 || m.Size != 5 {
 		t.Fatalf("myt pack = %+v", m)
 	}
 	p := packs[0]
+	if !reflect.DeepEqual(m.Slots, p.Slots) || !reflect.DeepEqual(m.Printing, p.Printing) {
+		t.Fatalf("myt tables = %+v %+v, want the BAS tables %+v %+v", m.Slots, m.Printing, p.Slots, p.Printing)
+	}
+	mytListed := 0
+	for _, list := range c.Cards("myt_booster") {
+		mytListed += len(list)
+	}
+	myt := 0
+	for _, cm := range meta {
+		if cm.Series.Code == "MYT" {
+			myt++
+		}
+	}
+	if mytListed != myt || myt == 0 {
+		t.Fatalf("myt pack lists %d cards, MYT has %d", mytListed, myt)
+	}
 	if p.ComingSoon {
 		t.Fatal("bas_booster must be on sale")
 	}
@@ -387,6 +404,53 @@ func TestPackNeverRollsToken(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// TestMythBoosterOpens: the shipped MYT pack opens, rolls only MYT cards (faction-less ones
+// included) and never a token.
+func TestMythBoosterOpens(t *testing.T) {
+	pool, meta, tokens, err := cards.LoadPool(filepath.Join("..", "..", "data", "cards"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	series, err := cards.LoadSeries(filepath.Join("..", "..", "data", "cards"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := LoadPacks(filepath.Join("..", "..", "data", "packs"), meta, series...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rng := rand.New(rand.NewPCG(5, 6))
+	factionless, rarities := 0, map[string]bool{}
+	for i := 0; i < 2000; i++ {
+		pulls, err := c.Open("myt_booster", rng)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(pulls) != 5 {
+			t.Fatalf("pulls = %d, want 5", len(pulls))
+		}
+		for _, pull := range pulls {
+			if _, isToken := tokens[pull.ID]; isToken {
+				t.Fatalf("myt pack rolled token %s", pull.ID)
+			}
+			m, ok := meta[pull.ID]
+			if !ok || m.Series.Code != "MYT" || m.Rarity != pull.Rarity {
+				t.Fatalf("pull %+v: meta %+v", pull, m)
+			}
+			if pool[pull.ID].Faction == "" {
+				factionless++
+			}
+			rarities[pull.Rarity] = true
+		}
+	}
+	if factionless == 0 {
+		t.Fatal("myt pack never rolled a faction-less card")
+	}
+	if len(rarities) != 4 {
+		t.Fatalf("rolled rarities %v, want all four", rarities)
 	}
 }
 

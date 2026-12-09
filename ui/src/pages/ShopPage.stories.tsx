@@ -238,7 +238,8 @@ export const NotEnoughGold: Story = {
 	},
 };
 
-const COMING_SOON = { ...PACK_BASE, id: "myt_booster", name: "Gói Miền Cổ Tích", series: { code: "MYT", name: "Miền Cổ Tích" }, image: undefined, price: 100, cards: {}, coming_soon: true };
+// A made-up future pack: no shipped pack is coming soon since the MYT pack went on sale (CRD-014).
+const COMING_SOON = { ...PACK_BASE, id: "next_booster", name: "Gói Mùa Sau", series: { code: "NXT", name: "Mùa Sau" }, image: undefined, price: 100, cards: {}, coming_soon: true };
 
 /**
  * A coming-soon pack (CRD-006): on the shelf with a "Sắp ra mắt" badge, its price shown, `Mở gói`
@@ -259,7 +260,7 @@ export const ComingSoon: Story = {
 		await expect(canvasElement.querySelector("[data-coming-soon]")).not.toBeNull();
 		await expect(canvas.getByLabelText("Giá: 100 vàng")).toBeInTheDocument();
 		await userEvent.keyboard("{Enter}");
-		await expect(canvas.queryByText("opening myt_booster")).toBeNull();
+		await expect(canvas.queryByText("opening next_booster")).toBeNull();
 		await userEvent.keyboard("i");
 		const dialog = await screen.findByRole("dialog");
 		await userEvent.click(within(dialog).getByRole("tab", { name: /Lá trong gói/ }));
