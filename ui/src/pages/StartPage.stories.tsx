@@ -3,7 +3,7 @@ import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { DeckOption } from "@/components/duel";
 import { ApiError, type CreateMatchRequest } from "@/apis";
 import { StartPage } from "@/pages";
-import { CATALOG } from "@/fixtures";
+import { CATALOG, uiLangStory } from "@/fixtures";
 
 const DECKS: DeckOption[] = [
 	{ key: "aggro", name: "Aggro" },
@@ -182,5 +182,36 @@ export const MyDecks: Story = {
 		await waitFor(() => expect(args.api?.createMatch).toHaveBeenCalledWith({ human_deck: "my:7", agent_deck: "control", force: false }));
 		await userEvent.click(canvas.getByRole("button", { name: "Bộ deck" }));
 		await expect(args.onDecks).toHaveBeenCalledTimes(1);
+	},
+};
+
+/** The menu and the unfinished-match question in English. */
+export const English: Story = {
+	beforeEach: uiLangStory("en"),
+	args: {
+		username: "vu",
+		onShop: fn(),
+		onCards: fn(),
+		onDecks: fn(),
+		onSettings: fn(),
+		onLogout: fn(),
+		api: {
+			getDecks: () => Promise.resolve(DECKS),
+			createMatch: fn(async (request: CreateMatchRequest) => (request.force ? { id: "m2" } : { conflict: new ApiError("Một ván khác đang chạy", 409, "match_running") })),
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const body = within(document.body);
+		await canvas.findByRole("radio", { name: "Aggro", checked: true });
+		for (const name of ["Shop", "Card Catalog", "Decks", "Settings", "How to Play", "Log out"]) {
+			await expect(canvas.getByRole("button", { name })).toBeVisible();
+		}
+		await userEvent.click(canvas.getByRole("button", { name: /Start a match/ }));
+		const dialog = await body.findByRole("alertdialog");
+		await expect(dialog).toHaveTextContent("The previous match is not finished");
+		await expect(dialog).toHaveTextContent("A match is already running. Stop the old match and agent, and start a new match?");
+		await waitFor(() => expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeVisible());
+		await waitFor(() => expect(within(dialog).getByRole("button", { name: "Stop and start a new match" })).toBeVisible());
 	},
 };

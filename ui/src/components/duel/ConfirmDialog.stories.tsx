@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ConfirmDialog } from "@/components/duel";
+import { uiLangStory } from "@/fixtures";
 
 const meta = {
 	title: "Duel/ConfirmDialog",
@@ -50,5 +51,16 @@ export const EscCancels: Story = {
 		await userEvent.keyboard("{Escape}");
 		await expect(args.onCancel).toHaveBeenCalledOnce();
 		await expect(args.onConfirm).not.toHaveBeenCalled();
+	},
+};
+
+/** Without explicit labels the buttons are the English defaults. */
+export const English: Story = {
+	beforeEach: uiLangStory("en"),
+	args: { title: "Unfinished match", body: "Drop it and start a new match?", confirmLabel: undefined },
+	play: async () => {
+		const dialog = await within(document.body).findByRole("alertdialog", { name: "Unfinished match" });
+		await waitFor(() => expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeVisible());
+		await waitFor(() => expect(within(dialog).getByRole("button", { name: "OK" })).toBeVisible());
 	},
 };

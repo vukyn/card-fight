@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Box, Button, chakra, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 
 /** One entry of GET /api/decks: `key` is what POST /api/matches takes, `name` is shown. */
@@ -55,6 +56,7 @@ export interface StartScreenProps {
 
 /** The deck picker shown before a match: your deck (shipped, then your own), Claude's deck (shipped only), then start. */
 export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy = false, onPick, onStart, onFocusChange, onShop, onCards, onDecks, onSettings, onHelp, username, onLogout }: StartScreenProps) {
+	const { t } = useTranslation();
 	// Claude plays shipped decks only: an account deck is offered for your seat alone.
 	const seatDecks: Record<DeckSeat, DeckOption[]> = { human: decks, agent: decks.filter((deck) => !deck.mine) };
 	const rootRef = useRef<HTMLDivElement>(null);
@@ -93,7 +95,7 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 	return (
 		<Flex
 			as="main"
-			aria-label="Chọn deck"
+			aria-label={t("start.ariaLabel")}
 			minH="100dvh"
 			align="center"
 			justify="center"
@@ -118,7 +120,7 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 						Card Fight
 					</Heading>
 					<Text fontSize="sm" color="panel.muted">
-						Đấu bài 1 chọi 1 với Claude
+						{t("start.subtitle")}
 					</Text>
 				</Stack>
 
@@ -131,7 +133,7 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 						)}
 						{onLogout && (
 							<Button size="xs" variant="outline" color="panel.fg" onClick={onLogout}>
-								Đăng xuất
+								{t("start.logout")}
 							</Button>
 						)}
 					</HStack>
@@ -139,7 +141,7 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 
 				<DeckPicker
 					seat="human"
-					label="Deck của bạn"
+					label={t("start.yourDeck")}
 					decks={seatDecks.human}
 					value={humanDeck}
 					focused={focused === "human"}
@@ -149,7 +151,7 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 				/>
 				<DeckPicker
 					seat="agent"
-					label="Deck của Claude"
+					label={t("start.claudeDeck")}
 					decks={seatDecks.agent}
 					value={agentDeck}
 					focused={focused === "agent"}
@@ -183,7 +185,7 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 						boxShadow: "0 0 18px {colors.cursor.ring}",
 					})}
 				>
-					Bắt đầu đấu với Claude
+					{t("start.startButton")}
 				</Button>
 
 				{(onShop || onCards || onDecks || onSettings || onHelp) && (
@@ -191,27 +193,27 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 					<HStack gap="3" flexWrap="wrap">
 						{onHelp && (
 							<Button flex="1 1 6rem" variant="outline" onClick={onHelp} color="panel.fg">
-								Cách chơi
+								{t("start.howTo")}
 							</Button>
 						)}
 						{onShop && (
 							<Button flex="1 1 6rem" variant="outline" onClick={onShop} color="panel.fg">
-								Cửa hàng
+								{t("start.shop")}
 							</Button>
 						)}
 						{onDecks && (
 							<Button flex="1 1 6rem" variant="outline" onClick={onDecks} color="panel.fg">
-								Bộ deck
+								{t("start.decks")}
 							</Button>
 						)}
 						{onCards && (
 							<Button flex="1 1 6rem" variant="outline" onClick={onCards} color="panel.fg">
-								Tra cứu bài
+								{t("start.catalog")}
 							</Button>
 						)}
 						{onSettings && (
 							<Button flex="1 1 6rem" variant="outline" onClick={onSettings} color="panel.fg">
-								Cài đặt
+								{t("start.settings")}
 							</Button>
 						)}
 					</HStack>
@@ -220,7 +222,7 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 				{error && (
 					<Box role="alert" px="3" py="2" rounded="md" borderWidth="1px" borderColor="stat.atk" bg="blackAlpha.400">
 						<Text fontSize="sm" color="stat.atk" fontWeight="600">
-							Không bắt đầu được ván
+							{t("start.failed")}
 						</Text>
 						<Text fontSize="sm" color="panel.fg">
 							{error}
@@ -229,7 +231,7 @@ export function StartScreen({ decks, humanDeck, agentDeck, focused, error, busy 
 				)}
 
 				<Text fontSize="xs" color="panel.muted" textAlign="center">
-					<Kbd size="sm">↑↓</Kbd> chọn ô · <Kbd size="sm">←→</Kbd> đổi deck · <Kbd size="sm">Enter</Kbd> bắt đầu
+					<Kbd size="sm">↑↓</Kbd> {t("start.keySelect")} · <Kbd size="sm">←→</Kbd> {t("start.keyDeck")} · <Kbd size="sm">Enter</Kbd> {t("start.keyStart")}
 				</Text>
 			</Stack>
 		</Flex>
@@ -252,6 +254,7 @@ interface DeckPickerProps {
  * A radio group with a roving tab stop: only the chosen chip is in the tab order.
  */
 function DeckPicker({ seat, label, decks, value, focused, onPick, onKeyDown, onFocus }: DeckPickerProps) {
+	const { t } = useTranslation();
 	return (
 		<Stack gap="2" data-focused={focused || undefined} data-control={seat}>
 			<Text fontSize="sm" fontWeight="600" color={focused ? "cursor.ring" : "panel.fg"}>
@@ -304,7 +307,7 @@ function DeckPicker({ seat, label, decks, value, focused, onPick, onKeyDown, onF
 							{deck.name}
 							{deck.mine && (
 								<Box as="span" data-mine ms="1.5" px="1" fontSize="2xs" fontWeight="600" rounded="sm" borderWidth="1px" borderColor="currentColor" opacity={0.85}>
-									của tôi
+									{t("start.mine")}
 								</Box>
 							)}
 						</chakra.button>

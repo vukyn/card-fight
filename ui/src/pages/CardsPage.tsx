@@ -40,7 +40,7 @@ type Load = { state: "loading" } | { state: "error"; error: unknown } | { state:
 
 /** The card catalogue: every card (tokens too) as a filterable grid; the highlighted card opens in a detail panel. */
 export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
-	useTranslation();
+	const { t } = useTranslation();
 	const [load, setLoad] = useState<Load>({ state: "loading" });
 	const [attempt, setAttempt] = useState(0);
 	const [rawKeywords, setKeywords] = useState<Keyword[]>();
@@ -214,26 +214,26 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 	}, [cursorId]);
 
 	return (
-		<Flex as="main" aria-label="Tra cứu bài" minH="100dvh" justify="center" px="4" py="8" color="panel.fg">
+		<Flex as="main" aria-label={t("catalog.title")} minH="100dvh" justify="center" px="4" py="8" color="panel.fg">
 			<Stack gap="5" w="full" maxW="8xl">
 				<HStack justify="space-between" data-native-keys>
 					<Heading as="h1" size="2xl" fontWeight="800">
-						Tra cứu bài
+						{t("catalog.title")}
 					</Heading>
 					<Button variant="outline" onClick={onBack}>
-						Về màn hình chính
+						{t("catalog.back")}
 					</Button>
 				</HStack>
 
 				{load.state === "loading" && (
 					<Text role="status" color="panel.muted">
-						Đang tải danh sách bài…
+						{t("catalog.loading")}
 					</Text>
 				)}
 				{load.state === "error" && (
 					<Box role="alert" px="3" py="2" rounded="md" borderWidth="1px" borderColor="stat.atk" bg="blackAlpha.400">
 						<Text fontSize="sm" color="stat.atk" fontWeight="600">
-							Không tải được danh sách bài
+							{t("catalog.loadFailed")}
 						</Text>
 						<Text fontSize="sm" mb="2">
 							{errorText(load.error)}
@@ -245,7 +245,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 								setAttempt((count) => count + 1);
 							}}
 						>
-							Thử lại
+							{t("catalog.retry")}
 						</Button>
 					</Box>
 				)}
@@ -253,7 +253,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 				{load.state === "ready" && (
 					// Three columns: search and filters, the grid, the detail of the highlighted card.
 					<Flex gap="6" align="start">
-						<Box as="section" aria-label="Tìm và lọc" w="56" flexShrink={0} position="sticky" top="4">
+						<Box as="section" aria-label={t("catalog.filterRegion")} w="56" flexShrink={0} position="sticky" top="4">
 							<CatalogFilters filter={filter} onChange={changeFilter} total={all.length} shown={visible.length} searchRef={searchRef} collectionFailed={collectionFailed} factions={factions} series={catalogSeries(all)} />
 						</Box>
 						<Box flex="1" minW="0">
@@ -270,13 +270,13 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 						{/* 28rem: room for two detail cards (w 52) side by side. */}
 						<Box w="28rem" flexShrink={0} position="sticky" top="4">
 							{selected ? (
-								<Box as="aside" aria-label="Chi tiết lá bài">
+								<Box as="aside" aria-label={t("catalog.detailRegion")}>
 									<CatalogDetail card={selected} keywords={keywords} factions={factions} tags={tags} owned={owned} onOpenScript={openScript} onOpenPrompt={openPrompt} />
 								</Box>
 							) : (
 								<Flex align="center" justify="center" minH="40" px="4" textAlign="center" borderWidth="1px" borderStyle="dashed" borderColor="whiteAlpha.300" rounded="md">
 									<Text fontSize="sm" color="panel.muted">
-										Chọn một lá (Enter hoặc click) để xem chi tiết
+										{t("catalog.pickPrompt")}
 									</Text>
 								</Flex>
 							)}
@@ -295,7 +295,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 				/>
 
 				<Text fontSize="xs" color="panel.muted">
-					<Kbd size="sm">/</Kbd> tìm · <Kbd size="sm">←↑↓→</Kbd> di chuyển · <Kbd size="sm">Enter</Kbd> chi tiết · <Kbd size="sm">S</Kbd> script · <Kbd size="sm">P</Kbd> prompt · <Kbd size="sm">Esc</Kbd> quay lại
+					<Kbd size="sm">/</Kbd> {t("catalog.keySearch")} · <Kbd size="sm">←↑↓→</Kbd> {t("catalog.keyMove")} · <Kbd size="sm">Enter</Kbd> {t("catalog.keyDetail")} · <Kbd size="sm">S</Kbd> {t("catalog.keyScript")} · <Kbd size="sm">P</Kbd> {t("catalog.keyPrompt")} · <Kbd size="sm">Esc</Kbd> {t("catalog.keyBack")}
 				</Text>
 			</Stack>
 		</Flex>

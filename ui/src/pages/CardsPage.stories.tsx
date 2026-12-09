@@ -4,6 +4,7 @@ import type { CardInfo } from "@/types";
 import { CATALOG, CATALOG_VI } from "@/fixtures/cards";
 import { FACTIONS } from "@/fixtures/factions";
 import { KEYWORDS } from "@/fixtures/keywords";
+import { uiLangStory } from "@/fixtures";
 import { updateSettings } from "@/hooks";
 import { CardsPage } from "@/pages";
 
@@ -368,5 +369,22 @@ export const VietnameseNames: Story = {
 		const detail = await canvas.findByRole("complementary", { name: "Chi tiết lá bài" });
 		await expect(detail).toHaveTextContent("Sói Con");
 		await expect(detail.querySelector("[data-name-vi]")).toBeNull();
+	},
+};
+
+/** Filters, options and a card's type name in English; a live switch to Vietnamese re-renders them without a reload. */
+export const English: Story = {
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await waitFor(() => expect(tiles(canvasElement).length).toBeGreaterThan(5));
+		await expect(canvas.getByRole("heading", { name: "Card Catalog" })).toBeVisible();
+		for (const label of ["Rarity", "Faction", "Art", "Effect", "Token", "Owned"]) await expect(canvas.getByRole("combobox", { name: label })).toBeVisible();
+		await expect(within(canvas.getByRole("combobox", { name: "Rarity" })).getByRole("option", { name: "Rare" })).toBeInTheDocument();
+		const sword = canvasElement.querySelector<HTMLElement>("[data-catalog-tile='iron_sword']")!;
+		await expect(within(sword).getByLabelText(/Equip Spell/)).toBeInTheDocument();
+		updateSettings({ uiLang: "vi" });
+		await waitFor(() => expect(within(sword).getByLabelText(/Lá Phép Trang bị/)).toBeInTheDocument());
+		await expect(canvas.getByLabelText("Độ hiếm")).toBeVisible();
 	},
 };

@@ -1,5 +1,6 @@
 import { memo, useCallback, useLayoutEffect, useRef } from "react";
 import { chakra, Flex, SimpleGrid, Text } from "@chakra-ui/react";
+import { useTranslation } from "react-i18next";
 import type { CardInfo } from "@/types";
 import { CardFace } from "@/components/card";
 import { collectorCode, missingArt, missingEffect, ownedTotal, type OwnedCounts } from "@/utils";
@@ -41,6 +42,7 @@ interface CatalogTileProps {
  * tile it leaves and the tile it reaches, not the whole grid.
  */
 const CatalogTile = memo(function CatalogTile({ info, index, selected, count, onPick }: CatalogTileProps) {
+	const { t } = useTranslation();
 	const first = info.printings[0];
 	return (
 		<chakra.button
@@ -60,12 +62,12 @@ const CatalogTile = memo(function CatalogTile({ info, index, selected, count, on
 		>
 			<CardFace card={cardOf(info)} image={first?.image} focusY={first?.focus_y} style={first?.style ?? "normal"} rarity={info.rarity} size="hand" />
 			<Text fontSize="xs" color="panel.fg" fontWeight="600">
-				{info.token || !info.series || info.no === undefined ? "Token" : collectorCode({ series: info.series, no: info.no })}
+				{info.token || !info.series || info.no === undefined ? t("catalog.detail.token") : collectorCode({ series: info.series, no: info.no })}
 			</Text>
 			<Flex gap="1" minH="5" wrap="nowrap">
 				{count > 0 && <Chip>{`×${count}`}</Chip>}
-				{missingArt(info) && <Chip>thiếu art</Chip>}
-				{missingEffect(info) && <Chip>thiếu eff</Chip>}
+				{missingArt(info) && <Chip>{t("catalog.grid.missingArt")}</Chip>}
+				{missingEffect(info) && <Chip>{t("catalog.grid.missingEffect")}</Chip>}
 			</Flex>
 		</chakra.button>
 	);
@@ -80,11 +82,12 @@ export function CatalogGrid({ cards, cursor, onPick, owned, columns = CATALOG_CO
 	});
 	const pick = useCallback((index: number) => pickRef.current(index), []);
 
+	const { t } = useTranslation();
 	if (cards.length === 0) {
 		return (
 			<Flex align="center" justify="center" minH="40" textAlign="center">
 				<Text fontSize="sm" color="panel.muted">
-					Không có lá nào khớp
+					{t("catalog.grid.noMatch")}
 				</Text>
 			</Flex>
 		);

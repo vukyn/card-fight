@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { StartScreen, type DeckOption } from "@/components/duel";
+import { uiLangStory } from "@/fixtures";
 
 /** Decks as GET /api/decks returns them (data/decks/*.yaml), sorted by key. */
 const DECKS: DeckOption[] = [
@@ -51,5 +52,33 @@ export const StartError: Story = {
 	args: { focused: "start", error: "Một ván khác đang chạy. Dừng ván đó trước khi tạo ván mới." },
 	play: async ({ canvasElement }) => {
 		await expect(within(canvasElement).getByRole("alert")).toHaveTextContent("Một ván khác đang chạy");
+	},
+};
+
+/** Every label, the keyboard hint and the `mine` badge in English. */
+export const English: Story = {
+	beforeEach: uiLangStory("en"),
+	args: {
+		decks: [...DECKS, { key: "my:7", name: "Mono Goblin", mine: true }],
+		humanDeck: "aggro",
+		agentDeck: "balanced",
+		focused: "human",
+		username: "vu",
+		onLogout: () => {},
+		onShop: () => {},
+		onCards: () => {},
+		onDecks: () => {},
+		onSettings: () => {},
+		onHelp: () => {},
+		error: "Server error",
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Your deck")).toBeVisible();
+		await expect(canvas.getByText("Claude's deck")).toBeVisible();
+		await expect(canvas.getByRole("button", { name: "Start a match against Claude" })).toBeVisible();
+		await expect(canvas.getByText("The match could not start")).toBeVisible();
+		await expect(canvasElement.querySelector("[data-mine]")).toHaveTextContent("mine");
+		await expect(canvas.getByText(/select row/)).toBeVisible();
 	},
 };

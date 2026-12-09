@@ -42,7 +42,7 @@ const REAL_API: StartPageApi = { getDecks, createMatch, getCards, getKeywords };
 
 /** Deck choice and match creation; a 409 asks before stopping the unfinished match. */
 export function StartPage({ force = false, onStarted, onShop, onCards, onDecks, onSettings, username, onLogout, api = REAL_API }: StartPageProps) {
-	useTranslation();
+	const { t } = useTranslation();
 	const [decks, setDecks] = useState<DeckOption[]>([]);
 	const [picked, setPicked] = useState<Record<DeckSeat, string>>({ human: "", agent: "" });
 	const [focused, setFocused] = useState<StartFocus>("human");
@@ -128,9 +128,9 @@ export function StartPage({ force = false, onStarted, onShop, onCards, onDecks, 
 			<HowToPlayDialog open={help} onClose={() => setHelp(false)} catalog={catalog} keywords={keywords} />
 			<ConfirmDialog
 				open={conflict !== undefined}
-				title="Ván trước chưa xong"
-				body={`${conflict ? errorText(conflict) : ""}. Dừng ván/agent cũ và tạo ván mới? Xác nhận sẽ dừng agent và review đang chạy — bài học của ván trước sẽ không được lưu.`}
-				confirmLabel="Dừng và tạo ván mới"
+				title={t("start.conflictTitle")}
+				body={t("start.conflictBody", { reason: conflict ? errorText(conflict) : "" })}
+				confirmLabel={t("start.conflictConfirm")}
 				onConfirm={() => {
 					setConflict(undefined);
 					void start(true);

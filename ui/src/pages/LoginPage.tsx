@@ -22,14 +22,11 @@ const REAL_API: LoginPageApi = { login, register };
 
 type Mode = "login" | "register";
 
-const TABS: { mode: Mode; label: string }[] = [
-	{ mode: "login", label: "Đăng nhập" },
-	{ mode: "register", label: "Đăng ký" },
-];
+const TABS: Mode[] = ["login", "register"];
 
 /** One form with a login / register switch; the server's messages are shown as they come. */
 export function LoginPage({ onDone, api = REAL_API }: LoginPageProps) {
-	useTranslation();
+	const { t } = useTranslation();
 	const [mode, setMode] = useState<Mode>("login");
 	const [username, setUsername] = useState("");
 	const [password, setPassword] = useState("");
@@ -53,7 +50,7 @@ export function LoginPage({ onDone, api = REAL_API }: LoginPageProps) {
 	return (
 		<Flex
 			as="main"
-			aria-label="Đăng nhập"
+			aria-label={t("auth.ariaLabel")}
 			minH="100dvh"
 			align="center"
 			justify="center"
@@ -79,37 +76,37 @@ export function LoginPage({ onDone, api = REAL_API }: LoginPageProps) {
 						Card Fight
 					</Heading>
 					<Text fontSize="sm" color="panel.muted">
-						Đăng nhập để chơi và giữ bộ sưu tập của bạn
+						{t("auth.subtitle")}
 					</Text>
 				</Stack>
 
 				<HStack role="tablist" gap="2">
-					{TABS.map((tab) => (
+					{TABS.map((tabMode) => (
 						<Button
-							key={tab.mode}
+							key={tabMode}
 							type="button"
 							role="tab"
-							aria-selected={mode === tab.mode}
+							aria-selected={mode === tabMode}
 							flex="1"
-							variant={mode === tab.mode ? "solid" : "outline"}
-							color={mode === tab.mode ? "cursor.ink" : "panel.fg"}
-							bg={mode === tab.mode ? "cursor.ring" : undefined}
+							variant={mode === tabMode ? "solid" : "outline"}
+							color={mode === tabMode ? "cursor.ink" : "panel.fg"}
+							bg={mode === tabMode ? "cursor.ring" : undefined}
 							onClick={() => {
-								setMode(tab.mode);
+								setMode(tabMode);
 								setError(undefined);
 							}}
 						>
-							{tab.label}
+							{t(`auth.${tabMode}`)}
 						</Button>
 					))}
 				</HStack>
 
 				<Field.Root required>
-					<Field.Label>Tên đăng nhập</Field.Label>
+					<Field.Label>{t("auth.username")}</Field.Label>
 					<Input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} />
 				</Field.Root>
 				<Field.Root required>
-					<Field.Label>Mật khẩu</Field.Label>
+					<Field.Label>{t("auth.password")}</Field.Label>
 					<Input
 						type="password"
 						value={password}
@@ -127,7 +124,7 @@ export function LoginPage({ onDone, api = REAL_API }: LoginPageProps) {
 				)}
 
 				<Button type="submit" size="lg" disabled={busy} bg="cursor.ring" color="cursor.ink" fontWeight="700" _hover={{ bg: "cursor.ring" }}>
-					{mode === "login" ? "Đăng nhập" : "Tạo tài khoản"}
+					{mode === "login" ? t("auth.login") : t("auth.createAccount")}
 				</Button>
 			</Stack>
 		</Flex>

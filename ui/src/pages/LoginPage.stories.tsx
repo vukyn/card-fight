@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ApiError } from "@/apis";
+import { uiLangStory } from "@/fixtures";
 import { setUiLanguage } from "@/i18n";
 import { LoginPage } from "@/pages";
 
@@ -97,5 +98,19 @@ export const ErrorFollowsUiLanguage: Story = {
 		await expect(await canvas.findByRole("alert")).toHaveTextContent("Sai tên đăng nhập hoặc mật khẩu");
 		setUiLanguage("en");
 		await waitFor(() => expect(canvas.getByRole("alert")).toHaveTextContent("Wrong username or password"));
+	},
+};
+
+/** The whole page in English; a refused login shows the English text of the server's error code. */
+export const English: Story = {
+	beforeEach: uiLangStory("en"),
+	args: { api: { ...api, login: fn(async () => Promise.reject(new ApiError("Sai tên đăng nhập hoặc mật khẩu", 401, "bad_credentials"))) } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("tab", { name: "Log in" })).toBeVisible();
+		await expect(canvas.getByRole("tab", { name: "Register" })).toBeVisible();
+		await userEvent.type(canvas.getByLabelText("Username"), "vu");
+		await userEvent.type(canvas.getByLabelText("Password"), "nope{Enter}");
+		await expect(await canvas.findByRole("alert")).toHaveTextContent("Wrong username or password");
 	},
 };

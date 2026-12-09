@@ -38,15 +38,16 @@ function Pick({ label, value, options, onPick, disabled }: { label: string; valu
 	);
 }
 
-const TRI = (yes: string, no: string): [string, string][] => [
-	["all", "Tất cả"],
+const TRI = (all: string, yes: string, no: string): [string, string][] => [
+	["all", all],
 	["yes", yes],
 	["no", no],
 ];
 
 /** Search plus rarity / series / faction / art / effect / token filters and the `N / M lá` count, stacked in one column. */
 export function CatalogFilters({ filter, onChange, total, shown, searchRef, collectionFailed = false, factions, series }: CatalogFiltersProps) {
-	useTranslation();
+	const { t } = useTranslation();
+	const all = t("catalog.filters.all");
 	const set = (patch: Partial<CatalogFilter>) => onChange({ ...filter, ...patch });
 	return (
 		<Stack gap="4">
@@ -54,49 +55,49 @@ export function CatalogFilters({ filter, onChange, total, shown, searchRef, coll
 				ref={searchRef}
 				type="search"
 				size="sm"
-				placeholder="Tìm tên hoặc id  (/)"
-				aria-label="Tìm lá bài"
+				placeholder={t("catalog.filters.searchPlaceholder")}
+				aria-label={t("catalog.filters.searchAria")}
 				value={filter.query}
 				onChange={(event) => set({ query: event.target.value })}
 			/>
 			<Pick
-				label="Độ hiếm"
+				label={t("catalog.filters.rarity")}
 				value={filter.rarity}
-				options={[["all", "Tất cả"], ...RARITIES.map((rarity): [string, string] => [rarity, rarityLabel(rarity)])]}
+				options={[["all", all], ...RARITIES.map((rarity): [string, string] => [rarity, rarityLabel(rarity)])]}
 				onPick={(value) => set({ rarity: value as Rarity | "all" })}
 			/>
 			<Pick
-				label="Series"
+				label={t("catalog.filters.series")}
 				value={filter.series}
-				options={[["all", "Tất cả"], ...(series ?? []).map((entry): [string, string] => [entry.code, `${entry.code} · ${entry.name}`])]}
+				options={[["all", all], ...(series ?? []).map((entry): [string, string] => [entry.code, `${entry.code} · ${entry.name}`])]}
 				onPick={(value) => set({ series: value })}
 			/>
 			<Pick
-				label="Phe"
+				label={t("catalog.filters.faction")}
 				value={filter.faction}
-				options={[["all", "Tất cả"], ...(factions ?? []).map((faction): [string, string] => [faction.id, faction.label]), [FACTIONLESS, "Không phe (đánh thuê)"]]}
+				options={[["all", all], ...(factions ?? []).map((faction): [string, string] => [faction.id, faction.label]), [FACTIONLESS, t("catalog.filters.factionless")]]}
 				onPick={(value) => set({ faction: value })}
 			/>
-			<Pick label="Art" value={filter.art} options={TRI("Có art", "Thiếu art")} onPick={(value) => set({ art: value as Tri })} />
-			<Pick label="Hiệu ứng" value={filter.effect} options={TRI("Có hiệu ứng", "Thiếu hiệu ứng")} onPick={(value) => set({ effect: value as Tri })} />
+			<Pick label={t("catalog.filters.art")} value={filter.art} options={TRI(all, t("catalog.filters.hasArt"), t("catalog.filters.noArt"))} onPick={(value) => set({ art: value as Tri })} />
+			<Pick label={t("catalog.filters.effect")} value={filter.effect} options={TRI(all, t("catalog.filters.hasEffect"), t("catalog.filters.noEffect"))} onPick={(value) => set({ effect: value as Tri })} />
 			<Pick
-				label="Token"
+				label={t("catalog.filters.token")}
 				value={filter.token}
 				options={[
-					["hide", "Ẩn token"],
-					["only", "Chỉ token"],
-					["all", "Tất cả"],
+					["hide", t("catalog.filters.hideTokens")],
+					["only", t("catalog.filters.onlyTokens")],
+					["all", all],
 				]}
 				onPick={(value) => set({ token: value as CatalogFilter["token"] })}
 			/>
-			<Pick label="Sở hữu" value={filter.owned} options={TRI("Đã có", "Chưa có")} disabled={collectionFailed} onPick={(value) => set({ owned: value as Tri })} />
+			<Pick label={t("catalog.filters.owned")} value={filter.owned} options={TRI(all, t("catalog.filters.ownedYes"), t("catalog.filters.ownedNo"))} disabled={collectionFailed} onPick={(value) => set({ owned: value as Tri })} />
 			{collectionFailed && (
 				<Text role="status" fontSize="xs" color="stat.atk">
-					Không tải được bộ sưu tập
+					{t("catalog.filters.collectionFailed")}
 				</Text>
 			)}
 			<Text fontSize="sm" color="panel.muted">
-				{shown} / {total} lá
+				{shown} / {total} {t("cards.unit")}
 			</Text>
 		</Stack>
 	);
