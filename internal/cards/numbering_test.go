@@ -33,6 +33,7 @@ func TestCatalogNumbering(t *testing.T) {
 		"book_of_life_and_death": {"MYT", 70},
 		"sun_wukong":             {"MYT", 38},
 		"bottomless_well":        {"MYT", 117},
+		"barren_waste":           {"MYT", 118},
 		"goblin_shaman":          {"BAS", 25},
 		"knight_chaplain":        {"BAS", 53},
 		"out_of_the_wolfs_belly": {"MYT", 92},

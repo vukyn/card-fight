@@ -2433,6 +2433,23 @@ cards:
         image: bottomless_well.webp
       - style: foil
         image: bottomless_well.webp
+  # EFX-083: the board lock of CRD-028. The side with more monsters cannot attack; equal counts at a
+  # turn end destroy it. Art 2026-12-09.
+  - id: barren_waste
+    no: 118
+    name: Barren Waste
+    name_vi: Đồng Hoang
+    type: spell
+    spell: environment
+    rarity: rare
+    environment: {lock: larger_side}
+    text: "Quái của bên có nhiều quái hơn không được tấn công. Cuối lượt: nếu hai bên có số quái bằng nhau, phá lá này."
+    text_en: "Monsters of the side with more monsters cannot attack. At the end of each turn, if both sides have the same number of monsters, destroy this card."
+    printings:
+      - style: normal
+        image: barren_waste.webp
+      - style: foil
+        image: barren_waste.webp
 tokens:
   # Lạc Hồng tokens (CRD-010): Bọc Trăm Trứng comes from Âu Cơ and hatches into Con Lạc Việt
   # at its owner's second turn start (EFX-057), Ngọc Trai from Mị Châu; art 2026-11-30, records in data/cards/art/.
