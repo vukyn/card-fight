@@ -98,7 +98,7 @@ function Segmented({ label, hint, value, items, onValue }: { label: string; hint
 }
 
 /** One panel's show/hide switch; the whole row is its label, so a click anywhere on it toggles. */
-function PanelSwitch({ label, hint, checked, disabled, onChecked }: { label: string; hint: string; checked: boolean; disabled?: boolean; onChecked?(checked: boolean): void }) {
+function PanelSwitch({ id, label, hint, checked, disabled, onChecked }: { id: string; label: string; hint: string; checked: boolean; disabled?: boolean; onChecked?(checked: boolean): void }) {
 	return (
 		<Switch.Root
 			checked={checked}
@@ -109,7 +109,7 @@ function PanelSwitch({ label, hint, checked, disabled, onChecked }: { label: str
 			justifyContent="space-between"
 			alignItems="center"
 			gap="4"
-			data-panel-switch={label}
+			data-panel-switch={id}
 		>
 			<Switch.HiddenInput />
 			<Switch.Label flex="1" minW="0" fontWeight="normal" lineHeight="normal">
@@ -185,9 +185,9 @@ export function SettingsForm({ settings, onChange, persisted = true, catalog, ke
 			<Separator borderColor="table.zoneLine" />
 
 			<Group title={t("settings.panels.title")} hint={t("settings.panels.hint")}>
-				<PanelSwitch label={t("settings.panels.details")} hint={t("settings.panels.detailsHint")} checked disabled />
+				<PanelSwitch id="details" label={t("settings.panels.details")} hint={t("settings.panels.detailsHint")} checked disabled />
 				{PANEL_IDS.map((id) => (
-					<PanelSwitch key={id} label={t(`settings.panels.${id}`)} hint={t(`settings.panels.${id}Hint`)} checked={settings.panels[id]} onChecked={(checked) => onChange({ panels: { ...settings.panels, [id]: checked } })} />
+					<PanelSwitch key={id} id={id} label={t(`settings.panels.${id}`)} hint={t(`settings.panels.${id}Hint`)} checked={settings.panels[id]} onChecked={(checked) => onChange({ panels: { ...settings.panels, [id]: checked } })} />
 				))}
 			</Group>
 

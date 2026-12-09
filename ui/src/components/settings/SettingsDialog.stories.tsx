@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
-import { SCENARIOS, SETTINGS_CATALOG, SETTINGS_KEYWORDS } from "@/fixtures";
+import { SCENARIOS, SETTINGS_CATALOG, SETTINGS_KEYWORDS, uiLangStory } from "@/fixtures";
 import { DuelTable } from "@/components/duel";
 import { SettingsDialog, type SettingsDialogProps } from "@/components/settings";
 import { DEFAULT_SETTINGS, mergeSettings, type Settings } from "@/utils";
@@ -119,5 +119,16 @@ export const LaptopHeight: Story = {
 	play: async () => {
 		const dialog = await screen.findByRole("dialog", { name: "Cài đặt" });
 		await waitFor(() => expect(dialog.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight));
+	},
+};
+
+/** The dialog in English: title and footer follow `uiLang`. */
+export const English: Story = {
+	args: { settings: { ...DEFAULT_SETTINGS, uiLang: "en" } },
+	beforeEach: uiLangStory("en"),
+	play: async () => {
+		const dialog = await screen.findByRole("dialog", { name: "Settings" });
+		await expect(within(dialog).getByText("Changes apply at once")).toBeInTheDocument();
+		await expect(within(dialog).getByText("close", { exact: false })).toBeInTheDocument();
 	},
 };

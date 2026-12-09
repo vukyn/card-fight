@@ -21,6 +21,8 @@ void i18n.use(initReactI18next).init({
 	interpolation: { escapeValue: false },
 });
 
+if (typeof document !== "undefined") document.documentElement.lang = i18n.language;
+
 /** Switches the interface language and the `<html lang>` of the page. */
 export function setUiLanguage(lang: Lang): void {
 	void i18n.changeLanguage(lang);

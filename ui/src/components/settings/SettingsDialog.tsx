@@ -41,7 +41,7 @@ export function SettingsDialog({ open, onClose, finalFocusEl, ...form }: Setting
 						<Dialog.Header>
 							<Dialog.Title display="flex" alignItems="center" gap="2">
 								<Box as={LuSettings} aria-hidden />
-								Cài đặt
+								{t("settings.title")}
 							</Dialog.Title>
 						</Dialog.Header>
 						<Dialog.Body ref={bodyRef}>
@@ -49,7 +49,7 @@ export function SettingsDialog({ open, onClose, finalFocusEl, ...form }: Setting
 						</Dialog.Body>
 						<Dialog.Footer justifyContent="space-between">
 							<Text fontSize="xs" color="panel.muted">
-								Thay đổi áp dụng ngay
+								{t("settings.appliedAtOnce")}
 							</Text>
 							<Text fontSize="xs" color="panel.muted">
 								<Kbd size="sm">Esc</Kbd> {t("settings.escClose")}

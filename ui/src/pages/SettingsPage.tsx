@@ -16,7 +16,7 @@ export interface SettingsPageApi {
 }
 
 export interface SettingsPageProps {
-	/** Back to the start screen (`Về màn hình chính`, or `Esc`). */
+	/** Back to the start screen (the back button, or `Esc`). */
 	onBack: () => void;
 	/** Swapped for a fake in stories. Read once per load, so an inline object does not refetch. */
 	api?: SettingsPageApi;
