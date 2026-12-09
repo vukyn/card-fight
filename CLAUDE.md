@@ -290,3 +290,4 @@ for files, `state/cardfight.db` included (chmod after open in `store.Open`).
 - The human seat has a 45 s timer on every open decision (`DecisionTimeout`, `internal/match`): it plays `skip`, or the
   first option when there is none (`timeoutAnswer`). The agent seat is timed only with `-agent-turn-timeout`.
 - Card YAML scripts and images are opened through `os.Root` with bare file names only.
+- UI text lives in `ui/src/i18n` (`vi.ts` source, `en.ts` twin, `resources.test.ts` guard); server error bodies carry `code` (`internal/server/errors.go`).

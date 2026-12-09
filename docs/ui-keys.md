@@ -115,3 +115,12 @@ The UI never evaluates rules: it only offers `legal` actions. Rules text lives i
 - `+` and Enter are disabled at the copy limit or the owned count (`ui/src/utils/deckRules.ts`). It mirrors the server's rule order only for that and the live message: the copy limit is each card's `limit` from `GET /api/cards` (`catalogLimit`), else 3. The server stays the authority; its 400 shows on save.
 - `Lưu` is enabled only when the deck is legal and the name is 1–40 characters.
 - **Drafts:** unsaved changes live in `localStorage` under `cf:deck-draft:<username>:<id|new>` (every access in try/catch), restored on open with a notice and `Bỏ bản nháp`, cleared on save, on a confirmed leave, and when that deck is deleted.
+
+## UI language
+
+- **`uiLang`** (`vi` | `en`, default `vi`) is the interface language, separate from `cardNameLang` and `cardTextLang`: an English UI can show Vietnamese cards and the other way round. It lives in `cardfight.settings` (version 2), first row of the settings page and the in-match dialog (`S`).
+- **Layout:** `ui/src/i18n/index.ts` (i18next setup), `vi.ts` (source), `en.ts` (typed twin), `resources.test.ts` (parity guard). A new string adds a `vi` and an `en` key in the same change; `vi` text stays what the UI said before.
+- **Errors:** server bodies are `{error, code, params?}`. The UI keeps the object and translates at render with `errorText`; an unknown code falls back to `error`. Client-only codes: `pack_empty`, `pack_malformed`, `pack_open_timeout`.
+- **Stories:** call `uiLangStory("en")` (`ui/src/fixtures/uiLang.ts`) for an English story; it restores the default after.
+- **`name_en`:** packs and shipped decks carry `name_en` beside `name`; `localName(item, lang)` (`ui/src/utils/localize.ts`) picks it when `uiLang` is `en`. Account decks have one name.
+- **Still Vietnamese:** the duel table, game log, rules lines and decision dialog titles (`WEB-026`, PR 2), HowToPlay (`WEB-032`), and the pack series name.
