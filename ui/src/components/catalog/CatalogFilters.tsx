@@ -10,11 +10,11 @@ export interface CatalogFiltersProps {
 	total: number;
 	shown: number;
 	searchRef: RefObject<HTMLInputElement | null>;
-	/** True when the collection did not load: the `Sở hữu` filter is disabled and a note says why. */
+	/** True when the collection did not load: the Owned filter is disabled and a note says why. */
 	collectionFailed?: boolean;
-	/** Factions (Phe) from the API, in order; absent or empty (not loaded): the `Phe` select still offers `Tất cả`. */
+	/** Factions from the API, in order; absent or empty (not loaded): the Faction select still offers "All". */
 	factions?: Faction[];
-	/** The series of the listed cards, by code (`catalogSeries`); the `Series` select offers `Tất cả` plus each. */
+	/** The series of the listed cards, by code (`catalogSeries`); the Series select offers "All" plus each. */
 	series?: { code: string; name: string }[];
 }
 

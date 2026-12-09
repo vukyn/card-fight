@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -172,5 +171,3 @@ func TestNoBareErrorBodies(t *testing.T) {
 		}
 	}
 }
-
-var _ = httptest.NewServer

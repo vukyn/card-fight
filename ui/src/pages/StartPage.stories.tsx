@@ -215,3 +215,23 @@ export const English: Story = {
 		await waitFor(() => expect(within(dialog).getByRole("button", { name: "Stop and start a new match" })).toBeVisible());
 	},
 };
+
+/** A refused account-deck start names the card, never its id (the catalogue loads for the error). */
+export const DeckRefusedNamesCard: Story = {
+	args: {
+		api: {
+			...api,
+			getCards: () => Promise.resolve(CATALOG),
+			createMatch: fn(async () => {
+				throw new ApiError("Squire bị cấm", 400, "deck_banned", { card: "squire" });
+			}),
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await canvas.findByRole("radio", { name: "Aggro", checked: true });
+		await userEvent.click(canvas.getByRole("button", { name: /Bắt đầu/ }));
+		await waitFor(() => expect(canvas.getByText(/bị cấm/)).toHaveTextContent("Squire bị cấm"));
+		await expect(canvas.queryByText(/squire bị cấm/)).toBeNull();
+	},
+};

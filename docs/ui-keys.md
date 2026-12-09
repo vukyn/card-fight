@@ -120,7 +120,7 @@ The UI never evaluates rules: it only offers `legal` actions. Rules text lives i
 
 - **`uiLang`** (`vi` | `en`, default `vi`) is the interface language, separate from `cardNameLang` and `cardTextLang`: an English UI can show Vietnamese cards and the other way round. It lives in `cardfight.settings` (version 2), first row of the settings page and the in-match dialog (`S`).
 - **Layout:** `ui/src/i18n/index.ts` (i18next setup), `vi.ts` (source), `en.ts` (typed twin), `resources.test.ts` (parity guard). A new string adds a `vi` and an `en` key in the same change; `vi` text stays what the UI said before.
-- **Errors:** server bodies are `{error, code, params?}`. The UI keeps the object and translates at render with `errorText`; an unknown code falls back to `error`. Client-only codes: `pack_empty`, `pack_malformed`, `pack_open_timeout`.
+- **Errors:** server bodies are `{error, code, params?}`. The UI keeps the object and translates at render with `errorText`; an unknown code falls back to `error`. Five codes are client-only (no server twin): `pack_empty`, `pack_malformed`, `pack_open_timeout`, `deck_full` (the live deck check) and `unknown` (a `DeckProblem` with no text).
 - **Stories:** call `uiLangStory("en")` (`ui/src/fixtures/uiLang.ts`) for an English story; it restores the default after.
 - **`name_en`:** packs and shipped decks carry `name_en` beside `name`; `localName(item, lang)` (`ui/src/utils/localize.ts`) picks it when `uiLang` is `en`. Account decks have one name.
 - **Still Vietnamese:** the duel table, game log, rules lines and decision dialog titles (`WEB-026`, PR 2), HowToPlay (`WEB-032`), and the pack series name.

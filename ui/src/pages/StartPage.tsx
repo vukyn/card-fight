@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ConfirmDialog, StartScreen, type DeckOption, type DeckSeat, type StartFocus } from "@/components/duel";
 import { HowToPlayDialog } from "@/components/help";
 import { createMatch, getCards, getDecks, getKeywords, type ApiError, type CreateMatchRequest } from "@/apis";
+import { useLocale } from "@/hooks";
 import { errorText } from "@/i18n/errors";
 import type { CardInfo, Keyword } from "@/types";
 
@@ -38,6 +39,8 @@ export interface StartPageProps {
 	api?: StartPageApi;
 }
 
+const NO_CARDS: Record<string, CardInfo> = {};
+
 const REAL_API: StartPageApi = { getDecks, createMatch, getCards, getKeywords };
 
 /** Deck choice and match creation; a 409 asks before stopping the unfinished match. */
@@ -70,16 +73,16 @@ export function StartPage({ force = false, onStarted, onShop, onCards, onDecks, 
 		};
 	}, [api]);
 
-	// The catalogue only lends art to the guide, so it is fetched the first time the guide opens
-	// and a failure leaves the cards art-less.
+	// The catalogue lends art to the guide and names the cards in a refused start, so it is fetched the
+	// first time either needs it; a failure leaves the cards art-less and an error naming the card id.
 	useEffect(() => {
-		if (!help || catalog || !api.getCards) return;
+		if (!(help || error !== undefined || conflict) || catalog || !api.getCards) return;
 		let alive = true;
 		api.getCards().then((cards) => alive && setCatalog(cards), () => undefined);
 		return () => {
 			alive = false;
 		};
-	}, [help, catalog, api]);
+	}, [help, error, conflict, catalog, api]);
 
 	useEffect(() => {
 		if (!help || keywords || !api.getKeywords) return;
@@ -105,6 +108,10 @@ export function StartPage({ force = false, onStarted, onShop, onCards, onDecks, 
 		}
 	};
 
+	// Cards in an error are named in the card-name language setting, like the deck pages.
+	const { cards: shownCards } = useLocale(catalog ?? NO_CARDS);
+	const nameOf = (id: string) => (shownCards[id] && !shownCards[id].token ? shownCards[id].name : id);
+
 	return (
 		<>
 			<StartScreen
@@ -112,7 +119,7 @@ export function StartPage({ force = false, onStarted, onShop, onCards, onDecks, 
 				humanDeck={picked.human}
 				agentDeck={picked.agent}
 				focused={focused}
-				error={error === undefined ? undefined : errorText(error)}
+				error={error === undefined ? undefined : errorText(error, nameOf)}
 				busy={busy}
 				onPick={(seat, key) => setPicked((previous) => ({ ...previous, [seat]: key }))}
 				onFocusChange={setFocused}
@@ -129,7 +136,7 @@ export function StartPage({ force = false, onStarted, onShop, onCards, onDecks, 
 			<ConfirmDialog
 				open={conflict !== undefined}
 				title={t("start.conflictTitle")}
-				body={t("start.conflictBody", { reason: conflict ? errorText(conflict) : "" })}
+				body={t("start.conflictBody", { reason: conflict ? errorText(conflict, nameOf) : "" })}
 				confirmLabel={t("start.conflictConfirm")}
 				onConfirm={() => {
 					setConflict(undefined);

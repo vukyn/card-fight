@@ -44,12 +44,6 @@ export async function requestJson<T = unknown>(url: string, init?: RequestInit):
 	return { status: response.status, ok: response.ok, data: data as T };
 }
 
-/** Message for a failed response: the server's `{error}` body, else the status. */
-export function errorMessage(response: JsonResponse<unknown>): string {
-	const body = response.data as { error?: unknown } | null;
-	return typeof body?.error === "string" && body.error ? body.error : `Error ${response.status}`;
-}
-
 /** The ApiError of a failed response: the server's `{error, code, params}` body, else the status. */
 export function apiError(response: JsonResponse<unknown>): ApiError {
 	return errorFrom(response.status, response.data);
