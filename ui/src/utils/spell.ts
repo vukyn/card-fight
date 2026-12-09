@@ -18,14 +18,17 @@ export const SPELL_KIND_LABEL: Record<SpellKind, string> = {
 
 /**
  * Name of the continuous spell that locks `locked`'s attacks (RUL-015, EFX-046): the first one on
- * `other`'s Phép/Bẫy row with `lock_opponent_attacks`. Undefined while `locked.attacks_locked` is not set
+ * `other`'s Phép/Bẫy row with `lock_opponent_attacks`, else an environment with `lock: "larger_side"` (EFX-083) on either side. Undefined while `locked.attacks_locked` is not set
  * (the server decides; this only names the card). With no such card found (a server bug), a name that
  * reads right on either side: the locking card is the opponent's on your side and yours on Claude's.
  */
 export function sideLockName(locked: SideView, other: SideView): string | undefined {
 	if (!locked.attacks_locked) return undefined;
 	const slot = other.spells.find((zone) => zone?.card.spell === "continuous" && zone.card.continuous?.lock_opponent_attacks);
-	return slot?.card.name ?? "lá Liên tục";
+	if (slot) return slot.card.name;
+	// EFX-083: an environment with lock "larger_side" may sit on either side's zone.
+	const environment = [other.env, locked.env].find((card) => card?.environment?.lock === "larger_side");
+	return environment?.name ?? "lá Liên tục";
 }
 
 /**

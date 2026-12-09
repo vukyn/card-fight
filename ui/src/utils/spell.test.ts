@@ -54,6 +54,23 @@ describe("spell", () => {
 			expect(sideLockName(side({ attacks_locked: true }), other)).toBe("Forest Labyrinth");
 		});
 
+		it("names an environment with lock larger_side, read from either side's env (EFX-083)", () => {
+			const barren: Card = { id: "barren_waste", name: "Barren Waste", atk: 0, def: 0, type: "spell", spell: "environment", environment: { atk: 0, lock: "larger_side" } };
+			expect(sideLockName(side({ attacks_locked: true }), side({ env: barren }))).toBe("Barren Waste");
+			expect(sideLockName(side({ attacks_locked: true, env: barren }), side())).toBe("Barren Waste");
+		});
+
+		it("the continuous spell wins when both exist (EFX-083)", () => {
+			const barren: Card = { id: "barren_waste", name: "Barren Waste", atk: 0, def: 0, type: "spell", spell: "environment", environment: { atk: 0, lock: "larger_side" } };
+			const other = side({ env: barren, spells: [{ card: labyrinth, equip_to: -1, turns_left: 2 }, null, null] });
+			expect(sideLockName(side({ attacks_locked: true }), other)).toBe("Forest Labyrinth");
+		});
+
+		it("an environment lock names nothing without attacks_locked (EFX-083)", () => {
+			const barren: Card = { id: "barren_waste", name: "Barren Waste", atk: 0, def: 0, type: "spell", spell: "environment", environment: { atk: 0, lock: "larger_side" } };
+			expect(sideLockName(side(), side({ env: barren }))).toBeUndefined();
+		});
+
 		it("is undefined while the side is not locked", () => {
 			const other = side({ spells: [{ card: labyrinth, equip_to: -1, turns_left: 2 }, null, null] });
 			expect(sideLockName(side(), other)).toBeUndefined();

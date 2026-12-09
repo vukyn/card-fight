@@ -206,6 +206,8 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 			// A continuous spell leaving at its owner's End phase (RUL-015): its lifetime ran out, or its upkeep was not paid.
 			if (e.detail === "expired") return line(name, plain(" hết hạn"));
 			if (e.detail === "upkeep") return line(name, plain(" bị phá: không đủ HP trả phí duy trì"));
+			// An environment that locks the larger side destroyed itself at a turn end with equal monster counts (EFX-083).
+			if (e.detail === "even") return line(name, plain(" bị phá: số quái hai bên bằng nhau"));
 			// The material of a merged unit going to the graveyard with its top (RUL-022).
 			if (e.detail === "material") return line(plain("Nguyên liệu "), name, plain(e.card?.token ? " biến mất" : " cùng bị tiêu diệt"));
 			// A spell leaving its zone carries the zone; a token leaves no card behind.

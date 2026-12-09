@@ -124,9 +124,9 @@ Scales of Fate / Cán Cân Định Mệnh shipped 2026-12-07 as MYT 112 (`EFX-08
 
 | lá | loại · độ hiếm | hiệu ứng | cần |
 |---|---|---|---|
-| Barren Waste / Đồng Hoang | môi trường · rare | Không aura. Quái của bên có nhiều quái hơn không được tấn công. Cuối lượt: nếu hai bên có số quái bằng nhau, phá lá này. | `EFX-083` |
+| Barren Waste / Đồng Hoang | môi trường · rare | Không aura. Quái của bên có nhiều quái hơn không được tấn công. Cuối lượt: nếu hai bên có số quái bằng nhau, phá lá này. | ✓ shipped (MYT 118) |
 
-2 cards left · rare 1, epic 1 · spell 1, environment 1 · Royal Edict and Silencing Seal shipped as MYT 102, 103 (`EFX-080`: effects **and** keywords off; Royal Edict's drawback is battle damage only; Silencing Seal is card data, `cast_hp: 4`).
+1 card · rare · environment · ✓ today: all shipped · Royal Edict and Silencing Seal shipped as MYT 102, 103 (`EFX-080`: effects **and** keywords off; Royal Edict's drawback is battle damage only; Silencing Seal is card data, `cast_hp: 4`).
 
 - **Owner decisions** (2026-12-05): all six approved; "vô hiệu hiệu ứng" also turns off the keywords (Khiêu khích, Bay, Bất tử and the rest), not only the effect lines; the numbers (draw at most 2, 4 HP, 3 turns) stand, to be balanced later if needed.
 - **Owner decisions** (2026-12-07, `EFX-080`): a negated monster gives no aura at all (its own or to others) but keeps its printed ATK/DEF and what other sources give it; its leave effects (Bị phá, Xuống mộ, Rời sân) still run; Royal Edict covers the opponent's monsters arriving later that turn too; its "không nhận sát thương" means battle damage only (effect damage still hits).

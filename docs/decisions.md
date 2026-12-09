@@ -184,6 +184,26 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 2. Lễ phong tước (`EFX-042` shipped; Shipped 2026-11-27, no 43), Khiên hiệp sĩ (`EFX-047` shipped; no 34, 2026-11-27), `RUL-016` (Thống Lĩnh Hiệp sĩ).
 3. Lời thách đấu needs redirecting an attack on top of the shipped trap machinery (`RUL-012`).
 
+## `EFX-083`
+
+**An attack lock that reads the board: environment `lock: larger_side` (Barren Waste).** Raised 2026-12-05 out of `CRD-028` for Barren Waste / Đồng Hoang; designed and approved 2026-12-09 (six owner decisions, approach A), closed the same day. Spec `docs/superpowers/specs/2026-12-09-barren-waste-design.md`, plan `docs/superpowers/plans/2026-12-09-barren-waste.md`.
+
+- **What was there:** the only side attack lock was Forest Labyrinth's (`RUL-015`, `lock_opponent_attacks`): fixed, on the opponent, while a continuous spell stands. A lock that depends on the board had no home.
+- **Owner decisions (2026-12-09):** approach A, card data and not a script (engine design rule: the same rule with another number is data; B, a Lua `turn_end` hook for environments with a scripted lock, and C, a continuous spell, rejected); the key is `environment: {lock: larger_side}`, the only value, any other is a load error; the lock binds the environment's owner too (symmetric); the count is every unit in a field slot, tokens included, whatever its stance, and the engine has no face-down monsters; at every turn end of either player, the turn it was played included, equal counts (0-0 too) destroy every lock environment, the current player's first; Barren Waste is a faction-less rare environment, MYT 118, in no shipped deck.
+- **Controller's ruling (turn-end placement):** a new `envLockCheck` step in the End phase, after the continuous upkeep and its checkpoint and before `waterRecede`. Reason: every Cuối lượt link and the decisions they opened have resolved by then, so the counts are the board the turn really ends on; the upkeep cannot change a count and nothing after it (water, discard) touches the field. It is a rule check, not a chain link: no window, no effect event, `opp_effect` traps cannot answer it.
+- **The card:** Barren Waste, `data/cards/myt.yaml` no 118, `environment: {lock: larger_side}`, no effects, no script, art `barren_waste.webp`.
+- **Event:** `destroy`, zone `env`, detail `"even"`; the UI reads "<lá> bị phá: số quái hai bên bằng nhau". `SideView.attacks_locked` follows with no code change; `sideLockName` names the continuous spell first, else a lock environment on either side.
+- **Moved:** `docs/mechanics.md` (side lock second source, End-phase order, environment data), `docs/HowToPlay.md` + `HowToPlayDialog`, the agent prompt tip, `docs/card-design.md` register, `docs/factions/shared.md`, the agent-text golden (owner approved).
+- **Guards:** `internal/engine/env_lock_test.go`, `internal/cards/env_lock_test.go`, `internal/effects/barren_waste_test.go`, `ui/src/utils/spell.test.ts`, `ui/src/utils/describeEvent.test.ts`.
+
+## `CRD-028`
+
+**The faction-less (mercenary) pool grew by 30 cards; closed 2026-12-09 with Barren Waste.** Raised 2026-12-05 by the owner ("dựa trên ý tưởng của yugioh tạo ra các lá bài mới") after asking which cards the Yu-Gi-Oh meta splashes into every deck.
+
+- **Shipped (30 cards):** MYT 92-116 and BAS 71-74, each recorded under its own code: `CRD-029`, `EFX-075`..`EFX-082`, `EFX-084`..`EFX-091`, `RUL-030`..`RUL-032`, and **Barren Waste (MYT 118, `EFX-083`) last**. The Gust upgrade and burn group closed with Nightmare Room (`EFX-089`), the faction-lock and deck-out group with Bottomless Well (`EFX-086`). The card list is `docs/factions/shared.md`, the mechanics the register in `docs/card-design.md`.
+- **Roles that got cards:** hand traps came with `RUL-030`; the rest of the entry's table (board breaker, draw, side floodgate) is covered by the register in `docs/card-design.md`.
+- **Not pursued (owner's choice, 2026-12-09):** the "protect / bait the answer" role (Called by the Grave, Crossout Designator, Triple Tactics Talent: answer an answer) and any other role of the table with no card. Nothing is designed for them; a new idea gets its own code.
+
 ## `CRD-039`
 
 **Eighty-One Tribulations reworked: a journey that moves every turn and pays along the way.** Raised 2026-12-09 by the owner when `CRD-035` cut it from both Tây Du decks ("ghi nhận lại để tối ưu chứ ko phải lá chết luôn của phe"); design approved the same day ("A, duyệt, nâng lua api"), closed the same day. Spec: `docs/superpowers/specs/2026-12-09-tribulations-rework-design.md`.
