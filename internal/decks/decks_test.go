@@ -314,6 +314,11 @@ func TestOwnership(t *testing.T) {
 	if msg := deckMsg(t, err); msg != "Card 0 (Foil): bạn chỉ có 0 bản" {
 		t.Fatalf("msg = %q", msg)
 	}
+	var de *cards.DeckError
+	if !errors.As(err, &de) || de.Code != "deck_not_owned" ||
+		!reflect.DeepEqual(de.Params, map[string]any{"card": "c00", "printing": "foil", "have": 0}) {
+		t.Fatalf("code/params = %+v", de)
+	}
 	f.own(t, alice, "c00", "foil", 1)
 	_, err = f.svc.Create(ctx, alice, "Foil", lines)
 	if msg := deckMsg(t, err); msg != "Card 0 (Foil): bạn chỉ có 1 bản" {

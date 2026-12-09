@@ -206,7 +206,7 @@ func (s *Server) spaHandler() http.Handler {
 		p := path.Clean(r.URL.Path)
 		for _, prefix := range []string{"/api/", "/ws/", "/mcp/", "/cards/"} {
 			if strings.HasPrefix(p+"/", prefix) {
-				writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
+				writeError(w, http.StatusNotFound, codeNotFound, "not found")
 				return
 			}
 		}
@@ -254,7 +254,7 @@ func (s *Server) handleDecks(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 	if mt, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || mt != "application/json" {
-		writeJSON(w, http.StatusUnsupportedMediaType, map[string]string{"error": "content-type must be application/json"})
+		writeError(w, http.StatusUnsupportedMediaType, codeBadContentType, "content-type must be application/json")
 		return
 	}
 	var req struct {
@@ -268,21 +268,21 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		var tooLarge *http.MaxBytesError
 		if errors.As(err, &tooLarge) {
-			writeJSON(w, http.StatusRequestEntityTooLarge, map[string]string{"error": "body too large"})
+			writeError(w, http.StatusRequestEntityTooLarge, codeBodyTooLarge, "body too large")
 			return
 		}
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad json"})
+		writeError(w, http.StatusBadRequest, codeBadJSON, "bad json")
 		return
 	}
 	// The agent seat plays shipped decks only: an account deck key is unknown there.
 	ad, ok := s.decks[req.AgentDeck]
 	if !ok || strings.HasPrefix(req.AgentDeck, myDeckPrefix) {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "unknown deck"})
+		writeError(w, http.StatusBadRequest, codeUnknownDeck, "unknown deck")
 		return
 	}
-	hd, code, msg := s.resolveHumanDeck(r.Context(), req.HumanDeck)
-	if code != 0 {
-		writeJSON(w, code, map[string]string{"error": msg})
+	hd, status, refusal := s.resolveHumanDeck(r.Context(), req.HumanDeck)
+	if status != 0 {
+		writeErrorParams(w, status, refusal.Code, refusal.Error, refusal.Params)
 		return
 	}
 	s.createMu.Lock()
@@ -306,7 +306,7 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	g, err := engine.New(s.cfg.Ruleset, [2][]engine.Card{hd.Cards, ad.Cards}, s.cfg.Seed(), opts...)
 	if err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		writeError(w, http.StatusBadRequest, codeMatchStartFailed, err.Error())
 		return
 	}
 	base := time.Now().Format("20060102-150405")
@@ -318,7 +318,7 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	m, err := match.New(id, g, humanSeat, filepath.Join(s.cfg.RunsDir, id))
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeError(w, http.StatusInternalServerError, codeMatchStartFailed, err.Error())
 		return
 	}
 	m.SetNamesVI(s.namesVI())
@@ -327,7 +327,7 @@ func (s *Server) handleCreate(w http.ResponseWriter, r *http.Request) {
 	m.SetLessonScopes(match.LessonScopes{AsDeck: req.AgentDeck, VsFaction: match.MainFaction(hd.Cards), VsDeck: req.HumanDeck})
 	if err := s.launcher.Start(m); err != nil {
 		m.Close()
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "start agent: " + err.Error()})
+		writeError(w, http.StatusInternalServerError, codeAgentStartFailed, "start agent: "+err.Error())
 		return
 	}
 	if s.cfg.Chat != nil {
@@ -360,10 +360,10 @@ func (s *Server) takeForced(w http.ResponseWriter, force bool) *match.Match {
 	busy := s.launcher.Busy(old)
 	switch {
 	case !v.Over && !force:
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "a match is already running"})
+		writeError(w, http.StatusConflict, codeMatchRunning, "a match is already running")
 		return nil
 	case v.Over && busy && !force:
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "review đang chạy"})
+		writeError(w, http.StatusConflict, codeReviewRunning, "review đang chạy")
 		return nil
 	case !v.Over || busy: // forced
 		if s.cfg.Chat != nil {

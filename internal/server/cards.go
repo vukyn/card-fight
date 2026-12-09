@@ -209,7 +209,7 @@ func (s *Server) handleCardArt(w http.ResponseWriter, r *http.Request) {
 }
 
 func sourceNotFound(w http.ResponseWriter) {
-	writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
+	writeError(w, http.StatusNotFound, codeNotFound, "not found")
 }
 
 // serveDataText writes one regular file of at most maxSourceBytes from dir as

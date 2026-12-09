@@ -222,8 +222,12 @@ func (s *Service) checkOwned(ctx context.Context, userID int64, lines []Line) er
 	}
 	for _, l := range lines {
 		if have := owned[[2]string{l.CardID, l.Printing}]; l.Count > have {
-			return &cards.DeckError{Msg: fmt.Sprintf("%s (%s): bạn chỉ có %d bản",
-				s.pool[l.CardID].Name, cards.PrintingLabel(l.Printing), have)}
+			return &cards.DeckError{
+				Msg: fmt.Sprintf("%s (%s): bạn chỉ có %d bản",
+					s.pool[l.CardID].Name, cards.PrintingLabel(l.Printing), have),
+				Code:   "deck_not_owned",
+				Params: map[string]any{"card": l.CardID, "printing": l.Printing, "have": have},
+			}
 		}
 	}
 	return nil
