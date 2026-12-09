@@ -74,7 +74,7 @@ export function RevealCard({ pull, card, art, index, total, flipped, phase, curs
 							{...motion(reducedMotion, "cardFlip", MOTION_MS.flip, { delay: flipDelay + beat })}
 						>
 							<Box css={{ backfaceVisibility: "hidden" }}>
-								<CardFace card={card} image={art.image} eager focusY={art.focusY} style={art.style} rarity={pull.rarity} size="hand" />
+								<CardFace card={card} image={art.image} eager fullArt focusY={art.focusY} style={art.style} rarity={pull.rarity} size="hand" />
 							</Box>
 							<Box position="absolute" inset="0" transform="rotateY(180deg)" css={{ backfaceVisibility: "hidden" }}>
 								<CardBack size="hand" />

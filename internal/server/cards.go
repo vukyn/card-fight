@@ -128,7 +128,23 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 // bare file name, and the file is opened through os.Root, which refuses any
 // path (including symlinks) that would leave the directory.
 func (s *Server) handleCardImage(w http.ResponseWriter, r *http.Request) {
+	s.serveImage(w, r, r.PathValue("file"), "")
+}
+
+// handleCardThumb serves one thumbnail from ImagesDir/thumbs under the same rules.
+// Thumbnails are always WebP; a missing one is a 404 and the UI falls back to the full art.
+func (s *Server) handleCardThumb(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("file")
+	if !strings.EqualFold(filepath.Ext(name), ".webp") {
+		http.NotFound(w, r)
+		return
+	}
+	s.serveImage(w, r, name, cards.ThumbsDir)
+}
+
+// serveImage serves name from ImagesDir, or from its subdirectory sub when sub is set.
+// The subdirectory is opened through the images root, so it cannot lead outside it either.
+func (s *Server) serveImage(w http.ResponseWriter, r *http.Request, name, sub string) {
 	if s.cfg.ImagesDir == "" || !cards.ValidImageName(name) {
 		http.NotFound(w, r)
 		return
@@ -139,6 +155,15 @@ func (s *Server) handleCardImage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer root.Close()
+	if sub != "" {
+		subRoot, err := root.OpenRoot(sub)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		defer subRoot.Close()
+		root = subRoot
+	}
 	f, err := root.Open(name)
 	if err != nil {
 		http.NotFound(w, r)

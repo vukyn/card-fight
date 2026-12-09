@@ -6,7 +6,7 @@ Thư mục này lưu **cách mỗi ảnh lá bài được vẽ**: prompt, công
 - Ảnh bao gói trong shop cũng ghi ở đây, tên `pack_<pack_id>.md` (ví dụ `pack_bas_booster.md`), ảnh là `data/cards/images/pack_<pack_id>.webp`, khai báo bằng `image:` trong `data/packs/<pack_id>.yaml`.
 - Ảnh game đang dùng vẫn ở `data/cards/images/`, và được khai báo trong YAML của lá: `image:` dưới bản in trong `printings:`. Thư mục này **không** chứa file ảnh.
 - **Chỉ giữ prompt, không giữ ảnh cũ.** Khi vẽ lại một ảnh:
-  - ghi đè file trong `images/`;
+  - ghi đè file trong `images/`, rồi chạy `make thumbs`;
   - chuyển mục cũ trong file `.md` xuống phần "Đã thay", kèm lý do thay;
   - viết mục mới ở trên.
 
@@ -37,4 +37,5 @@ Thư mục này lưu **cách mỗi ảnh lá bài được vẽ**: prompt, công
        image: goblin_scout.webp
    ```
 3. Thêm hoặc cập nhật mục trong `data/cards/art/<card_id>.md`.
-4. Xem trước không cần vào game: story `Card / CardFace / Goblin Scout Art` trong Storybook (`make storybook`). Storybook đọc ảnh trực tiếp từ `data/cards/images/`.
+4. Chạy `make thumbs` (cần `cwebp` trong PATH) để tạo ảnh nhỏ `data/cards/images/thumbs/<tên>.webp` (rộng 256 px), rồi commit ảnh nhỏ cùng ảnh gốc. Lá trên bàn, trên tay và ô tra cứu dùng ảnh nhỏ; khung chi tiết dùng ảnh gốc. Khi vẽ lại hay xoá ảnh cũng chạy lại lệnh này: nó tạo lại ảnh nhỏ cũ hơn ảnh gốc và xoá ảnh nhỏ không còn ảnh gốc. `TestEveryArtHasThumb` báo lỗi khi thiếu hoặc thừa ảnh nhỏ.
+5. Xem trước không cần vào game: story `Card / CardFace / Goblin Scout Art` trong Storybook (`make storybook`). Storybook đọc ảnh trực tiếp từ `data/cards/images/`.

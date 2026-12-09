@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Box, Image } from "@chakra-ui/react";
+import { artCandidates } from "@/utils";
 
 export interface CardArtProps {
 	src?: string;
@@ -15,6 +16,11 @@ export interface CardArtProps {
 	 * viewport; a face that must show its art the moment it appears (a reveal, an animation) sets it.
 	 */
 	eager?: boolean;
+	/**
+	 * Show the small thumbnail of `src` (`/cards/img/thumbs/`, see `thumbUrl`) for a face too small to
+	 * need the full art; when the thumbnail fails to load, the full art is tried before the pattern.
+	 */
+	thumb?: boolean;
 }
 
 /**
@@ -32,16 +38,17 @@ const PATTERN: Record<CardArtProps["fit"], string> = {
 	tone: "radial-gradient({colors.manga.tone} 1.2px, transparent 1.6px)",
 };
 
-export function CardArt({ src, alt, fit, focusY, eager = false }: CardArtProps) {
-	// Remember WHICH src failed, so a new src gets its own attempt without an effect.
-	const [failedSrc, setFailedSrc] = useState<string>();
-	const showImage = Boolean(src) && src !== failedSrc;
+export function CardArt({ src, alt, fit, focusY, eager = false, thumb = false }: CardArtProps) {
+	// Remember WHICH urls failed, so a new src gets its own attempt without an effect.
+	const [failed, setFailed] = useState<string[]>([]);
+	const current = artCandidates(src, thumb).find((url) => !failed.includes(url));
+	const showImage = current !== undefined;
 
 	return (
 		<Box position="relative" w="100%" h="100%" overflow="hidden" bgImage={PATTERN[fit]} bgSize={fit === "tone" ? "6px 6px" : undefined} data-art={showImage ? "image" : "pattern"}>
 			{showImage && (
 				<Image
-					src={src}
+					src={current}
 					alt={alt}
 					loading={eager ? "eager" : "lazy"}
 					decoding="async"
@@ -51,7 +58,7 @@ export function CardArt({ src, alt, fit, focusY, eager = false }: CardArtProps) 
 					objectPosition={`50% ${focusY ?? DEFAULT_FOCUS_Y[fit]}%`}
 					data-focus-y={focusY ?? DEFAULT_FOCUS_Y[fit]}
 					draggable={false}
-					onError={() => setFailedSrc(src)}
+					onError={() => setFailed((list) => [...list, current])}
 				/>
 			)}
 		</Box>

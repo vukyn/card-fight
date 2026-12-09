@@ -24,3 +24,24 @@ export function cardArt(catalog: Record<string, CardInfo>, card: Card): CardArtR
 export function collectorCode(info: { series: { code: string }; no: number }): string {
 	return `${info.series.code}-${String(info.no).padStart(3, "0")}`;
 }
+
+const ART_PREFIX = "/cards/img/";
+
+/**
+ * The small thumbnail of a served art URL: `/cards/img/<stem>.<ext>` -> `/cards/img/thumbs/<stem>.webp`
+ * (`make thumbs`). Undefined for any other URL, so the caller keeps the full art.
+ */
+export function thumbUrl(src?: string): string | undefined {
+	if (!src?.startsWith(ART_PREFIX)) return undefined;
+	const name = src.slice(ART_PREFIX.length);
+	const dot = name.lastIndexOf(".");
+	if (name.includes("/") || dot <= 0) return undefined;
+	return `${ART_PREFIX}thumbs/${name.slice(0, dot)}.webp`;
+}
+
+/** The URLs a card's art tries in order: its thumbnail first when `thumb` is set and it has one, then the full art. */
+export function artCandidates(src: string | undefined, thumb: boolean): string[] {
+	if (!src) return [];
+	const small = thumb ? thumbUrl(src) : undefined;
+	return small ? [small, src] : [src];
+}

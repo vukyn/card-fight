@@ -1,6 +1,6 @@
 # Makefile for card-fight
 
-.PHONY: run faction-docs build-web build test web storybook build-storybook test-storybook test-web
+.PHONY: run faction-docs thumbs build-web build test web storybook build-storybook test-storybook test-web
 
 run:
 	go run ./cmd/arena
@@ -16,6 +16,12 @@ build-web:
 # (hand-written text outside the markers is kept). TestFactionDocsUpToDate fails when they drift.
 faction-docs:
 	go run ./cmd/factiondoc -data data -out docs/factions
+
+# Card art thumbnails: one small webp per art file in data/cards/images/thumbs (committed).
+# Builds missing or stale ones with cwebp (must be on PATH) and removes orphans; run after
+# adding or changing art. TestEveryArtHasThumb fails when a thumbnail is missing.
+thumbs:
+	go run ./cmd/thumbs -images data/cards/images
 
 build: build-web
 	go build -o bin/arena ./cmd/arena

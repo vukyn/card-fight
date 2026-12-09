@@ -63,7 +63,8 @@ type ChatService interface {
 
 type Config struct {
 	RunsDir string
-	// ImagesDir holds card art, served by /cards/img/{file}; empty disables the route's files.
+	// ImagesDir holds card art, served by /cards/img/{file}, and its thumbnails in ImagesDir/thumbs,
+	// served by /cards/img/thumbs/{file}; empty disables both routes' files.
 	ImagesDir string
 	// ArtDir holds the <card_id>.md art prompt records; /api/cards flags which exist. Empty disables.
 	ArtDir string
@@ -161,6 +162,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/cards/{id}/script", s.handleCardScript)
 	mux.HandleFunc("GET /api/cards/{id}/art", s.handleCardArt)
 	mux.HandleFunc("GET /cards/img/{file}", s.handleCardImage)
+	mux.HandleFunc("GET /cards/img/thumbs/{file}", s.handleCardThumb)
 	mux.HandleFunc("POST /api/matches", s.handleCreate)
 	mux.HandleFunc("GET /api/packs", s.handlePacks)
 	mux.HandleFunc("POST /api/packs/{id}/open", s.handleOpenPack)

@@ -186,7 +186,114 @@ func TestCardImageNameWithSpace(t *testing.T) {
 	}
 }
 
-// TestAPICardsText: a card's effect text is listed, and omitted when it has none.
+// The thumbnail route serves <ImagesDir>/thumbs/<name> under the same bare-name and
+// os.Root rules as the full art; a missing thumbnail is a 404 (the UI then loads the full art).
+func TestCardThumbRoute(t *testing.T) {
+	root := t.TempDir()
+	imagesDir := filepath.Join(root, "images")
+	thumbsDir := filepath.Join(imagesDir, "thumbs")
+	if err := os.MkdirAll(thumbsDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	full := []byte("RIFFfullwolf")
+	thumb := []byte("RIFFthumbwolf")
+	if err := os.WriteFile(filepath.Join(imagesDir, "wolf.webp"), full, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(thumbsDir, "wolf.webp"), thumb, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(imagesDir, "bear.webp"), full, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	secret := []byte("TOPSECRET")
+	if err := os.WriteFile(filepath.Join(root, "secret.webp"), secret, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(root, "secret.webp"), filepath.Join(thumbsDir, "link.webp")); err != nil {
+		t.Fatal(err)
+	}
+	ts := cardsServer(t, imagesDir, nil)
+
+	cases := []struct {
+		name, path string
+		want       int
+	}{
+		{"ok", "wolf.webp", 200},
+		{"no thumb", "bear.webp", 404},
+		{"encoded dotdot", "%2e%2e%2fwolf.webp", 404},
+		{"encoded dotdot out of images", "%2e%2e%2f%2e%2e%2fsecret.webp", 404},
+		{"encoded backslash", "..%5Csecret.webp", 404},
+		{"bad ext", "wolf.svg", 404},
+		{"png is never a thumb", "wolf.png", 404},
+		{"symlink escape", "link.webp", 404},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			resp, err := ts.Client().Get(ts.URL + "/cards/img/thumbs/" + c.path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer resp.Body.Close()
+			body, _ := io.ReadAll(resp.Body)
+			if resp.StatusCode != c.want {
+				t.Fatalf("status = %d, want %d", resp.StatusCode, c.want)
+			}
+			if string(body) == string(secret) {
+				t.Fatal("secret leaked")
+			}
+			if c.want == 200 {
+				if string(body) != string(thumb) {
+					t.Fatalf("body = %q", body)
+				}
+				if resp.Header.Get("Cache-Control") != "no-cache" || resp.Header.Get("Content-Type") != "image/webp" ||
+					resp.Header.Get("X-Content-Type-Options") != "nosniff" {
+					t.Fatalf("headers = %v", resp.Header)
+				}
+			}
+		})
+	}
+
+	// The full art route is unchanged beside it.
+	resp, err := ts.Client().Get(ts.URL + "/cards/img/wolf.webp")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != 200 || string(body) != string(full) {
+		t.Fatalf("full art: status = %d body = %q", resp.StatusCode, body)
+	}
+}
+
+// A thumbs directory that is a symlink out of ImagesDir serves nothing.
+func TestCardThumbDirSymlinkEscape(t *testing.T) {
+	root := t.TempDir()
+	imagesDir := filepath.Join(root, "images")
+	outside := filepath.Join(root, "outside")
+	for _, dir := range []string{imagesDir, outside} {
+		if err := os.Mkdir(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(outside, "wolf.webp"), []byte("TOPSECRET"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, filepath.Join(imagesDir, "thumbs")); err != nil {
+		t.Fatal(err)
+	}
+	ts := cardsServer(t, imagesDir, nil)
+	resp, err := ts.Client().Get(ts.URL + "/cards/img/thumbs/wolf.webp")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != 404 {
+		t.Fatalf("status = %d", resp.StatusCode)
+	}
+}
+
+// TestAPICardsText:a card's effect text is listed, and omitted when it has none.
 func TestAPICardsText(t *testing.T) {
 	pool := map[string]engine.Card{
 		"goblin_scout": {ID: "goblin_scout", Name: "Goblin Scout", ATK: 2, DEF: 12, Effects: []engine.Effect{{Trigger: "destroyed", Text: "rút 1 lá."}}},

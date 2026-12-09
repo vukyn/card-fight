@@ -1,6 +1,7 @@
 export * from "./CardArt";
 export * from "./CardBack";
 export * from "./CardFace";
+export * from "./ThumbImage";
 export * from "./CardTypeText";
 export { CARD_BOX } from "./faceProps";
 export type { CardSize, CardState } from "./faceProps";

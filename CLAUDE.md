@@ -43,6 +43,7 @@ new **invariant**, layout entry, command or gotcha.
 ```
 cmd/arena/            flags, loopback check, wiring, graceful shutdown
 cmd/factiondoc/       regenerates the shipped-cards block of docs/factions/*.md
+cmd/thumbs/           `make thumbs`: one committed 256 px webp per art file in data/cards/images/thumbs (WEB-030)
 internal/engine/      pure rules: New, LegalActions, Apply, View(seat); no I/O; constants in Ruleset; phase state machine in phase.go (`enterPhase` is the single phase-transition point; the game starts in `setup`)
 internal/cards/       loads and validates YAML cards and decks
 internal/effects/     card effects: Lua scripts (gopher-lua) in a sandbox, behind engine.Effects
@@ -79,6 +80,7 @@ make build        # build-web, then go build -o bin/arena ./cmd/arena
 make web          # Vite dev server on 127.0.0.1:5173; needs `make run` beside it
 make test         # go test ./cmd/... ./internal/...
 make faction-docs # regenerate docs/factions/*.md card blocks (TestFactionDocsUpToDate fails on drift)
+make thumbs       # data/cards/images/thumbs/*.webp, committed; run after adding or changing art (needs cwebp; TestEveryArtHasThumb)
 make test-web     # ui unit tests (vitest)
 make storybook    # Storybook on 127.0.0.1:6006
 make build-storybook  # tsc + build + every story rendered headless; first run needs
