@@ -1,8 +1,9 @@
-# MYT "Miền Cổ Tích" (CRD-006): on the shelf, not for sale (`coming_soon`) until its cards exist
-# (CRD-010..CRD-013); CRD-014 adds the art and drops `coming_soon`. Same size, tables and price as BAS.
+# MYT "Miền Cổ Tích" (CRD-006): for sale since CRD-014. Same size, tables and price as BAS; it rolls
+# every MYT card (faction-less ones included), never a token.
 id: myt_booster
 name: Gói Miền Cổ Tích
 series: MYT
+image: pack_myt_booster.webp
 size: 5
 slots:
   - count: 4
@@ -11,4 +12,3 @@ slots:
     rarity: { rare: 75, epic: 20, legendary: 5 }
 printing: { normal: 55, foil: 33, fullart: 11, manga: 1 }
 price: 100
-coming_soon: true

@@ -372,6 +372,57 @@ func TestBasicPoolHasSixtySixCardsNormalFirst(t *testing.T) {
 	}
 }
 
+// TestMythPoolHas117CardsNormalFirst pins the MYT pool the MYT pack rolls from (CRD-014): the
+// card count (tokens excluded), numbering 1..N with no gap, a normal printing first, and at
+// least one card of every rarity the pack's slot tables weigh.
+func TestMythPoolHas117CardsNormalFirst(t *testing.T) {
+	pool, meta, tokens, err := LoadPool("../../data/cards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	myt, byRarity := 0, map[string]int{}
+	for id, m := range meta {
+		if m.Series.Code != "MYT" {
+			continue
+		}
+		if _, isToken := tokens[id]; isToken {
+			t.Errorf("%s is a token in the MYT card list", id)
+		}
+		if _, inPool := pool[id]; !inPool {
+			t.Errorf("%s missing from the pool", id)
+		}
+		myt++
+		byRarity[m.Rarity]++
+		if len(m.Printings) == 0 || m.Printings[0].Style != "normal" {
+			t.Errorf("%s printings %+v, want normal first", id, m.Printings)
+		}
+	}
+	if myt != 117 {
+		t.Fatalf("MYT=%d, want 117", myt)
+	}
+	for _, r := range []string{"common", "rare", "epic", "legendary"} {
+		if byRarity[r] == 0 {
+			t.Errorf("MYT has no %s card; the MYT pack weighs it", r)
+		}
+	}
+	raw, err := os.ReadFile("../../data/cards/myt.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file cardFileYAML
+	if err := yaml.Unmarshal(raw, &file); err != nil {
+		t.Fatal(err)
+	}
+	if len(file.Cards) != myt {
+		t.Fatalf("myt.yaml lists %d cards, meta has %d MYT", len(file.Cards), myt)
+	}
+	for i, c := range file.Cards {
+		if c.No != i+1 || meta[c.ID].No != i+1 {
+			t.Errorf("file card %d (%s): no=%d meta no=%d, want %d", i, c.ID, c.No, meta[c.ID].No, i+1)
+		}
+	}
+}
+
 func TestCardLevelImageRejected(t *testing.T) {
 	dir := t.TempDir()
 	body := "series: { code: TST, name: Test }\ncards:\n  - { id: a, no: 1, name: A, name_vi: A, atk: 1, def: 1, rarity: common, image: a.png, printings: [{ style: normal }] }\n"
