@@ -1,3 +1,4 @@
+import { memo, useCallback, useLayoutEffect, useRef } from "react";
 import { chakra, Flex, SimpleGrid, Text } from "@chakra-ui/react";
 import type { CardInfo } from "@/types";
 import { CardFace } from "@/components/card";
@@ -26,8 +27,59 @@ function Chip({ children }: { children: string }) {
 	);
 }
 
+interface CatalogTileProps {
+	info: CardInfo;
+	index: number;
+	selected: boolean;
+	/** Owned copies; 0 shows no count. */
+	count: number;
+	onPick(index: number): void;
+}
+
+/**
+ * One tile. Memoised with primitive / stable props, so moving the cursor re-renders only the
+ * tile it leaves and the tile it reaches, not the whole grid.
+ */
+const CatalogTile = memo(function CatalogTile({ info, index, selected, count, onPick }: CatalogTileProps) {
+	const first = info.printings[0];
+	return (
+		<chakra.button
+			type="button"
+			data-catalog-tile={info.id}
+			aria-current={selected ? "true" : undefined}
+			display="flex"
+			flexDirection="column"
+			alignItems="center"
+			gap="1"
+			p="1.5"
+			borderRadius="md"
+			cursor="pointer"
+			outline={selected ? "3px solid" : "none"}
+			outlineColor="cursor.ring"
+			onClick={() => onPick(index)}
+		>
+			<CardFace card={cardOf(info)} image={first?.image} focusY={first?.focus_y} style={first?.style ?? "normal"} rarity={info.rarity} size="hand" />
+			<Text fontSize="xs" color="panel.fg" fontWeight="600">
+				{info.token || !info.series || info.no === undefined ? "Token" : collectorCode({ series: info.series, no: info.no })}
+			</Text>
+			<Flex gap="1" minH="5" wrap="nowrap">
+				{count > 0 && <Chip>{`×${count}`}</Chip>}
+				{missingArt(info) && <Chip>thiếu art</Chip>}
+				{missingEffect(info) && <Chip>thiếu eff</Chip>}
+			</Flex>
+		</chakra.button>
+	);
+});
+
 /** Every card as a small face with its collector code and a chip per gap; a click picks it. Keys are the page's job. */
 export function CatalogGrid({ cards, cursor, onPick, owned, columns = CATALOG_COLUMNS }: CatalogGridProps) {
+	// Callers pass a fresh `onPick` each render; the tiles get one stable callback that reads the latest.
+	const pickRef = useRef(onPick);
+	useLayoutEffect(() => {
+		pickRef.current = onPick;
+	});
+	const pick = useCallback((index: number) => pickRef.current(index), []);
+
 	if (cards.length === 0) {
 		return (
 			<Flex align="center" justify="center" minH="40" textAlign="center">
@@ -39,39 +91,9 @@ export function CatalogGrid({ cards, cursor, onPick, owned, columns = CATALOG_CO
 	}
 	return (
 		<SimpleGrid columns={columns} gap="3" justifyItems="center">
-			{cards.map((info, index) => {
-				const first = info.printings[0];
-				const selected = index === cursor;
-				const count = owned ? ownedTotal(owned[info.id]) : 0;
-				return (
-					<chakra.button
-						key={info.id}
-						type="button"
-						data-catalog-tile={info.id}
-						aria-current={selected ? "true" : undefined}
-						display="flex"
-						flexDirection="column"
-						alignItems="center"
-						gap="1"
-						p="1.5"
-						borderRadius="md"
-						cursor="pointer"
-						outline={selected ? "3px solid" : "none"}
-						outlineColor="cursor.ring"
-						onClick={() => onPick(index)}
-					>
-						<CardFace card={cardOf(info)} image={first?.image} focusY={first?.focus_y} style={first?.style ?? "normal"} rarity={info.rarity} size="hand" />
-						<Text fontSize="xs" color="panel.fg" fontWeight="600">
-							{info.token || !info.series || info.no === undefined ? "Token" : collectorCode({ series: info.series, no: info.no })}
-						</Text>
-						<Flex gap="1" minH="5" wrap="nowrap">
-							{count > 0 && <Chip>{`×${count}`}</Chip>}
-							{missingArt(info) && <Chip>thiếu art</Chip>}
-							{missingEffect(info) && <Chip>thiếu eff</Chip>}
-						</Flex>
-					</chakra.button>
-				);
-			})}
+			{cards.map((info, index) => (
+				<CatalogTile key={info.id} info={info} index={index} selected={index === cursor} count={owned ? ownedTotal(owned[info.id]) : 0} onPick={pick} />
+			))}
 		</SimpleGrid>
 	);
 }

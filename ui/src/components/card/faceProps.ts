@@ -9,6 +9,8 @@ export interface FaceProps {
 	image?: string;
 	/** Vertical art focus, 0-100 % from the top (`focus_y`); absent = `CardArt`'s default for the face. */
 	focusY?: number;
+	/** Load the art at once instead of when it nears the viewport (see `CardArt`). */
+	eager?: boolean;
 	/** Drawn as a small mark in the face's corner; absent when the catalogue has no entry for the card. */
 	rarity?: Rarity;
 	size: CardSize;

@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Box, Flex, Heading, Stack, Text } from "@chakra-ui/react";
-import { expect, waitFor, within } from "storybook/test";
+import { Box, Button, Flex, Heading, Stack, Text } from "@chakra-ui/react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { Card, PrintingStyle, Rarity } from "@/types";
 import { card, CATALOG, KEYWORDS, STYLES, TOKEN_STYLES } from "@/fixtures";
 import { PRINTING_LABEL, RARITY_LABEL } from "@/utils";
@@ -90,6 +90,8 @@ export const WithImage: Story = {
 			expect(images.length).toBeGreaterThan(0);
 			for (const image of images) expect(image.naturalWidth).toBeGreaterThan(0);
 		});
+		// Art loads lazily unless a caller asks for it at once (CardArt `eager`).
+		for (const image of canvasElement.querySelectorAll("img")) await expect(image.loading).toBe("lazy");
 	},
 };
 
@@ -191,6 +193,45 @@ export const ShortRulesFullSize: Story = {
 		const boxes = [...canvasElement.querySelectorAll<HTMLElement>("[data-fit-text]")];
 		await expect(boxes.length).toBeGreaterThan(0);
 		for (const box of boxes) await expect(box.dataset.fit).toBe("1");
+	},
+};
+
+/** A parent re-render that changes neither the text nor the sizes keeps the fit; a new text refits. */
+function RefitProbe() {
+	const [renders, setRenders] = useState(0);
+	const [long, setLong] = useState(false);
+	return (
+		<Stack p="6" gap="3" align="flex-start">
+			<Flex gap="2">
+				<Button size="sm" onClick={() => setRenders((count) => count + 1)}>
+					Re-render ({renders})
+				</Button>
+				<Button size="sm" onClick={() => setLong((value) => !value)}>
+					Đổi luật
+				</Button>
+			</Flex>
+			<Box w="240px">
+				<CardFace card={{ ...card("dragon_whelp"), ...(long ? LONG_RULES : RULES) }} style="normal" size="detail" keywords={KEYWORDS} />
+			</Box>
+		</Stack>
+	);
+}
+
+export const FitTextKeepsFitOnRerender: Story = {
+	render: () => <RefitProbe />,
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const box = canvasElement.querySelector<HTMLElement>("[data-fit-text]")!;
+		await expect(box).not.toBeNull();
+		await document.fonts.ready;
+		await waitFor(() => expect(box.dataset.fitRuns).toBeDefined());
+		const runs = Number(box.dataset.fitRuns);
+		for (let step = 0; step < 3; step++) await userEvent.click(canvas.getByRole("button", { name: /Re-render/ }));
+		await expect(canvas.getByRole("button", { name: "Re-render (3)" })).toBeInTheDocument();
+		await expect(Number(box.dataset.fitRuns)).toBe(runs);
+		await userEvent.click(canvas.getByRole("button", { name: "Đổi luật" }));
+		await waitFor(() => expect(Number(box.dataset.fitRuns)).toBeGreaterThan(runs));
+		await waitFor(() => expect(Number(box.dataset.fit)).toBeLessThan(1));
 	},
 };
 

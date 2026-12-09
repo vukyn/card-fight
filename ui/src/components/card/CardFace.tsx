@@ -14,6 +14,8 @@ export interface CardFaceProps {
 	/** The printing's art focus (`focus_y`, 0-100 % from the top); absent = the face's default. */
 	focusY?: number;
 	style: PrintingStyle;
+	/** Load the art at once instead of lazily; for faces that must show their art the moment they appear. */
+	eager?: boolean;
 	rarity?: Rarity;
 	size: CardSize;
 	stance?: Stance;
@@ -59,7 +61,7 @@ const STATE_STYLE: Record<CardState, BoxProps> = {
 };
 
 /** One card face in the card's printing; `defense` lies it sideways inside a horizontal slot. */
-export function CardFace({ card, image, focusY, style, rarity, size, stance = "attack", state = "idle", atkBonus, defBonus, keywords, factions, tags }: CardFaceProps) {
+export function CardFace({ card, image, focusY, eager, style, rarity, size, stance = "attack", state = "idle", atkBonus, defBonus, keywords, factions, tags }: CardFaceProps) {
 	const Face = FACES[style] ?? ParchmentFace;
 	const defense = stance === "defense";
 	const box = size === "detail" ? undefined : CARD_BOX[size];
@@ -78,7 +80,7 @@ export function CardFace({ card, image, focusY, style, rarity, size, stance = "a
 				transform: "translate(-50%, -50%) rotate(90deg)",
 			})}
 		>
-			<Face card={card} image={image} focusY={focusY} rarity={rarity} size={size} atkBonus={atkBonus} defBonus={defBonus} keywords={keywords} factions={factions} tags={tags} />
+			<Face card={card} image={image} focusY={focusY} eager={eager} rarity={rarity} size={size} atkBonus={atkBonus} defBonus={defBonus} keywords={keywords} factions={factions} tags={tags} />
 		</Box>
 	);
 
