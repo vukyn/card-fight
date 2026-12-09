@@ -3,6 +3,7 @@
 # Hatchery Keeper takes an Egg or a Whelp back from the graveyard; Dragon Tomb revives one.
 # CRD-035 (2026-12-09): 24 cards, the core at 2-3 copies, 2 faction-less.
 name: Rồng
+name_en: Dragons
 cards:
   - { id: dragon_egg, count: 3 }
   - { id: dragon_matriarch, count: 2 }

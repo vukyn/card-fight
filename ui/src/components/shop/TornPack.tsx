@@ -2,17 +2,19 @@ import { useRef, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Box, chakra, Image, Text, VisuallyHidden } from "@chakra-ui/react";
 import type { PackInfo } from "@/types";
+import { localName, type Lang } from "@/utils";
 import { motion, MOTION_MS, TEAR_DRAG_PX } from "./motion";
 import { PackWrapper } from "./PackWrapper";
 
 const PACK_W = 200;
 
 interface PackArtProps {
-	pack: Pick<PackInfo, "name" | "series" | "image">;
+	pack: Pick<PackInfo, "name" | "name_en" | "series" | "image">;
 }
 
 /** The pack itself: its art, or a pattern from tokens with the series code and name. */
 function PackArt({ pack }: PackArtProps) {
+	const { i18n } = useTranslation();
 	return (
 		<Box position="relative" w="full" h="full" bg="cardBack.bg" color="cardBack.fg">
 			<PackWrapper>
@@ -29,14 +31,14 @@ function PackArt({ pack }: PackArtProps) {
 				<Text fontSize="md" fontWeight="700">
 					{pack.series.name}
 				</Text>
-				<Text fontSize="sm">{pack.name}</Text>
+				<Text fontSize="sm">{localName(pack, i18n.language as Lang)}</Text>
 			</Box>
 		</Box>
 	);
 }
 
 export interface TornPackProps {
-	pack: Pick<PackInfo, "name" | "series" | "image">;
+	pack: Pick<PackInfo, "name" | "name_en" | "series" | "image">;
 	/** `whole` waits for the tear; `torn` splits it in two halves. */
 	state: "whole" | "torn";
 	/** How the whole pack arrives: zoomed to the centre from the shop, or flying in after `Mở tiếp`. */

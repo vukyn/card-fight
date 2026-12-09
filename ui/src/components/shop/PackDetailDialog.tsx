@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Dialog, HStack, IconButton, Kbd, Portal, Tabs, Text } from "@chakra-ui/react";
 import { LuX } from "react-icons/lu";
 import type { CardInfo, PackInfo, Rarity } from "@/types";
+import { localName, type Lang } from "@/utils";
 import { OddsTable } from "./OddsTable";
 import { PackCardList } from "./PackCardList";
 
@@ -25,7 +26,7 @@ export interface PackDetailDialogProps {
  * tabs (←/→ on the tab list switch them; ↑/↓ and PageUp/PageDown scroll it). Esc, `I` or the close button closes it.
  */
 export function PackDetailDialog({ pack, open, onClose, names, catalog }: PackDetailDialogProps) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const body = useRef<HTMLDivElement>(null);
 	const total = RARITIES.reduce((sum, rarity) => sum + (pack.cards[rarity]?.length ?? 0), 0);
 	return (
@@ -60,7 +61,7 @@ export function PackDetailDialog({ pack, open, onClose, names, catalog }: PackDe
 						<Dialog.Header>
 							<HStack justify="space-between" w="full" align="start" gap="4">
 								<Dialog.Title fontSize="xl" fontWeight="800">
-									{pack.name}
+									{localName(pack, i18n.language as Lang)}
 								</Dialog.Title>
 								<Dialog.CloseTrigger asChild position="static">
 									<IconButton aria-label={t("common.close")} variant="ghost" size="sm" color="panel.muted" _hover={{ color: "panel.fg", bg: "whiteAlpha.100" }}>

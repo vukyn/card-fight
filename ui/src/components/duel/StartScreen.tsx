@@ -2,12 +2,15 @@
 
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { localName, type Lang } from "@/utils";
 import { Box, Button, chakra, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 
 /** One entry of GET /api/decks: `key` is what POST /api/matches takes, `name` is shown. */
 export interface DeckOption {
 	key: string;
 	name: string;
+	/** English display name of a shipped deck; account decks have none. */
+	name_en?: string;
 	/** The account's own deck (`my:<id>`): offered for your seat only, marked in the picker. */
 	mine?: boolean;
 }
@@ -254,7 +257,7 @@ interface DeckPickerProps {
  * A radio group with a roving tab stop: only the chosen chip is in the tab order.
  */
 function DeckPicker({ seat, label, decks, value, focused, onPick, onKeyDown, onFocus }: DeckPickerProps) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	return (
 		<Stack gap="2" data-focused={focused || undefined} data-control={seat}>
 			<Text fontSize="sm" fontWeight="600" color={focused ? "cursor.ring" : "panel.fg"}>
@@ -304,7 +307,7 @@ function DeckPicker({ seat, label, decks, value, focused, onPick, onKeyDown, onF
 									▸
 								</Box>
 							)}
-							{deck.name}
+							{localName(deck, i18n.language as Lang)}
 							{deck.mine && (
 								<Box as="span" data-mine ms="1.5" px="1" fontSize="2xs" fontWeight="600" rounded="sm" borderWidth="1px" borderColor="currentColor" opacity={0.85}>
 									{t("start.mine")}

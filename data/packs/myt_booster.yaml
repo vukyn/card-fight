@@ -2,6 +2,7 @@
 # every MYT card (faction-less ones included), never a token.
 id: myt_booster
 name: Gói Miền Cổ Tích
+name_en: Fairy Tale Realm Pack
 series: MYT
 image: pack_myt_booster.webp
 size: 5

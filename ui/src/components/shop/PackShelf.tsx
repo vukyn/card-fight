@@ -3,7 +3,7 @@ import { Box, Flex, HStack, IconButton, Image, Text } from "@chakra-ui/react";
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { useReducedMotion } from "@/hooks";
 import type { PackInfo } from "@/types";
-import { wrapIndex, type ShowcaseCard } from "@/utils";
+import { localName, wrapIndex, type Lang, type ShowcaseCard } from "@/utils";
 import { ThumbImage } from "@/components/card";
 import { ComingSoonBadge } from "./ComingSoonBadge";
 import { PackWrapper } from "./PackWrapper";
@@ -65,7 +65,8 @@ export interface PackShelfProps {
  * (←/→) lives on the page; the arrows and dots are plain buttons.
  */
 export function PackShelf({ packs, index, onIndex, showcase }: PackShelfProps) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
+	const lang = i18n.language as Lang;
 	const { reducedMotion } = useReducedMotion();
 	const selected = packs[index];
 	const many = packs.length > 1;
@@ -119,7 +120,7 @@ export function PackShelf({ packs, index, onIndex, showcase }: PackShelfProps) {
 						{...bob}
 					>
 						<PackCover pack={selected} w="full" />
-						<Text srOnly>{selected.name}</Text>
+						<Text srOnly>{localName(selected, lang)}</Text>
 					</Box>
 					{selected.coming_soon && (
 						<Box aria-hidden position="absolute" top="14%" left="50%" transform="translateX(-50%) rotate(-6deg)" data-part="coming-soon-ribbon">
@@ -144,7 +145,7 @@ export function PackShelf({ packs, index, onIndex, showcase }: PackShelfProps) {
 						<Box
 							as="button"
 							key={pack.id}
-							aria-label={pack.name}
+							aria-label={localName(pack, lang)}
 							aria-current={at === index ? "true" : undefined}
 							onClick={() => onIndex(at)}
 							h="2.5"

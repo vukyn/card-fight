@@ -4,6 +4,7 @@
 # Grandmother back. No mercenaries.
 # CRD-035 (2026-12-09): 25 cards, the core at 2-3 copies, 0 faction-less.
 name: Cổ Tích · Rừng Sâu
+name_en: Fairy Tale · Deep Woods
 cards:
   - { id: big_bad_wolf, count: 2 }
   - { id: little_red_riding_hood, count: 3 }

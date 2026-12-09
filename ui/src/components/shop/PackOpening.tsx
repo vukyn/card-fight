@@ -8,7 +8,7 @@ import { CardDetail } from "@/components/panel";
 import { usePackKeys, useReducedMotion, type PackKey } from "@/hooks";
 import { errorText, type DeckProblem } from "@/i18n/errors";
 import type { Card, CardInfo, Faction, Keyword, PackInfo, PackOpenResult, PackPull, Tag } from "@/types";
-import { cardArt, enterFlip, INITIAL_OPENING, openingReducer, OVERVIEW_COLUMNS, parsePulls, type OpeningEvent, type OpeningState } from "@/utils";
+import { cardArt, enterFlip, localName, INITIAL_OPENING, openingReducer, OVERVIEW_COLUMNS, parsePulls, type Lang, type OpeningEvent, type OpeningState } from "@/utils";
 import { MOTION_MS, REDUCED_TEAR_MS, revealMs } from "./motion";
 import { RevealCard } from "./RevealCard";
 import { TornPack } from "./TornPack";
@@ -79,7 +79,7 @@ const hints = (t: TFunction): Partial<Record<OpeningState["step"], [string, stri
  * in the order they came. `open` fires once on entering the tear, and once more per retry.
  */
 export function PackOpening({ pack, catalog, keywords, factions, tags, onBack, open = openPack, onOpened, initialState = INITIAL_OPENING, canOpenAgain = true }: PackOpeningProps) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const { reducedMotion } = useReducedMotion();
 	// Read by `send`, which key handlers may hold from an earlier render.
 	const canOpenAgainRef = useRef(canOpenAgain);
@@ -242,7 +242,7 @@ export function PackOpening({ pack, catalog, keywords, factions, tags, onBack, o
 	return (
 		<Flex as="main" aria-label={t("shop.opening.ariaLabel")} data-step={step} minH="100dvh" direction="column" align="center" gap="6" px="4" py="8" color="panel.fg" overflow="hidden">
 			<Heading as="h1" size="xl" fontWeight="800">
-				{pack.name}
+				{localName(pack, i18n.language as Lang)}
 			</Heading>
 
 			{(step === "ready" || step === "tearing") && (

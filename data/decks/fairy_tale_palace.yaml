@@ -4,6 +4,7 @@
 # recycling card, Out of the Wolf's Belly, belongs to the forest tale.
 # CRD-035 (2026-12-09): 24 cards, the core at 2-3 copies, 3 faction-less.
 name: Cổ Tích · Cung Điện
+name_en: Fairy Tale · Palace
 cards:
   - { id: fairy_godmother, count: 2 }
   - { id: evil_queen, count: 1 }

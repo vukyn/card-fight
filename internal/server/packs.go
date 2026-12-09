@@ -20,6 +20,7 @@ func (s *Server) handlePacks(w http.ResponseWriter, r *http.Request) {
 	type item struct {
 		ID       string                       `json:"id"`
 		Name     string                       `json:"name"`
+		NameEN   string                       `json:"name_en,omitempty"`
 		Series   cards.Series                 `json:"series"`
 		Size     int                          `json:"size"`
 		Image    string                       `json:"image,omitempty"`
@@ -33,7 +34,7 @@ func (s *Server) handlePacks(w http.ResponseWriter, r *http.Request) {
 	out := []item{}
 	if s.cfg.Packs != nil {
 		for _, p := range s.cfg.Packs.Packs() {
-			it := item{ID: p.ID, Name: p.Name, Series: cards.Series{Code: p.Series, Name: p.SeriesName},
+			it := item{ID: p.ID, Name: p.Name, NameEN: p.NameEN, Series: cards.Series{Code: p.Series, Name: p.SeriesName},
 				Size: p.Size, Price: p.Price, Slots: p.Slots, Printing: p.Printing, Cards: s.cfg.Packs.Cards(p.ID),
 				ComingSoon: p.ComingSoon}
 			if it.Cards == nil {

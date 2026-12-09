@@ -5,6 +5,7 @@
 # Tribulations (reworked CRD-039) draws along the journey; it took Lucky Rummage's slot.
 # CRD-035 (2026-12-09): 24 cards, the core at 2-3 copies, 2 faction-less.
 name: Tây Du · Thầy Trò Thỉnh Kinh
+name_en: Journey West · The Pilgrims
 cards:
   - { id: tang_sanzang, count: 3 }
   - { id: sun_wukong, count: 2 }

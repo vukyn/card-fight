@@ -7,7 +7,7 @@ import { LuInfo } from "react-icons/lu";
 import { ComingSoonBadge, PackDetailDialog, PackOpening, PackShelf } from "@/components/shop";
 import { useLocale } from "@/hooks";
 import { errorText } from "@/i18n/errors";
-import { packShowcase, wrapIndex } from "@/utils";
+import { localName, packShowcase, wrapIndex, type Lang } from "@/utils";
 import { getCards, getCollection, getFactions, getKeywords, getPacks, getTags, openPack } from "@/apis";
 import type { CardInfo, Collection, Faction, Keyword, PackInfo, PackOpenResult, PackPull, Tag } from "@/types";
 
@@ -47,7 +47,7 @@ type Load = { state: "loading" } | { state: "error"; error: unknown } | { state:
  * name, price and `Mở gói`; the odds and the card list wait in a details dialog (`Chi tiết`, `I`).
  */
 export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProps) {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const [load, setLoad] = useState<Load>({ state: "loading" });
 	const [attempt, setAttempt] = useState(0);
 	const [selectedId, setSelectedId] = useState<string>();
@@ -320,7 +320,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 							</Text>
 						</HStack>
 						<Heading as="h2" size="3xl" fontWeight="800">
-							{selected.name}
+							{localName(selected, i18n.language as Lang)}
 						</Heading>
 						{selected.coming_soon && <ComingSoonBadge />}
 						<Text color="panel.muted">{t("shop.perPack", { size: selected.size })}</Text>

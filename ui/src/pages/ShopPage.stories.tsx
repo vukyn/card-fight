@@ -373,7 +373,7 @@ export const DetailsScrollByKeys: Story = {
 	},
 };
 
-/** The shop in English: wallet, buy button, price, the details dialog; a refused open shows the English text. The pack name stays as served. */
+/** The shop in English: wallet, buy button, price, the details dialog; a refused open shows the English text. The pack shows its English name. */
 export const English: Story = {
 	beforeEach: uiLangStory("en"),
 	args: {
@@ -386,12 +386,12 @@ export const English: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await canvas.findByRole("heading", { name: "Gói Khởi Đầu" });
+		await canvas.findByRole("heading", { name: "Starter Pack" });
 		await expect(await canvas.findByRole("status", { name: "Balance: 250 gold" })).toHaveTextContent("Gold");
 		await expect(canvas.getByText("5 cards per pack")).toBeVisible();
 		await expect(canvas.getByLabelText("Price: 0 gold")).toHaveTextContent("Gold");
 		await userEvent.click(canvas.getByRole("button", { name: "Details" }));
-		const dialog = await screen.findByRole("dialog", { name: "Gói Khởi Đầu" });
+		const dialog = await screen.findByRole("dialog", { name: "Starter Pack" });
 		await waitFor(() => expect(within(dialog).getByRole("table", { name: /4 cards/ })).toBeVisible());
 		await expect(within(dialog).getByRole("table", { name: "Printings" })).toBeVisible();
 		await expect(within(dialog).getByRole("tab", { name: "Odds" })).toBeVisible();

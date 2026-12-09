@@ -3,6 +3,7 @@
 # Claw bring fallen Lạc Hồng monsters back.
 # CRD-035 (2026-12-09): 24 cards, the core at 2-3 copies, 1 faction-less.
 name: Lạc Hồng · Phù Đổng
+name_en: Lac Hong · Giong
 cards:
   - { id: saint_giong, count: 2 }
   - { id: lac_viet_warrior, count: 3 }

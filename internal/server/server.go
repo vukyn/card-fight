@@ -230,13 +230,14 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 // own decks (sorted by name) as my:<id>, flagged mine.
 func (s *Server) handleDecks(w http.ResponseWriter, r *http.Request) {
 	type item struct {
-		Key  string `json:"key"`
-		Name string `json:"name"`
-		Mine bool   `json:"mine,omitempty"`
+		Key    string `json:"key"`
+		Name   string `json:"name"`
+		NameEN string `json:"name_en,omitempty"`
+		Mine   bool   `json:"mine,omitempty"`
 	}
 	out := []item{}
 	for k, d := range s.decks {
-		out = append(out, item{Key: k, Name: d.Name})
+		out = append(out, item{Key: k, Name: d.Name, NameEN: d.NameEN})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Key < out[j].Key })
 	if user, ok := userFrom(r.Context()); ok && s.cfg.Decks != nil {

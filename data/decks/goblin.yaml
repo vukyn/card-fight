@@ -5,6 +5,7 @@
 # Goblin Village removes a Spell/Trap, so the deck runs no Gust.
 # CRD-035 (2026-12-09): 25 cards, the core at 2-3 copies, 1 faction-less.
 name: Goblin
+name_en: Goblins
 cards:
   - { id: goblin_scout, count: 3 }
   - { id: goblin_warrior, count: 3 }

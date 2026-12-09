@@ -59,7 +59,11 @@ export const StartError: Story = {
 export const English: Story = {
 	beforeEach: uiLangStory("en"),
 	args: {
-		decks: [...DECKS, { key: "my:7", name: "Mono Goblin", mine: true }],
+		decks: [
+			{ key: "aggro", name: "Hung Hăng", name_en: "Aggro" },
+			{ key: "balanced", name: "Cân Bằng", name_en: "Balanced" },
+			{ key: "my:7", name: "Mono Goblin", mine: true },
+		],
 		humanDeck: "aggro",
 		agentDeck: "balanced",
 		focused: "human",
@@ -76,6 +80,10 @@ export const English: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("Your deck")).toBeVisible();
 		await expect(canvas.getByText("Claude's deck")).toBeVisible();
+		// A shipped deck shows its English name, an account deck its own name.
+		await expect(canvas.getAllByText("Aggro").length).toBeGreaterThan(0);
+		await expect(canvas.queryByText("Hung Hăng")).toBeNull();
+		await expect(canvas.getByText(/Mono Goblin/)).toBeVisible();
 		await expect(canvas.getByRole("button", { name: "Start a match against Claude" })).toBeVisible();
 		await expect(canvas.getByText("The match could not start")).toBeVisible();
 		await expect(canvasElement.querySelector("[data-mine]")).toHaveTextContent("mine");

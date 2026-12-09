@@ -507,3 +507,20 @@ func TestSeriesWithoutCardsStillNeedsCardsOnSale(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+func TestPackNameENLoads(t *testing.T) {
+	c, err := LoadPacks(writePack(t, strings.Replace(validBody, "name: Fixture\n", "name: Fixture\nname_en: \"  Fixture Pack \"\n", 1)), fixtureMeta())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := c.Packs()[0].NameEN; got != "Fixture Pack" {
+		t.Fatalf("NameEN = %q, want trimmed", got)
+	}
+	c, err = LoadPacks(writePack(t, validBody), fixtureMeta())
+	if err != nil || c.Packs()[0].NameEN != "" {
+		t.Fatalf("absent name_en: %v %q", err, c.Packs()[0].NameEN)
+	}
+	for _, v := range []string{`"   "`, strings.Repeat("x", 41)} {
+		wantLoadErr(t, strings.Replace(validBody, "name: Fixture\n", "name: Fixture\nname_en: "+v+"\n", 1), "name_en", fixtureMeta())
+	}
+}

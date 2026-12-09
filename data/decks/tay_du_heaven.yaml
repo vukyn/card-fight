@@ -3,6 +3,7 @@
 # Guanyin revives and Book of Life and Death returns the fallen to the hand. Slime is sacrifice fodder.
 # CRD-035 (2026-12-09): 24 cards, the core at 2-3 copies, 3 faction-less.
 name: Tây Du · Thiên Đình
+name_en: Journey West · Heavenly Court
 cards:
   - { id: jade_emperor, count: 2 }
   - { id: erlang_shen, count: 2 }

@@ -407,3 +407,30 @@ func TestNoDecksService(t *testing.T) {
 		t.Fatalf("my: key without service = %d %q", code, msg)
 	}
 }
+
+func TestDecksServeNameEN(t *testing.T) {
+	e := deckServer(t)
+	e.s.decks["aggro"] = cards.Deck{Name: "Aggro", NameEN: "Aggro EN", Cards: e.s.decks["aggro"].Cards}
+	mine := e.create(t, e.alice, "Zeta")
+	_, body := deckDo(t, e.alice, http.MethodGet, e.ts.URL+"/api/decks", "", "")
+	var raw []map[string]any
+	if err := json.Unmarshal(body, &raw); err != nil {
+		t.Fatal(err)
+	}
+	for _, it := range raw {
+		switch it["key"] {
+		case "aggro":
+			if it["name"] != "Aggro" || it["name_en"] != "Aggro EN" {
+				t.Fatalf("aggro = %v", it)
+			}
+		case "balanced":
+			if _, has := it["name_en"]; has {
+				t.Fatalf("deck without name_en carries the key: %v", it)
+			}
+		case fmt.Sprintf("my:%d", mine):
+			if _, has := it["name_en"]; has {
+				t.Fatalf("my: deck carries name_en: %v", it)
+			}
+		}
+	}
+}
