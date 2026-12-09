@@ -4,6 +4,21 @@ export interface JsonResponse<T> {
 	data: T;
 }
 
+/** A failed response: `message` is the server's `error` text (the fallback), `code` and `params` pick the translated text. */
+export class ApiError extends Error {
+	status: number;
+	code?: string;
+	params?: Record<string, string | number>;
+
+	constructor(message: string, status: number, code?: string, params?: Record<string, string | number>) {
+		super(message);
+		this.name = "ApiError";
+		this.status = status;
+		this.code = code;
+		this.params = params;
+	}
+}
+
 let onUnauthorized: (() => void) | null = null;
 
 /** The app's listener for a 401 from any API outside `/api/auth/` (session gone): it drops back to the login screen. */
@@ -35,26 +50,38 @@ export function errorMessage(response: JsonResponse<unknown>): string {
 	return typeof body?.error === "string" && body.error ? body.error : `Error ${response.status}`;
 }
 
-/** GET returning the parsed body; throws Error(message) on non-2xx. */
+/** The ApiError of a failed response: the server's `{error, code, params}` body, else the status. */
+export function apiError(response: JsonResponse<unknown>): ApiError {
+	return errorFrom(response.status, response.data);
+}
+
+function errorFrom(status: number, data: unknown): ApiError {
+	const body = (data ?? {}) as { error?: unknown; code?: unknown; params?: unknown };
+	const message = typeof body.error === "string" && body.error ? body.error : `Error ${status}`;
+	const code = typeof body.code === "string" && body.code ? body.code : undefined;
+	const params = body.params && typeof body.params === "object" ? (body.params as Record<string, string | number>) : undefined;
+	return new ApiError(message, status, code, params);
+}
+
+/** GET returning the parsed body; throws ApiError on non-2xx. */
 export async function getJson<T>(url: string): Promise<T> {
 	const response = await requestJson<T>(url);
-	if (!response.ok) throw new Error(errorMessage(response));
+	if (!response.ok) throw apiError(response);
 	return response.data;
 }
 
-/** GET returning the body as text; throws Error(message) on non-2xx (the server's JSON `{error}` when it has one). */
+/** GET returning the body as text; throws ApiError on non-2xx (from the server's JSON error body when it has one). */
 export async function getText(url: string): Promise<string> {
 	const response = await fetch(url);
 	if (response.status === 401 && !url.startsWith("/api/auth/")) notifyUnauthorized();
 	if (!response.ok) {
-		let message = `Error ${response.status}`;
+		let data: unknown = null;
 		try {
-			const body = (await response.json()) as { error?: unknown };
-			if (typeof body?.error === "string" && body.error) message = body.error;
+			data = await response.json();
 		} catch {
 			// Not JSON: keep the status.
 		}
-		throw new Error(message);
+		throw errorFrom(response.status, data);
 	}
 	return response.text();
 }

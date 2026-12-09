@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { errorText } from "@/i18n/errors";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { openPack } from "@/apis";
 import { cardOf } from "@/components/catalog";
@@ -40,7 +41,6 @@ const OPEN_TIMEOUT_MS = 10_000;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** A pulled card as a table card: the catalogue's rule fields (as `cardOf` draws them), the pulled printing. */
 function pullCard(catalog: Record<string, CardInfo>, pull: PackPull): Card {
@@ -121,7 +121,7 @@ export function PackOpening({ pack, catalog, keywords, factions, tags, onBack, o
 		Promise.allSettled([call, minimum]).then(([result]) => {
 			if (token !== request.current) return;
 			if (result.status === "fulfilled") send({ type: "opened", pulls: result.value });
-			else send({ type: "failed", error: message(result.reason) });
+			else send({ type: "failed", error: errorText(result.reason) });
 		});
 	};
 

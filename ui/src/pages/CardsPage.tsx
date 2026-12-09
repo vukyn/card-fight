@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/i18n/errors";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { CATALOG_COLUMNS, CatalogDetail, CatalogFilters, CatalogGrid, SourceDialog, type ClipboardLike } from "@/components/catalog";
@@ -34,7 +35,6 @@ export interface CardsPageProps {
 
 const REAL_API: CardsPageApi = { getCards, getKeywords, getFactions, getTags, getCollection, getCardScript: fetchCardScript, getCardArt: fetchCardArt };
 
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 type Load = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; cards: CardInfo[] };
 
@@ -73,7 +73,7 @@ export function CardsPage({ onBack, api = REAL_API }: CardsPageProps) {
 						state: "ready",
 						cards: Object.values(catalogue ?? {}).filter((card) => !!card && typeof card.id === "string"),
 					}),
-				(failure) => alive && setLoad({ state: "error", message: message(failure) }),
+				(failure) => alive && setLoad({ state: "error", message: errorText(failure) }),
 			);
 		return () => {
 			alive = false;

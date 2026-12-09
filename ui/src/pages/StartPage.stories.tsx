@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { DeckOption } from "@/components/duel";
-import type { CreateMatchRequest } from "@/apis";
+import { ApiError, type CreateMatchRequest } from "@/apis";
 import { StartPage } from "@/pages";
 import { CATALOG } from "@/fixtures";
 
@@ -14,7 +14,7 @@ const DECKS: DeckOption[] = [
 const onStarted = fn();
 /** First call: a match is unfinished (409). With `force`: created. */
 const createMatch = fn(async (request: CreateMatchRequest) =>
-	request.force ? { id: "m2" } : { conflict: "Một ván khác đang chạy" },
+	request.force ? { id: "m2" } : { conflict: new ApiError("Một ván khác đang chạy", 409) },
 );
 const api = { getDecks: () => Promise.resolve(DECKS), createMatch };
 

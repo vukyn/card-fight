@@ -49,6 +49,16 @@ export const en: Messages = {
 			advanced: "Advanced",
 		},
 	},
+	cards: {
+		rarity: { common: "Common", rare: "Rare", epic: "Epic", legendary: "Legendary" },
+		rarityAria: "Rarity: {{rarity}}",
+		printing: { normal: "Normal", fullart: "Full Art", foil: "Foil", colorless: "Colorless", manga: "Manga" },
+		spellKind: { instant: "Instant", equip: "Equip", environment: "Environment", continuous: "Continuous" },
+		typeName: { spell: "Spell", spellKind: "{{kind}} Spell", trap: "Trap" },
+		typeLine: { spell: "SPELL", spellKind: "SPELL · {{kind}}", trap: "TRAP" },
+		tagGroup: "Group:",
+		unit: "cards",
+	},
 	errors: {
 		not_logged_in: "Not logged in",
 		bad_credentials: "Wrong username or password",
@@ -83,6 +93,8 @@ export const en: Messages = {
 		review_running: "A review is still running",
 		match_start_failed: "The match could not start",
 		agent_start_failed: "The agent could not start",
+		pack_empty: "The pack has no cards",
+		pack_malformed: "The server returned invalid data",
 		deck_full: "The deck already has {{max}} cards",
 	},
 };

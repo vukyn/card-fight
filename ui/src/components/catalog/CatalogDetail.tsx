@@ -1,7 +1,7 @@
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import type { CardInfo, Faction, Keyword, Tag } from "@/types";
 import { CardFace, CardTypeText, FactionLine, RulesText, TagLine } from "@/components/card";
-import { collectorCode, hasRules, PRINTING_LABEL, RARITY_LABEL, type OwnedCounts } from "@/utils";
+import { collectorCode, hasRules, printingLabel, rarityLabel, type OwnedCounts } from "@/utils";
 import { cardOf } from "./cardOf";
 
 export interface CatalogDetailProps {
@@ -23,7 +23,7 @@ export function CatalogDetail({ card, keywords, factions, tags, owned, onOpenScr
 	const heading =
 		card.token || !card.series || card.no === undefined
 			? "Token"
-			: `${collectorCode({ series: card.series, no: card.no })}${card.rarity ? ` · ${RARITY_LABEL[card.rarity]}` : ""}`;
+			: `${collectorCode({ series: card.series, no: card.no })}${card.rarity ? ` · ${rarityLabel(card.rarity)}` : ""}`;
 	return (
 		<Stack gap="3">
 			<Box>
@@ -45,7 +45,7 @@ export function CatalogDetail({ card, keywords, factions, tags, owned, onOpenScr
 					<Flex key={printing.style} direction="column" align="center" gap="1" w="52">
 						<CardFace card={cardOf(card)} image={printing.image} focusY={printing.focus_y} style={printing.style} rarity={card.rarity} size="detail" keywords={keywords} factions={factions} tags={tags} />
 						<Text fontSize="xs" color="panel.fg">
-							{PRINTING_LABEL[printing.style]}
+							{printingLabel(printing.style)}
 						</Text>
 						{owned && !card.token && (
 							<Text fontSize="xs" color="panel.fg" fontWeight="600">

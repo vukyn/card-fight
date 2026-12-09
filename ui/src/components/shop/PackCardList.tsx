@@ -2,7 +2,7 @@ import { Box, HoverCard, HStack, Portal, Stack, Text } from "@chakra-ui/react";
 import { CardFace } from "@/components/card";
 import { cardOf } from "@/components/catalog";
 import type { CardInfo, PackInfo, Rarity } from "@/types";
-import { cardArt, PRINTING_LABEL, RARITY_LABEL } from "@/utils";
+import { cardArt, printingLabel, rarityLabel } from "@/utils";
 
 const RANK: Rarity[] = ["common", "rare", "epic", "legendary"];
 
@@ -48,10 +48,10 @@ export function PackCardList({ cards, names = {}, catalog = {} }: PackCardListPr
 	return (
 		<Stack gap="3" aria-label="Các lá có thể ra">
 			{RANK.filter((rarity) => cards[rarity]?.length).map((rarity) => (
-				<Box key={rarity} as="section" aria-label={RARITY_LABEL[rarity]}>
+				<Box key={rarity} as="section" aria-label={rarityLabel(rarity)}>
 					<Text fontSize="sm" fontWeight="700" mb="1">
 						<Box as="span" display="inline-block" w="2" h="2" mr="2" rounded="full" bg={`rarity.${rarity}`} aria-hidden />
-						{RARITY_LABEL[rarity]}
+						{rarityLabel(rarity)}
 					</Text>
 					<Stack as="ul" gap="0.5" listStyleType="none" m="0" p="0">
 						{cards[rarity]!.map((card) => {
@@ -71,7 +71,7 @@ export function PackCardList({ cards, names = {}, catalog = {} }: PackCardListPr
 										</Text>
 									)}
 									<Text as="span" color="panel.muted">
-										{card.printings.map((style) => PRINTING_LABEL[style]).join(" · ")}
+										{card.printings.map((style) => printingLabel(style)).join(" · ")}
 									</Text>
 								</HStack>
 							);

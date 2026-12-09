@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/i18n/errors";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { LuInfo } from "react-icons/lu";
@@ -38,7 +39,6 @@ export interface ShopPageProps {
 
 const REAL_API: ShopPageApi = { getPacks, getCards, getKeywords, getFactions, getTags, openPack, getCollection };
 
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 type Load = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; packs: PackInfo[] };
 
@@ -146,7 +146,7 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 			.then(() => apiRef.current.getPacks())
 			.then(
 				(packs) => alive && setLoad({ state: "ready", packs }),
-				(failure) => alive && setLoad({ state: "error", message: message(failure) }),
+				(failure) => alive && setLoad({ state: "error", message: errorText(failure) }),
 			);
 		return () => {
 			alive = false;

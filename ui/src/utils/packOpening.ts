@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n";
 import type { PackPull } from "@/types";
 
 /** The steps of one pack opening, in order; `error` is a failed open that can be retried. */
@@ -32,14 +33,14 @@ export const OVERVIEW_COLUMNS = 3;
 export const INITIAL_OPENING: OpeningState = { step: "ready", pulls: [], flipped: [], cursor: 0 };
 
 /** The empty-pack message: the server never sends one, but an empty reveal would have nothing to flip. */
-const EMPTY_PACK = "Gói không có lá nào";
+const emptyPack = () => i18n.t("errors.pack_empty");
 
 /** The message of an answer that is not a list of pulls. */
-const MALFORMED = "Máy chủ trả về dữ liệu không hợp lệ";
+const malformed = () => i18n.t("errors.pack_malformed");
 
 const RARITIES = new Set(["common", "rare", "epic", "legendary"]);
 
-/** The pulls of an open answer, checked; throws Error(MALFORMED) when the body is not a list of pulls. */
+/** The pulls of an open answer, checked; throws Error(malformed()) when the body is not a list of pulls. */
 export function parsePulls(body: unknown): PackPull[] {
 	const valid =
 		Array.isArray(body) &&
@@ -52,7 +53,7 @@ export function parsePulls(body: unknown): PackPull[] {
 				typeof pull.rarity === "string" &&
 				RARITIES.has(pull.rarity),
 		);
-	if (!valid) throw new Error(MALFORMED);
+	if (!valid) throw new Error(malformed());
 	return body as PackPull[];
 }
 
@@ -74,8 +75,8 @@ export function openingReducer(state: OpeningState, event: OpeningEvent): Openin
 			return state.step === "ready" ? { ...state, step: "tearing" } : state;
 		case "opened":
 			if (state.step !== "tearing") return state;
-			if (!Array.isArray(event.pulls)) return { ...state, step: "error", error: MALFORMED };
-			if (event.pulls.length === 0) return { ...state, step: "error", error: EMPTY_PACK };
+			if (!Array.isArray(event.pulls)) return { ...state, step: "error", error: malformed() };
+			if (event.pulls.length === 0) return { ...state, step: "error", error: emptyPack() };
 			return { step: "dealing", pulls: event.pulls, flipped: event.pulls.map(() => false), cursor: 0 };
 		case "failed":
 			return state.step === "tearing" ? { ...state, step: "error", error: event.error } : state;

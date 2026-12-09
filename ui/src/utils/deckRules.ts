@@ -1,6 +1,6 @@
 import type { CardInfo, DeckCard, PrintingStyle } from "@/types";
 import type { OwnedCounts } from "./catalog";
-import { PRINTING_LABEL } from "./cardLabels";
+import type { DeckProblem } from "@/i18n/errors";
 
 /*
  * The deck rules as the UI sees them, mirroring the server (`cards.BuildDeck` + the ownership
@@ -34,6 +34,7 @@ export interface DeckRuleContext {
 	limit?: (id: string) => number;
 }
 
+const problem = (code: string, params: DeckProblem["params"]): DeckProblem => ({ code, params });
 const limitOf = (ctx: DeckRuleContext, id: string) => (ctx.limit ? ctx.limit(id) : DEFAULT_COPY_LIMIT);
 const ownedOf = (ctx: DeckRuleContext, id: string, printing: PrintingStyle) => ctx.owned[id]?.[printing] ?? 0;
 
@@ -58,40 +59,39 @@ function deckCard(ctx: DeckRuleContext, id: string): CardInfo | undefined {
  * printing the card lacks, size, then per line ban and copy limit, then ownership), or
  * undefined for a legal deck.
  */
-export function deckProblem(lines: DeckCard[], ctx: DeckRuleContext): string | undefined {
+export function deckProblem(lines: DeckCard[], ctx: DeckRuleContext): DeckProblem | undefined {
 	for (const line of lines) {
 		const card = deckCard(ctx, line.card_id);
-		if (!card) return `Lá không tồn tại: ${line.card_id}`;
-		if (line.count < 1) return `${card.name}: số lượng phải ≥ 1`;
-		if (!card.printings.some((printing) => printing.style === line.printing)) return `${card.name} không có bản in ${PRINTING_LABEL[line.printing] ?? line.printing}`;
+		if (!card) return problem("deck_unknown_card", { card: line.card_id });
+		if (line.count < 1) return problem("deck_bad_count", { card: line.card_id });
+		if (!card.printings.some((printing) => printing.style === line.printing)) return problem("deck_no_printing", { card: line.card_id, printing: line.printing });
 	}
 	const size = deckSize(lines);
-	if (size < DECK_MIN) return `Deck cần ít nhất ${DECK_MIN} lá (đang có ${size})`;
-	if (size > DECK_MAX) return `Deck tối đa ${DECK_MAX} lá (đang có ${size})`;
+	if (size < DECK_MIN) return problem("deck_too_small", { min: DECK_MIN, count: size });
+	if (size > DECK_MAX) return problem("deck_too_large", { max: DECK_MAX, count: size });
 	for (const line of lines) {
-		const name = ctx.cards[line.card_id].name;
 		const limit = limitOf(ctx, line.card_id);
-		if (limit === 0) return `${name} bị cấm`;
-		if (copiesOf(lines, line.card_id) > limit) return `${name}: tối đa ${limit} bản`;
+		if (limit === 0) return problem("deck_banned", { card: line.card_id });
+		if (copiesOf(lines, line.card_id) > limit) return problem("deck_over_limit", { card: line.card_id, limit });
 	}
 	for (const line of lines) {
 		const have = ownedOf(ctx, line.card_id, line.printing);
-		if (line.count > have) return `${ctx.cards[line.card_id].name} (${PRINTING_LABEL[line.printing]}): bạn chỉ có ${have} bản`;
+		if (line.count > have) return problem("deck_not_owned", { card: line.card_id, printing: line.printing, have });
 	}
 	return undefined;
 }
 
 /** Why one more copy of this card in this printing cannot go in, or undefined when it can. */
-export function addBlock(lines: DeckCard[], id: string, printing: PrintingStyle, ctx: DeckRuleContext): string | undefined {
+export function addBlock(lines: DeckCard[], id: string, printing: PrintingStyle, ctx: DeckRuleContext): DeckProblem | undefined {
 	const card = deckCard(ctx, id);
-	if (!card) return `Lá không tồn tại: ${id}`;
-	if (deckSize(lines) >= DECK_MAX) return `Deck đã đủ ${DECK_MAX} lá`;
+	if (!card) return problem("deck_unknown_card", { card: id });
+	if (deckSize(lines) >= DECK_MAX) return problem("deck_full", { max: DECK_MAX });
 	const limit = limitOf(ctx, id);
-	if (limit === 0) return `${card.name} bị cấm`;
-	if (copiesOf(lines, id) >= limit) return `${card.name}: tối đa ${limit} bản`;
+	if (limit === 0) return problem("deck_banned", { card: id });
+	if (copiesOf(lines, id) >= limit) return problem("deck_over_limit", { card: id, limit });
 	const have = ownedOf(ctx, id, printing);
 	const inDeck = lines.find((line) => line.card_id === id && line.printing === printing)?.count ?? 0;
-	if (inDeck >= have) return `${card.name} (${PRINTING_LABEL[printing]}): bạn chỉ có ${have} bản`;
+	if (inDeck >= have) return problem("deck_not_owned", { card: id, printing, have });
 	return undefined;
 }
 

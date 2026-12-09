@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import { Box, Button, chakra, Flex, HStack, Input, Stack, Text } from "@chakra-ui/react";
 import type { CardInfo, DeckCard } from "@/types";
-import { DECK_MAX, DECK_MIN, PRINTING_LABEL } from "@/utils";
+import { DECK_MAX, DECK_MIN, printingLabel } from "@/utils";
 
 export interface DeckColumnProps {
 	name: string;
@@ -79,7 +79,7 @@ export function DeckColumn({ name, onNameChange, nameRef, lines, cards, addBlock
 				<chakra.ul listStyleType="none" display="flex" flexDirection="column" gap="1" maxH="60vh" overflowY="auto">
 					{lines.map((line, index) => {
 						const card = cards[line.card_id];
-						const label = `${card?.name ?? line.card_id} (${PRINTING_LABEL[line.printing] ?? line.printing})`;
+						const label = `${card?.name ?? line.card_id} (${printingLabel(line.printing)})`;
 						const blocked = addBlockOf(line);
 						const current = active && index === selected;
 						return (
@@ -99,7 +99,7 @@ export function DeckColumn({ name, onNameChange, nameRef, lines, cards, addBlock
 									<Text flex="1" minW="0" fontSize="sm" color="panel.fg" truncate title={label}>
 										{card?.name ?? line.card_id}{" "}
 										<Text as="span" color="panel.muted" fontSize="xs">
-											{PRINTING_LABEL[line.printing] ?? line.printing}
+											{printingLabel(line.printing)}
 										</Text>
 									</Text>
 									<Button size="2xs" variant="outline" color="panel.fg" aria-label={`Bớt một ${label}`} onClick={() => onRemove(line)} data-native-keys>

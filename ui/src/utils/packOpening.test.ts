@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { setUiLanguage } from "@/i18n";
 import type { PackPull } from "@/types";
 import { enterFlip, INITIAL_OPENING, openingReducer, parsePulls, type OpeningState } from "./packOpening";
 
@@ -140,5 +141,22 @@ describe("parsePulls", () => {
 		for (const body of [undefined, null, {}, "x", [{ id: "a" }], [{ id: 1, printing: "normal", rarity: "common" }]]) {
 			expect(() => parsePulls(body)).toThrow();
 		}
+	});
+});
+
+describe("opening error texts", () => {
+	afterEach(() => setUiLanguage("vi"));
+
+	it("an empty pack reads in the interface language", () => {
+		const opened = openingReducer(openingReducer(INITIAL_OPENING, { type: "tear" }), { type: "opened", pulls: [] });
+		expect(opened.error).toBe("Gói không có lá nào");
+		setUiLanguage("en");
+		expect(openingReducer(openingReducer(INITIAL_OPENING, { type: "tear" }), { type: "opened", pulls: [] }).error).toBe("The pack has no cards");
+	});
+
+	it("a malformed answer reads in the interface language", () => {
+		expect(() => parsePulls("nope")).toThrow("Máy chủ trả về dữ liệu không hợp lệ");
+		setUiLanguage("en");
+		expect(() => parsePulls("nope")).toThrow("The server returned invalid data");
 	});
 });

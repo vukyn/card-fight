@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/i18n/errors";
 import { useState, type FormEvent } from "react";
 import { Box, Button, Field, Flex, Heading, HStack, Input, Stack, Text } from "@chakra-ui/react";
 import { login, register, type AuthUser } from "@/apis";
@@ -42,7 +43,7 @@ export function LoginPage({ onDone, api = REAL_API }: LoginPageProps) {
 			const user = await (mode === "login" ? api.login : api.register)(username, password);
 			onDone(user);
 		} catch (failure) {
-			setError(failure instanceof Error ? failure.message : String(failure));
+			setError(errorText(failure));
 			setBusy(false);
 		}
 	};

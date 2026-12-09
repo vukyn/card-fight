@@ -48,6 +48,16 @@ export const vi = {
 			advanced: "Nâng cao",
 		},
 	},
+	cards: {
+		rarity: { common: "Thường", rare: "Hiếm", epic: "Sử thi", legendary: "Huyền thoại" },
+		rarityAria: "Độ hiếm: {{rarity}}",
+		printing: { normal: "Thường", fullart: "Tràn viền", foil: "Foil", colorless: "Không màu", manga: "Manga" },
+		spellKind: { instant: "Dùng ngay", equip: "Trang bị", environment: "Môi trường", continuous: "Liên tục" },
+		typeName: { spell: "Lá Phép", spellKind: "Lá Phép {{kind}}", trap: "Lá Bẫy" },
+		typeLine: { spell: "PHÉP", spellKind: "PHÉP · {{kind}}", trap: "BẪY" },
+		tagGroup: "Nhóm:",
+		unit: "lá",
+	},
 	errors: {
 		not_logged_in: "Chưa đăng nhập",
 		bad_credentials: "Sai tên đăng nhập hoặc mật khẩu",
@@ -82,6 +92,8 @@ export const vi = {
 		review_running: "review đang chạy",
 		match_start_failed: "không bắt đầu được ván",
 		agent_start_failed: "không khởi động được agent",
+		pack_empty: "Gói không có lá nào",
+		pack_malformed: "Máy chủ trả về dữ liệu không hợp lệ",
 		deck_full: "Deck đã đủ {{max}} lá",
 	},
 } as const;

@@ -1,6 +1,6 @@
 import { Box, chakra, Stack, Text } from "@chakra-ui/react";
 import type { PackInfo, PrintingStyle, Rarity } from "@/types";
-import { PRINTING_LABEL, RARITY_LABEL } from "@/utils";
+import { printingLabel, rarityLabel } from "@/utils";
 
 const RANK: Rarity[] = ["common", "rare", "epic", "legendary"];
 
@@ -41,7 +41,7 @@ export function OddsTable({ pack }: OddsTableProps) {
 							<tr key={rarity}>
 								<chakra.th scope="row" textAlign="left" fontWeight="500" py="0.5" pr="4" color="panel.fg" whiteSpace="nowrap">
 									<Box as="span" display="inline-block" w="2" h="2" mr="2" rounded="full" bg={`rarity.${rarity}`} aria-hidden />
-									{RARITY_LABEL[rarity]}
+									{rarityLabel(rarity)}
 								</chakra.th>
 								<OddsBar percent={slot.rarity[rarity] ?? 0} color={`rarity.${rarity}`} />
 								<Box as="td" textAlign="right" py="0.5" color="panel.fg" fontWeight="700">
@@ -62,7 +62,7 @@ export function OddsTable({ pack }: OddsTableProps) {
 					{PRINTINGS.filter((style) => pack.printing[style] !== undefined).map((style) => (
 						<tr key={style}>
 							<chakra.th scope="row" textAlign="left" fontWeight="500" py="0.5" pr="4" color="panel.fg" whiteSpace="nowrap">
-								{PRINTING_LABEL[style]}
+								{printingLabel(style)}
 							</chakra.th>
 							<OddsBar percent={pack.printing[style] ?? 0} color="cardBack.edge" />
 							<Box as="td" textAlign="right" py="0.5" color="panel.fg" fontWeight="700">

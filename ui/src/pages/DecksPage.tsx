@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/i18n/errors";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Flex, Heading, HStack, Stack, Text } from "@chakra-ui/react";
 import { DeckEditor, DeckList } from "@/components/decks";
@@ -38,7 +39,6 @@ export interface DecksPageProps {
 
 const REAL_API: DecksPageApi = { getCards, getKeywords, getFactions, getTags, getCollection, getMyDecks, getMyDeck, createMyDeck, updateMyDeck, deleteMyDeck };
 
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 type Load = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; decks: MyDeckSummary[]; cards: Record<string, CardInfo>; owned: OwnedCounts };
 const NO_CARDS: Record<string, CardInfo> = {};
@@ -75,7 +75,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 						cards: cards ?? {},
 						owned: ownedCounts(Array.isArray(collection?.cards) ? collection.cards : []),
 					}),
-				(failure) => alive && setLoad({ state: "error", message: message(failure) }),
+				(failure) => alive && setLoad({ state: "error", message: errorText(failure) }),
 			);
 		return () => {
 			alive = false;
@@ -130,7 +130,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 	const refreshList = () => {
 		apiRef.current.getMyDecks().then(
 			(decks) => setLoad((current) => (current.state === "ready" ? { ...current, decks: Array.isArray(decks) ? decks : [] } : current)),
-			(failure) => setError(message(failure)),
+			(failure) => setError(errorText(failure)),
 		);
 	};
 
@@ -141,7 +141,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 			(full) => setView((current) => (current.kind === "opening" && current.id === deck.id ? { kind: "edit", deck: full } : current)),
 			(failure) => {
 				setView({ kind: "list" });
-				setError(message(failure));
+				setError(errorText(failure));
 			},
 		);
 	};
@@ -154,7 +154,7 @@ export function DecksPage({ onBack, username, api = REAL_API, draftStorage }: De
 			// A draft of a deleted deck would come back if the id were ever reused; storage failures are ignored inside.
 			if (username !== undefined) clearDeckDraft(deckDraftKey(username, deck.id), draftStorage);
 		} catch (failure) {
-			setError(message(failure));
+			setError(errorText(failure));
 		}
 		refreshList();
 	};

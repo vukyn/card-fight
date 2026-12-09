@@ -1,4 +1,5 @@
 import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
+import { useTranslation } from "react-i18next";
 import { CARD_BOX, CARD_RADIUS } from "./faceProps";
 
 export interface CardBackProps {
@@ -13,6 +14,7 @@ const LATTICE =
 
 /** The face-down side of a card (deck, opponent's hand). Same back for every printing. */
 export function CardBack({ size, count }: CardBackProps) {
+	const { t } = useTranslation();
 	const box = CARD_BOX[size];
 	const medallion = size === "board" ? 34 : 40;
 
@@ -52,7 +54,7 @@ export function CardBack({ size, count }: CardBackProps) {
 				) : (
 					<Text color="cardBack.fg" fontWeight="700" fontSize={size === "board" ? "13px" : "15px"} lineHeight="1">
 						{count}
-						<VisuallyHidden> lá</VisuallyHidden>
+						<VisuallyHidden> {t("cards.unit")}</VisuallyHidden>
 					</Text>
 				)}
 			</Flex>

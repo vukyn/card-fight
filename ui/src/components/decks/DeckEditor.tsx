@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Flex, Heading, HStack, Kbd, Stack, Text } from "@chakra-ui/react";
 import { CatalogFilters, CatalogGrid } from "@/components/catalog";
 import { ConfirmDialog } from "@/components/duel/ConfirmDialog";
+import { errorText, type DeckProblem } from "@/i18n/errors";
 import { useDeckEditorKeys, type DeckEditorZone } from "@/hooks";
 import type { CardInfo, DeckCard, Faction, Keyword, MyDeck, PrintingStyle, SaveDeckRequest, Tag } from "@/types";
 import {
@@ -58,15 +59,14 @@ export interface DeckEditorProps {
 	storage?: Storage;
 }
 
-const nameProblem = (name: string) => {
+const nameProblem = (name: string): DeckProblem | undefined => {
 	const length = [...name.trim()].length;
-	return length < 1 || length > 40 ? "Tên deck 1–40 ký tự" : undefined;
+	return length < 1 || length > 40 ? { code: "deck_bad_name", params: {} } : undefined;
 };
 
 /** Stable comparison of what a save would send. */
 const snapshot = (name: string, lines: DeckCard[], cards: Record<string, CardInfo>) => JSON.stringify({ name: name.trim(), cards: sortLines(lines, cards) });
 
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /**
  * The deck editor: catalog filters and grid, the highlighted card with its printing choice, and
@@ -101,7 +101,10 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 	const highlighted = index >= 0 ? visible[index] : undefined;
 	const lineIndex = clampCursor(line, lines.length);
 	const dirty = snapshot(name, lines, cards) !== baseline;
-	const problem = deckProblem(lines, ctx) ?? nameProblem(name);
+	const nameOf = (id: string) => (cards[id] && !cards[id].token ? cards[id].name : id);
+	const show = (found: DeckProblem | undefined) => (found ? errorText(found, nameOf) : undefined);
+	const problemFound = deckProblem(lines, ctx) ?? nameProblem(name);
+	const problem = show(problemFound);
 
 	// Unsaved changes live in the draft; a clean editor leaves none behind.
 	useEffect(() => {
@@ -150,7 +153,7 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 			setRestored(false);
 			setSaved(true);
 		} catch (failure) {
-			setSaveError(message(failure));
+			setSaveError(errorText(failure, nameOf));
 		} finally {
 			setSaving(false);
 		}
@@ -250,7 +253,7 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 							owned={owned}
 							printing={printingOf(highlighted)}
 							onChoose={(style) => setChosen((current) => ({ ...current, [highlighted.id]: style }))}
-							blocked={addBlock(lines, highlighted.id, printingOf(highlighted), ctx)}
+							blocked={show(addBlock(lines, highlighted.id, printingOf(highlighted), ctx))}
 							onAdd={addHighlighted}
 						/>
 					) : (
@@ -270,7 +273,7 @@ export function DeckEditor({ cards, owned, keywords, factions, tags, deck, onSav
 						nameRef={nameRef}
 						lines={lines}
 						cards={cards}
-						addBlockOf={(target) => addBlock(lines, target.card_id, target.printing, ctx)}
+						addBlockOf={(target) => show(addBlock(lines, target.card_id, target.printing, ctx))}
 						onAdd={(target) => add(target.card_id, target.printing)}
 						onRemove={remove}
 						selected={lineIndex}

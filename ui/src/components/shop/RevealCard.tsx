@@ -1,7 +1,7 @@
 import { Box, chakra, VisuallyHidden } from "@chakra-ui/react";
 import { CARD_BOX, CardBack, CardFace } from "@/components/card";
 import type { Card, PackPull } from "@/types";
-import { PRINTING_LABEL, RARITY_LABEL, type CardArtResult } from "@/utils";
+import { printingLabel, rarityLabel, type CardArtResult } from "@/utils";
 import { beatMs, motion, MOTION_MS, rarityColorVar } from "./motion";
 
 const BOX = CARD_BOX.hand;
@@ -40,7 +40,7 @@ export function RevealCard({ pull, card, art, index, total, flipped, phase, curs
 			: motion(reducedMotion, "cardDeal", MOTION_MS.deal, { delay: index * MOTION_MS.dealStagger });
 	// Face up, the name comes from the face itself (its visible text must be in the name, per axe),
 	// with the position and the printing added for screen readers.
-	const downLabel = `Lá ${index + 1}, úp, ${RARITY_LABEL[pull.rarity]}`;
+	const downLabel = `Lá ${index + 1}, úp, ${rarityLabel(pull.rarity)}`;
 
 	return (
 		<chakra.button
@@ -119,7 +119,7 @@ export function RevealCard({ pull, card, art, index, total, flipped, phase, curs
 					<CardBack size="hand" />
 				</Box>
 			)}
-			{flipped && <VisuallyHidden>{`, bản in ${PRINTING_LABEL[art.style]}`}</VisuallyHidden>}
+			{flipped && <VisuallyHidden>{`, bản in ${printingLabel(art.style)}`}</VisuallyHidden>}
 		</chakra.button>
 	);
 }

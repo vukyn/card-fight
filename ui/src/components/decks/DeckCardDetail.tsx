@@ -1,7 +1,7 @@
 import { Box, Button, chakra, Flex, Stack, Text } from "@chakra-ui/react";
 import type { CardInfo, Faction, Keyword, PrintingStyle, Tag } from "@/types";
 import { CardFace, CardTypeText, FactionLine, RulesText, TagLine } from "@/components/card";
-import { collectorCode, hasRules, PRINTING_LABEL, RARITY_LABEL, type OwnedCounts } from "@/utils";
+import { collectorCode, hasRules, printingLabel, rarityLabel, type OwnedCounts } from "@/utils";
 import { cardOf } from "@/components/catalog/cardOf";
 
 export interface DeckCardDetailProps {
@@ -22,7 +22,7 @@ export interface DeckCardDetailProps {
 /** The highlighted card in the editor: the chosen printing's face, every printing with its owned count to choose from, and the add button. */
 export function DeckCardDetail({ card, keywords, factions, tags, owned, printing, onChoose, blocked, onAdd }: DeckCardDetailProps) {
 	const face = card.printings.find((entry) => entry.style === printing) ?? card.printings[0];
-	const heading = card.series && card.no !== undefined ? `${collectorCode({ series: card.series, no: card.no })}${card.rarity ? ` · ${RARITY_LABEL[card.rarity]}` : ""}` : "";
+	const heading = card.series && card.no !== undefined ? `${collectorCode({ series: card.series, no: card.no })}${card.rarity ? ` · ${rarityLabel(card.rarity)}` : ""}` : "";
 	return (
 		<Stack gap="3">
 			<Box>
@@ -68,7 +68,7 @@ export function DeckCardDetail({ card, keywords, factions, tags, owned, printing
 								color={chosen ? "cursor.ink" : "panel.fg"}
 								fontWeight={chosen ? "700" : "500"}
 							>
-								{PRINTING_LABEL[entry.style]} · {have > 0 ? `có ${have}` : "chưa có"}
+								{printingLabel(entry.style)} · {have > 0 ? `có ${have}` : "chưa có"}
 							</chakra.button>
 						);
 					})}
