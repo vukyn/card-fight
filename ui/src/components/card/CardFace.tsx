@@ -16,11 +16,6 @@ export interface CardFaceProps {
 	style: PrintingStyle;
 	/** Load the art at once instead of lazily; for faces that must show their art the moment they appear. */
 	eager?: boolean;
-	/**
-	 * Show the full art even at a table size. By default `board` and `hand` faces show the small
-	 * thumbnail and `detail` the full art; a face shown on its own, as a reveal, sets this.
-	 */
-	fullArt?: boolean;
 	rarity?: Rarity;
 	size: CardSize;
 	stance?: Stance;
@@ -66,11 +61,12 @@ const STATE_STYLE: Record<CardState, BoxProps> = {
 };
 
 /** One card face in the card's printing; `defense` lies it sideways inside a horizontal slot. */
-export function CardFace({ card, image, focusY, eager, fullArt = false, style, rarity, size, stance = "attack", state = "idle", atkBonus, defBonus, keywords, factions, tags }: CardFaceProps) {
+export function CardFace({ card, image, focusY, eager, style, rarity, size, stance = "attack", state = "idle", atkBonus, defBonus, keywords, factions, tags }: CardFaceProps) {
 	const Face = FACES[style] ?? ParchmentFace;
 	const defense = stance === "defense";
 	const box = size === "detail" ? undefined : CARD_BOX[size];
-	const thumb = size !== "detail" && !fullArt;
+	// Table sizes (board, hand) show the small thumbnail; the detail face shows the full art.
+	const thumb = size !== "detail";
 
 	const face = (
 		<Box

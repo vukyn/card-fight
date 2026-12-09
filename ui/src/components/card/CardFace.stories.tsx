@@ -113,17 +113,12 @@ export const BrokenImage: Story = {
 
 /**
  * Served art (`/cards/img/`) at the table sizes loads its small thumbnail (`make thumbs`,
- * 256 px wide); the detail face, and a table-size face with `fullArt` (a reveal), load the full file.
+ * 256 px wide); the detail face loads the full file.
  */
 export const ThumbnailAtTableSizes: Story = {
 	render: () => (
 		<Flex p="6" gap="5" align="flex-end" wrap="wrap">
 			<AllSizes id="slime_token" style="normal" />
-			<Labeled caption="hand, fullArt">
-				<Box data-full-art-face>
-					<CardFace card={card("slime_token", "normal")} image={artOf("slime_token", "normal")} fullArt style="normal" size="hand" />
-				</Box>
-			</Labeled>
 		</Flex>
 	),
 	play: async ({ canvasElement }) => {
@@ -131,11 +126,10 @@ export const ThumbnailAtTableSizes: Story = {
 		const board = imageOf('[data-size="board"]');
 		const hand = imageOf('[data-size="hand"]'); // the first hand face is AllSizes' own
 		const detail = imageOf('[data-size="detail"]');
-		const full = imageOf("[data-full-art-face]");
 		for (const image of [board, hand]) await expect(image.getAttribute("src")).toBe("/cards/img/thumbs/slime_token.webp");
-		for (const image of [detail, full]) await expect(image.getAttribute("src")).toBe("/cards/img/slime_token.webp");
+		await expect(detail.getAttribute("src")).toBe("/cards/img/slime_token.webp");
 		await waitFor(() => {
-			for (const image of [board, hand, detail, full]) expect(image.naturalWidth).toBeGreaterThan(0);
+			for (const image of [board, hand, detail]) expect(image.naturalWidth).toBeGreaterThan(0);
 		});
 		await expect(board.naturalWidth).toBe(256);
 		await expect(detail.naturalWidth).toBeGreaterThan(256);

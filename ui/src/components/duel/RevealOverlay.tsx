@@ -63,7 +63,7 @@ export function RevealOverlay({ me, opponent, catalog, reducedMotion }: RevealOv
 								animationDelay={reduced ? "0ms" : `${index * STAGGER_MS}ms`}
 								animationFillMode="both"
 							>
-								<CardFace card={card} image={art?.image} eager fullArt focusY={art?.focusY} style={art?.style ?? "normal"} rarity={art?.info?.rarity} size="hand" />
+								<CardFace card={card} image={art?.image} eager focusY={art?.focusY} style={art?.style ?? "normal"} rarity={art?.info?.rarity} size="hand" />
 							</Box>
 						);
 					})}
