@@ -2592,7 +2592,7 @@ Raised 2026-11-29 out of `CRD-010`, built 2026-11-30 (spec `docs/superpowers/spe
 - **Card.** Nightmare Room / Phòng Ác Mộng, **MYT 111**, epic, faction-less continuous spell, 5 turns, no upkeep, no script, printings `normal` + `foil` + `fullart` (as Typhoon and Silencing Seal), image `nightmare_room.webp` (art shipped with the card, `data/cards/art/nightmare_room.md`).
 - **Log and UI.** No new detail: the extra reads as the existing effect-damage line ("<ai> gây 1 sát thương (Phòng Ác Mộng)"). The rules text (`docs/HowToPlay.md` + `HowToPlayDialog`, asserted in its story) gained one sentence; `ui/src/types/game.ts` lists the key.
 - **Moved:** `TestShippedDataLoads` (181, MYT 111), the agent-text golden (regenerated with `UPDATE_GOLDEN=1`, the card being owner-approved in `CRD-028` with its text fixed; the diff adds only `nightmare_room`), `make faction-docs` and `docs/factions/shared.md` (the burn group is complete), the register in `docs/card-design.md`, `docs/mechanics.md` (Continuous spells, Turn wards), `docs/lua-api.md` (v68: return values), the `internal/effects/sandbox.go` version note, the agent prompt (`internal/agent/claude.md.tmpl`).
-- **Not done:** unmeasured in play; stall decks' answer to burn and pings is `CRD-036`.
+- **Not done:** unmeasured in play; stall decks' answer to burn and pings was `CRD-036`, refused 2026-12-09 (burn is a strategy).
 - **Guards.** `internal/engine/nightmare_room_test.go` (two events, copies stack, battle damage direct and excess, HP cost, ward, lethal base, the extra as the winning hit, no loop, `Pending`, destroyed, cast and expired, own damage, the opponent's own damage, Bitter Fruit, the v68 return: 3 / 4 / 0 and capped at the HP left), `TestContinuousEffectDamageBonus` (cards), `internal/effects/nightmare_room_test.go` (data; Volcanic Burst's cost unchanged and its 5 raised to 6; a script reading `ctx.damage`'s total), `TestNightmareRoomDamageInAgentView` (mcpserver), `TestPromptNightmareRoom` (agent), the `HowToPlayDialog` story.
 
 ## `CRD-025`
@@ -2601,8 +2601,8 @@ Raised 2026-11-29 out of `CRD-010`, built 2026-11-30 (spec `docs/superpowers/spe
 
 - **The evidence.** The 2026-12-01 bo3, Lạc Hồng (human) against Hiệp sĩ (Claude), `runs/20261201-231918`, `-233157`, `-234556`. Game 2, 26 turns: Claude never attacked past the Taunt walls and won on Battle Mage pings alone, 17 activations, 34 damage, the human dealt 0. At DEF 5 the Mage also sits above the Mực nước until level 5. One game; no win rate for Battle Mage decks was measured.
 - **Options weighed.** Change the card (once per turn per player, a HP cost, a field requirement) or give stall decks an answer. On 2026-12-05 the owner tied the question to the burn cards of `CRD-028`, which feed the same stall-and-burn plan; all six shipped by 2026-12-08, Nightmare Room (`EFX-089`) last, which makes each ping 3.
-- **Owner decision 2026-12-08.** Do not change Battle Mage; give stall decks an answer. That answer is a new open item, `CRD-036` (nothing designed yet).
-- **Reopen as a new item when:** a measured win rate for Battle Mage decks over N games puts it above the pool, or stall decks still have no answer after `CRD-036` ships.
+- **Owner decision 2026-12-08.** Do not change Battle Mage; give stall decks an answer. That answer became `CRD-036`, refused by the owner on 2026-12-09 before anything was designed (burn is a deck strategy).
+- **Reopen as a new item when:** a measured win rate for Battle Mage decks over N games puts it above the pool, or play shows stall decks cannot win against it at all.
 
 ## `EFX-086`
 
@@ -2658,3 +2658,7 @@ Raised 2026-11-29 out of `CRD-010`, built 2026-11-30 (spec `docs/superpowers/spe
 - **Kept.** The `coming_soon` path (loader, 409 `Gói sắp ra mắt`, `ComingSoonBadge`) stays for future packs; no shipped pack uses it today. The `ShopPage` `ComingSoon` story now uses a made-up pack (`next_booster`) instead of the MYT pack.
 - **Missing art file.** Neither the loader nor any test checks that a pack's `image` exists on disk (only a bare file name is validated); without the file the shelf shows a broken image, since the pattern fallback runs only when `image` is empty.
 - **Guards.** `TestMythPoolHas117CardsNormalFirst` (`internal/cards`: count, numbering, normal first, one card per weighed rarity), `TestLoadBasBooster` (MYT for sale, its image, the BAS tables), `TestMythBoosterOpens` (`internal/shop`: 2000 opens, only MYT cards, never a token, faction-less cards and all four rarities rolled), `TestPackNeverRollsToken` (now covers MYT).
+
+## `CRD-036`
+
+Refused 2026-12-09 by the owner: "bỏ qua, deck burn là 1 chiến thuật". Raised 2026-12-08 out of `CRD-025`; nothing was designed or measured. Four shapes were offered (a lasting −1 to each effect damage taken, a trap destroying the pinging monster, effect damage turned into healing, a per-turn cap on effect damage as a rule), with a faction-less MYT card as the home; the owner declined all of them. The existing answers stay: Warding Charm, Sealing Rune / Nullify, Silencing Seal and Royal Edict, Gust and Typhoon. The refusal and what would reopen it are in `TODO.md` § Decided against.
