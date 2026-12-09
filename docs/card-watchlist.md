@@ -12,7 +12,7 @@ way to use it without its condition, a way to cycle it).
   (no shipped deck runs it).
 - **Flow:** `watch` → `TODO` (an item once the evidence is enough, e.g. seen in 3+ games or the owner asks) →
   removed from this file when fixed, with the record in `docs/decisions.md` under that item's code.
-- **Not here:** cards already under a `TODO.md` item (Battle Mage: kept as printed, `CRD-025` refused, stall decks' answer is `CRD-036`; the shipped decks, `tay_du_pilgrims` among them, `CRD-035`; its list change and measurement were `CRD-030`, closed 2026-12-08).
+- **Not here:** cards already under a `TODO.md` item (Battle Mage: kept as printed, `CRD-025` refused, stall decks get no answer, burn is a strategy: `CRD-036` refused; the shipped decks, `tay_du_pilgrims` among them, `CRD-035`; its list change and measurement were `CRD-030`, closed 2026-12-08).
 
 First filled 2026-12-07 from a scan of every lesson file (26 games) and `games.md`; updated the same day with g27-g31 (`tay_du_pilgrims` vs `goblin`, `dragon`, `knight`, `forest` x2: 2 won, 3 lost); g32-g33 added the same night (both lost vs Lạc Hồng).
 
