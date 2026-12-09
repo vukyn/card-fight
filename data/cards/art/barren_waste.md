@@ -1,6 +1,6 @@
 # Đồng Hoang (`barren_waste`, `MYT-118`)
 
-Tên: Barren Waste / Đồng Hoang. Barren Waste là lá Phép Môi trường không phe, độ hiếm Hiếm. Hiệu ứng: "Quái của bên có nhiều quái hơn không được tấn công. Cuối lượt: nếu hai bên có số quái bằng nhau, phá lá này." Hai toán quân đứng hai đầu một đồng bằng khô cằn, không bên nào dám tiến.
+Tên: Barren Waste / Đồng Hoang. Barren Waste là lá Phép Môi trường không phe, độ hiếm Hiếm. Hiệu ứng: "Quái của bên có nhiều quái hơn không được tấn công. Cuối mỗi lượt: nếu hai bên có số quái bằng nhau, phá lá này." Hai toán quân đứng hai đầu một đồng bằng khô cằn, không bên nào dám tiến.
 
 Khi vẽ lại, giữ các đặc điểm:
 - đồng bằng nứt nẻ, bạc màu nắng, xương và vũ khí gãy vùi trong bụi;

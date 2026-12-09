@@ -2443,7 +2443,7 @@ cards:
     spell: environment
     rarity: rare
     environment: {lock: larger_side}
-    text: "Quái của bên có nhiều quái hơn không được tấn công. Cuối lượt: nếu hai bên có số quái bằng nhau, phá lá này."
+    text: "Quái của bên có nhiều quái hơn không được tấn công. Cuối mỗi lượt: nếu hai bên có số quái bằng nhau, phá lá này."
     text_en: "Monsters of the side with more monsters cannot attack. At the end of each turn, if both sides have the same number of monsters, destroy this card."
     printings:
       - style: normal

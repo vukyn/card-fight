@@ -26,7 +26,7 @@ func TestBarrenWasteData(t *testing.T) {
 	if c.Text != "Monsters of the side with more monsters cannot attack. At the end of each turn, if both sides have the same number of monsters, destroy this card." {
 		t.Fatalf("text_en %q", c.Text)
 	}
-	if m.ViResolved.Text != "Quái của bên có nhiều quái hơn không được tấn công. Cuối lượt: nếu hai bên có số quái bằng nhau, phá lá này." {
+	if m.ViResolved.Text != "Quái của bên có nhiều quái hơn không được tấn công. Cuối mỗi lượt: nếu hai bên có số quái bằng nhau, phá lá này." {
 		t.Fatalf("text %q", m.ViResolved.Text)
 	}
 	decks, err := cards.LoadDecks("../../data/decks", pool, meta, nil)
