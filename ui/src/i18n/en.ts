@@ -577,6 +577,7 @@ export const en: Messages = {
 		specialOnly: "{{special}} only",
 		tagLimit: "Only 1 {{tag}} monster per field",
 		summonFree: "If the opponent's field has a {{tag}} monster: you may {{special}} this card from your hand onto your field at no cost",
+		followSummon: "{{follow}}: when another {{faction}} faction monster (not {{name}}) is summoned onto your field, you may {{special}} this card from your hand",
 		summonOpp: "{{special}} from your hand onto the opponent's field (the opponent controls it) by sacrificing {{amount}} of the opponent's monsters",
 		attackNeedsName: 'Can attack only while your field has a "{{name}}" monster',
 		attackNeedsContains: 'Can attack only while your field has a monster with "{{name}}" in its name',

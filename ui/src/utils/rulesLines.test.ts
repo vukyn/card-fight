@@ -341,6 +341,15 @@ describe("English cost line shapes", () => {
 	});
 });
 
+describe("English Xuống theo quân (CRD-040)", () => {
+	it("reads the follow line", () => {
+		const soldier: Card = { ...vanilla, name: "Heavenly Soldier", follow_summon: { faction: "tay_du" } };
+		expect(flagLines(soldier, englishKeywords, englishFactions, undefined, "en")).toEqual([
+			{ id: "follow_summon", text: "Follow the Army: when another Journey West faction monster (not Heavenly Soldier) is summoned onto your field, you may Special Summon this card from your hand" },
+		]);
+	});
+});
+
 describe("connectives follow lang, not the keyword label", () => {
 	const sacrifice = (faction: string): Card => ({ ...vanilla, cost: { sacrifice: 1, sacrifice_match: { faction } } });
 	it("puts English connectives around Vietnamese labels", () => {

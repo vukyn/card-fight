@@ -112,7 +112,7 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?
 	if (card.follow_summon) {
 		out.push({
 			id: "follow_summon",
-			text: `${keywordLabel("follow_summon", keywords)}: khi một quái Phe ${factionLabel(card.follow_summon.faction, factions)} khác (không phải ${card.name}) được triệu hồi lên sân bạn, có thể ${keywordLabel("special_summon", keywords)} lá này từ tay`,
+			text: t("rules.followSummon", { follow: keywordLabel("follow_summon", keywords, lang), faction: factionLabel(card.follow_summon.faction, factions), name: card.name, special: keywordLabel("special_summon", keywords, lang) }),
 		});
 	}
 	if (card.summon_opp) {

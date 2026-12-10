@@ -196,6 +196,7 @@ export const KEYWORDS: Keyword[] = [
   {
     id: "follow_summon",
     label: "Xuống theo quân",
+    label_en: "Follow the Army",
     color: "keyword.follow_summon",
     explain: "Quái trên tay: mỗi khi một quái khác thuộc Phe đã ghi (không phải bản sao của lá này) được triệu hồi lên sân bạn (Triệu hồi thường hoặc Triệu hồi ĐB) và sân còn ô trống, bạn được hỏi có Triệu hồi ĐB lá này từ tay không. Câu hỏi chỉ mở khi bạn đang giữ lá này, nên đối thủ biết bạn có nó trên tay.",
   },
