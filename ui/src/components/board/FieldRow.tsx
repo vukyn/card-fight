@@ -69,8 +69,8 @@ export function FieldRow({ units, slots, owner, catalog, cursorIdx, targetIdxs =
 						equips={equips}
 						equipTarget={equipTargetIdxs.includes(index)}
 						keywords={keywords}
-							factions={factions}
-							sideLock={sideLock}
+						factions={factions}
+						sideLock={sideLock}
 						fieldOwner={owner}
 					/>
 				);

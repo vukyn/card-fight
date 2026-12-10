@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
-
 import { Button, Dialog, Flex, Portal, Stack, Text } from "@chakra-ui/react";
 import type { Card, CardInfo, ChainLink, ChoiceOption, Decision, Faction, GameEvent, Keyword, SpellSlot, Tag } from "@/types";
 import { ThumbImage } from "@/components/card";

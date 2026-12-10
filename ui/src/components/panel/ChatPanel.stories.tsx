@@ -141,7 +141,7 @@ export const LongMessage: Story = {
 
 /** English: the chrome and the lock reasons read English; the messages stay exactly as sent (the chat is Vietnamese by design). */
 export const English: Story = {
-	args: { status: { on: true, busy: true, left: 2 } },
+	args: { lines: [...CONVERSATION, line(5, "claude", "Mình giữ [lá ẩn] cho lượt sau.")], status: { on: true, busy: true, left: 2 } },
 	beforeEach: uiLangStory("en"),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -151,6 +151,8 @@ export const English: Story = {
 		await expect(canvas.getByRole("status")).toHaveTextContent("Claude is typing…");
 		await expect(canvas.getByRole("switch", { name: "Enable chat" })).toHaveTextContent("On");
 		await expect(canvas.getByText(/Còn sớm lắm, ván này còn dài\./)).toBeInTheDocument();
+		// The chat is not agent text: the hidden mark stays as sent.
+		await expect(canvas.getByText("Mình giữ [lá ẩn] cho lượt sau.")).toBeInTheDocument();
 		await expect(canvasElement.querySelector('[data-from="claude"]')).toHaveTextContent("Claude:");
 		await expect(canvasElement.querySelector('[data-from="me"]')).toHaveTextContent("You:");
 		updateSettings({ uiLang: "vi" });

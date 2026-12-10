@@ -28,8 +28,6 @@ export interface CoinTossProps {
 
 const NEXT: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
-
-
 /**
  * The match opening over the table: a coin flips and lands on the toss winner's face (read from
  * the log, never computed), then the winner chooses to go first or second. When you won, two

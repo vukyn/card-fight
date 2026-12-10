@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { Button, Dialog, Flex, Portal, Stack, Text } from "@chakra-ui/react";
 import type { Card, CardInfo, Faction, Keyword } from "@/types";
 import { CardFace } from "@/components/card";
-
 import { cardArt } from "@/utils";
 
 export type OpeningChoice = "keep" | "redraw";

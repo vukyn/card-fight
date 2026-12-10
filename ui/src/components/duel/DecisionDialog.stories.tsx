@@ -614,7 +614,7 @@ export const EnglishMode: Story = {
 		const dialog = await within(document.body).findByRole("dialog", { name: "Hiệu ứng Slime" });
 		await expect(options(dialog).map((button) => button.textContent)).toEqual(["Attack, slot 1", "Defense, slot 1", "Không có bản dịch"]);
 		// Q2: the countdown is chrome, so it follows the interface language (Vietnamese here); the quoted pick follows the card text language.
-			await expect(dialog).toHaveTextContent(/Tự chọn "Attack, slot 1" sau \d+s/);
+		await expect(dialog).toHaveTextContent(/Tự chọn "Attack, slot 1" sau \d+s/);
 	},
 };
 

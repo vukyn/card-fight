@@ -92,7 +92,7 @@ function AgentLine({ item }: { item: AgentItem }) {
 			const text = item.text ?? "";
 			return text ? (
 				<Text fontSize="xs" color="stat.atk" wordBreak="break-word">
-					{text}
+					{agentText(text, t)}
 				</Text>
 			) : (
 				<Text fontSize="xs" color="panel.muted" fontStyle="italic">

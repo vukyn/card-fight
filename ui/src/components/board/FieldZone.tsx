@@ -197,8 +197,8 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 	if (target) parts.push(t("duel.board.target"));
 	const open = pickable && !unit;
 	if (open) parts.push(t("duel.board.slotPick"));
-	if (sacrifice === "chosen") parts.push(t("duel.board.sacrificeChosen", { sacrifice: keywordLabel("sacrifice", keywords).toLocaleLowerCase() }));
-	else if (sacrifice === "offered") parts.push(t("duel.board.sacrificeOffered", { sacrifice: keywordLabel("sacrifice", keywords).toLocaleLowerCase() }));
+	if (sacrifice === "chosen") parts.push(t("duel.board.sacrificeChosen", { sacrifice: keywordLabel("sacrifice", keywords).toLowerCase() }));
+	else if (sacrifice === "offered") parts.push(t("duel.board.sacrificeOffered", { sacrifice: keywordLabel("sacrifice", keywords).toLowerCase() }));
 	const lit = equipTarget && unit !== undefined;
 	if (lit) parts.push(t("duel.board.equipTarget"));
 	const inactive = unit !== undefined && dimmed && !cursor && !target && !used && !lit;

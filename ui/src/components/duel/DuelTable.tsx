@@ -582,7 +582,9 @@ export function DuelTable({
 							catalog={catalog}
 							spells={opponent.spells}
 							otherSpells={me.spells}
-							sideLock={sideLockNote(opponent, me, t)} keywords={keywords} factions={factions}
+							sideLock={sideLockNote(opponent, me, t)}
+							keywords={keywords}
+							factions={factions}
 							cursorIdx={cursor?.row === "oppField" ? cursor.idx : undefined}
 							targetIdxs={targeting?.targetIdxs}
 							usedIdxs={usedTheirs}
@@ -655,7 +657,9 @@ export function DuelTable({
 							catalog={catalog}
 							spells={me.spells}
 							otherSpells={opponent.spells}
-							sideLock={sideLockNote(me, opponent, t)} keywords={keywords} factions={factions}
+							sideLock={sideLockNote(me, opponent, t)}
+							keywords={keywords}
+							factions={factions}
 							cursorIdx={cursor?.row === "myField" ? cursor.idx : undefined}
 							usedIdxs={usedMine}
 							actionableIdxs={equipping && !equipping.opponent ? equipping.slots : actionableMine}
