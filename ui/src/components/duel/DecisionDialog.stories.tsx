@@ -214,10 +214,10 @@ const battleLog: GameEvent[] = [
 export const BattleDestroyWindow: Story = {
 	args: {
 		decision: { ...trapWindow, trigger: "ally_battle_destroyed", options: [{ id: "trap:0", label: "Lời Hẹn Ước" }, { id: "skip", label: "Bỏ qua" }] },
-		battleLine: battleDestroyLine(battleLog, 0),
 		spells: [{ card: promiseTrap, equip_to: -1, face_down: true }, null, null],
 	},
-	render: (args) => <TrapWindowNow {...args} inMs={20000} />,
+	// Built per render: the line is translated, so import time would read whatever language the last story left behind.
+	render: (args) => <TrapWindowNow {...args} battleLine={battleDestroyLine(battleLog, 0)} inMs={20000} />,
 	play: async ({ args }) => {
 		const dialog = await within(document.body).findByRole("dialog", { name: "Phản hồi quái bị phá" });
 		await expect(dialog.querySelector("[data-declare]")).toHaveTextContent("Dragon Whelp bị Berserker phá");
