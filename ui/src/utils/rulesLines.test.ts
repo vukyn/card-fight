@@ -282,10 +282,10 @@ describe("rulesLines", () => {
 		];
 		const card: Card = { ...vanilla, tag_limit: "kaiju", summon_free: { opp_tag: "kaiju" }, no_special_summon: true, special_by_tag: "oath", summon_by_tag: "offering" };
 		const want = [
-			"Normal Summon only, or Special Summon by a Oath card",
+			"Normal Summon only, or Special Summon by a card with the Oath tag",
 			"Only 1 Kaiju monster per field",
-			"If the opponent's field has a Kaiju monster: you may Special Summon this card from your hand onto your field at no cost",
-			"Can enter the field only by the effect of a Offering card",
+			"If the opponent's field has a monster with the Kaiju tag: you may Special Summon this card from your hand onto your field at no cost",
+			"Can enter the field only by the effect of a card with the Offering tag",
 		];
 		expect(flagLines(card, english, undefined, raw, "en").map((flag) => flag.text)).toEqual(want);
 		expect(flagLines(card, english, undefined, localizeTags(raw, "en"), "en").map((flag) => flag.text)).toEqual(want);
