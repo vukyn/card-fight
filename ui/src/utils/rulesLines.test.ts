@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { i18n } from "@/i18n";
 import type { Card } from "@/types";
 import { card, FACTIONS, KEYWORDS } from "@/fixtures";
 import { costParts, equipGrantLine, flagLines, hasRules, rulesLines } from "./rulesLines";
@@ -140,7 +143,7 @@ describe("rulesLines", () => {
 		expect(rulesLines({ ...vanilla, undying: 2 }, undefined)).toEqual(["Bất tử (2)"]);
 		expect(rulesLines({ ...vanilla, recall: true }, undefined)).toEqual(["Sau khi tấn công: Thu hồi"]);
 		const english = KEYWORDS.map((keyword) => (keyword.id === "recall" ? { ...keyword, label: "Recall" } : keyword));
-		expect(rulesLines({ ...vanilla, recall: true }, english)).toEqual(["After attacking: Recall"]);
+		expect(rulesLines({ ...vanilla, recall: true }, english, undefined, undefined, "en")).toEqual(["After attacking: Recall"]);
 	});
 	it("puts Bay right after taunt", () => {
 		expect(rulesLines({ ...full, taunt: true, flying: true, undying: 1 }, KEYWORDS).slice(0, 4)).toEqual([
@@ -224,9 +227,9 @@ describe("rulesLines", () => {
 		expect(rulesLines(weighted({ contains: "X" }), undefined)).toEqual(['Hiến tế (2; quái tên có "X" tính 2)']);
 		const english = KEYWORDS.map((keyword) => (keyword.id === "sacrifice" ? { ...keyword, label: "Sacrifice" } : keyword));
 		const factionsEN = FACTIONS.map((faction) => (faction.id === "lac_hong" ? { ...faction, label: "Lac Hong" } : faction));
-		expect(rulesLines(weighted({ faction: "lac_hong" }), english, factionsEN)).toEqual(["Sacrifice (2; a Lac Hong faction monster counts 2)"]);
-		expect(rulesLines(weighted({ name: "X" }), english)).toEqual(['Sacrifice (2; a "X" monster counts 2)']);
-		expect(rulesLines(weighted({ contains: "X" }), english)).toEqual(['Sacrifice (2; a monster with "X" in its name counts 2)']);
+		expect(rulesLines(weighted({ faction: "lac_hong" }), english, factionsEN, undefined, "en")).toEqual(["Sacrifice (2; a Lac Hong faction monster counts 2)"]);
+		expect(rulesLines(weighted({ name: "X" }), english, undefined, undefined, "en")).toEqual(['Sacrifice (2; a "X" monster counts 2)']);
+		expect(rulesLines(weighted({ contains: "X" }), english, undefined, undefined, "en")).toEqual(['Sacrifice (2; a monster with "X" in its name counts 2)']);
 	});
 	it("prints an attack condition chip (EFX-072)", () => {
 		expect(flagLines({ ...vanilla, attack_needs: { name: "Prince Charming" } }, undefined)).toEqual([
@@ -307,5 +310,57 @@ describe("rulesLines with several effects", () => {
 		const env = { ...vanilla, type: "spell" as const, text: "Mỗi lượt, chọn 1.", effects: [{ trigger: "per_turn", text: "Chọn 1." }] };
 		expect(rulesLines(env, KEYWORDS)).toHaveLength(1);
 		expect(rulesLines({ ...env, effects: undefined }, KEYWORDS)).toEqual(["Mỗi lượt, chọn 1."]);
+	});
+});
+
+const englishKeywords = KEYWORDS.map((keyword) => ({
+	...keyword,
+	label: keyword.label_en ?? keyword.label,
+	conditions: keyword.conditions?.map((condition) => ({ ...condition, label: condition.label_en ?? condition.label })),
+}));
+const englishFactions = FACTIONS.map((faction) => ({ ...faction, label: faction.label_en ?? faction.label }));
+
+describe("English cost line shapes", () => {
+	const line = (cost: Card["cost"]) => rulesLines({ ...vanilla, cost }, englishKeywords, englishFactions, undefined, "en");
+	it("reads the sacrifice filters", () => {
+		expect(line({ sacrifice: 1, sacrifice_match: { faction: "goblin" } })).toEqual(["Sacrifice (1 Goblin)"]);
+		expect(line({ sacrifice: 1, sacrifice_match: { name: "X" } })).toEqual(['Sacrifice (1 "X")']);
+		expect(line({ sacrifice: 1, sacrifice_match: { contains: "X" } })).toEqual(['Sacrifice (1 with "X" in its name)']);
+	});
+	it("reads the presence conditions", () => {
+		expect(line({ presence: { faction: "goblin" } })).toEqual(["Presence (Goblin)"]);
+		expect(line({ presence: { name: "X" } })).toEqual(['Presence ("X")']);
+		expect(line({ presence: { contains: "X" } })).toEqual(['Presence (with "X" in its name)']);
+	});
+});
+
+describe("connectives follow lang, not the keyword label", () => {
+	const sacrifice = (faction: string): Card => ({ ...vanilla, cost: { sacrifice: 1, sacrifice_match: { faction } } });
+	it("puts English connectives around Vietnamese labels", () => {
+		expect(rulesLines(sacrifice("goblin"), KEYWORDS, FACTIONS, undefined, "en")).toEqual(["Hiến tế (1 Goblin)"]);
+	});
+	it("puts Vietnamese connectives around English labels", () => {
+		expect(rulesLines(sacrifice("goblin"), englishKeywords, englishFactions, undefined, "vi")).toEqual(["Sacrifice (1 Phe Goblin)"]);
+	});
+});
+
+describe("flag lines in English", () => {
+	const en = i18n.getFixedT("en");
+	it("words the summon restrictions and the recall prefix", () => {
+		const lines = (card: Card) => rulesLines(card, englishKeywords, englishFactions, undefined, "en");
+		expect(lines({ ...vanilla, no_special_summon: true })).toEqual(["Normal Summon only"]);
+		expect(lines({ ...vanilla, recall: true })).toEqual([en("rules.afterAttack", { recall: "Recall" })]);
+		expect(lines({ ...vanilla, recall: true })).toEqual(["After attacking: Recall"]);
+		expect(lines({ ...vanilla, one_per_field: true })).toEqual([en("rules.onePerField")]);
+	});
+});
+
+describe("keyword fixtures mirror the server's label_en", () => {
+	const go = readFileSync(join(__dirname, "../../../internal/cards/keywords.go"), "utf8");
+	const server = new Map([...go.matchAll(/ID: "(\w+)", Label: "([^"]*)", LabelEN: "([^"]*)"/g)].map((match) => [match[1], match[3]]));
+	it("carries label_en on every keyword and condition", () => {
+		const fixtures = KEYWORDS.flatMap((keyword) => [keyword, ...(keyword.conditions ?? [])]);
+		expect(server.size).toBeGreaterThan(30);
+		for (const item of fixtures) expect(item.label_en, item.id).toBe(server.get(item.id));
 	});
 });

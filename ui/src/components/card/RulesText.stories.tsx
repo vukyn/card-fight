@@ -2,8 +2,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box } from "@chakra-ui/react";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import type { Card } from "@/types";
-import { FACTIONS, KEYWORDS } from "@/fixtures";
-import { RulesText } from "./RulesText";
+import { FACTIONS, KEYWORDS, uiLangStory } from "@/fixtures";
+import { useLocale } from "@/hooks";
+import { updateSettings } from "@/hooks/useSettings";
+import { RulesText, type RulesTextProps } from "./RulesText";
 
 const base: Card = { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 };
 const explain = (id: string) => KEYWORDS.find((keyword) => keyword.id === id)!.explain;
@@ -300,5 +302,42 @@ export const LongSummonLines: Story = {
 		await expect(chips.map((chip) => chip.textContent)).toEqual(["Chỉ Triệu hồi ĐB", "Triệu hồi ĐB", "Triệu hồi ĐB"]);
 		for (const chip of chips) await expect(chip.getBoundingClientRect().right).toBeLessThanOrEqual(rules.getBoundingClientRect().right + 1);
 		await expect(rules.scrollWidth).toBeLessThanOrEqual(rules.clientWidth);
+	},
+};
+
+/** The page-level wiring: the catalogues localized by the text language, then the rules. */
+function LocalizedRules(props: RulesTextProps) {
+	const locale = useLocale({}, props.keywords, props.factions);
+	return (
+		<Box p="10" bg="parchment.bg" color="parchment.ink" w="64" fontFamily="parchment">
+			<RulesText tone="light" {...props} keywords={locale.keywords} factions={locale.factions} />
+		</Box>
+	);
+}
+
+const goblinSacrifice: Card = { ...base, cost: { sacrifice: 1, sacrifice_match: { faction: "goblin" } } };
+
+/** The text language (not the interface language) words the cost line; switching it live re-words it. */
+export const EnglishCostLine: Story = {
+	args: { card: goblinSacrifice, factions: FACTIONS },
+	render: (args) => <LocalizedRules {...args} />,
+	beforeEach: () => {
+		updateSettings({ cardTextLang: "en" });
+		return () => updateSettings({ cardTextLang: "vi" });
+	},
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(canvasElement).toHaveTextContent("Sacrifice (1 Goblin)"));
+		updateSettings({ cardTextLang: "vi" });
+		await waitFor(() => expect(canvasElement).toHaveTextContent("Hiến tế (1 Phe Goblin)"));
+	},
+};
+
+/** An English interface with Vietnamese card text: the rules stay Vietnamese. */
+export const EnglishUiVietnameseText: Story = {
+	args: { card: goblinSacrifice, factions: FACTIONS },
+	render: (args) => <LocalizedRules {...args} />,
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement).toHaveTextContent("Hiến tế (1 Phe Goblin)");
 	},
 };

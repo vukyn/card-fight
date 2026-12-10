@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { chakra } from "@chakra-ui/react";
 import type { Card, Faction, Keyword, Tag } from "@/types";
+import { useSettings } from "@/hooks";
 import { conditionLabel, costParts, costSuffix, envBonusLine, equipGrantLine, equipLimitLine, flagLines, hasEffectBody, keywordLabel } from "@/utils";
 import { EffectText } from "./EffectText";
 import { KeywordChip } from "./KeywordChip";
@@ -40,8 +41,10 @@ function flagItem(text: string, keyword: Keyword): ReactNode {
  * keyword catalogue the same labels are plain text, and the effect body is always drawn.
  */
 export function RulesText({ card, keywords, factions, tags, tone = "dark" }: RulesTextProps) {
+	// The rules are card text, so their connectives follow the text language.
+	const lang = useSettings().settings.cardTextLang;
 	const find = (id: string) => keywords?.find((keyword) => keyword.id === id);
-	const parts = costParts(card, factions);
+	const parts = costParts(card, factions, lang);
 	const selfDestruct = find("self_destruct");
 	const items: ReactNode[] = [];
 
@@ -52,15 +55,15 @@ export function RulesText({ card, keywords, factions, tags, tone = "dark" }: Rul
 			const label = keywordLabel(part.id, keywords);
 			items.push(
 				<>
-					{keyword ? <KeywordChip keyword={keyword}>{label}</KeywordChip> : label} {costSuffix(part, label)}
+					{keyword ? <KeywordChip keyword={keyword}>{label}</KeywordChip> : label} {costSuffix(part, lang)}
 				</>,
 			);
 			continue;
 		}
-		const label = `${keywordLabel(part.id, keywords)} ${costSuffix(part)}`;
+		const label = `${keywordLabel(part.id, keywords)} ${costSuffix(part, lang)}`;
 		items.push(keyword ? <KeywordChip keyword={keyword}>{label}</KeywordChip> : label);
 	}
-	for (const flag of flagLines(card, keywords, factions, tags)) {
+	for (const flag of flagLines(card, keywords, factions, tags, lang)) {
 		const keyword = find(flag.id);
 		items.push(keyword ? flagItem(flag.text, keyword) : flag.text);
 	}
@@ -74,13 +77,13 @@ export function RulesText({ card, keywords, factions, tags, tone = "dark" }: Rul
 		);
 	}
 	// An equip whose rules are an effect still prints its faction limit (EFX-048).
-	const limit = equipLimitLine(card, factions);
+	const limit = equipLimitLine(card, factions, lang);
 	if (limit) items.push(limit);
 	// ...and what it grants (CRD-022): the stats and protections its hidden `text` names.
-	const grant = equipGrantLine(card);
+	const grant = equipGrantLine(card, lang);
 	if (grant) items.push(grant);
 	// Likewise an environment with an effect still prints its ATK bonus (CRD-016).
-	const bonus = envBonusLine(card, factions);
+	const bonus = envBonusLine(card, factions, lang);
 	if (bonus) items.push(bonus);
 	for (const effect of card.effects ?? []) {
 		const body = effect.text.trim();
