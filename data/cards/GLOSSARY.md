@@ -62,7 +62,7 @@ Vietnamese one, not a summary.
 | `destroyed` | Triggers when this monster is destroyed on the field. |
 | `graveyard` | Triggers when this card goes to the graveyard: destroyed, discarded from the hand in the End phase, or discarded by an effect (such as Lucky Rummage). |
 | `presence` | You can summon this card only while your field has a monster that meets the stated condition (the exact name, a name containing the text, or the same faction; a monster or a token, but tokens belong to no faction). That monster is not used up. |
-| `sacrifice` | To summon this card, you must send X of your monsters on the field to the graveyard. If a condition is stated, only matching monsters can be sacrificed, for example Sacrifice (1 Goblin faction) or Sacrifice (1 "X"). |
+| `sacrifice` | To summon this card, you must send X of your monsters on the field to the graveyard. If a condition is stated, only matching monsters can be sacrificed, for example Sacrifice (1 Goblin) or Sacrifice (1 "X"). |
 | `blood` | To summon this card, you must pay X HP. You cannot pay while your HP is X or less. |
 | `self_destruct` | This monster sends itself to the graveyard when the condition happens; this counts as being destroyed. |
 | `taunt` | While this monster is on the field, the opponent can only choose monsters with Taunt as attack targets. |

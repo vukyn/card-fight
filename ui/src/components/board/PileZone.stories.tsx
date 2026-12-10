@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "@chakra-ui/react";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { card, CATALOG } from "@/fixtures";
+import { card, CATALOG, uiLangStory } from "@/fixtures";
+import { updateSettings } from "@/hooks/useSettings";
 import { PileZone } from "@/components/board";
 import { cardArt } from "@/utils";
 
@@ -49,5 +50,23 @@ export const Openable: Story = {
 	play: async ({ canvasElement, args }) => {
 		await userEvent.click(within(canvasElement).getByRole("button", { name: "Mở mộ" }));
 		await expect(args.onOpen).toHaveBeenCalledOnce();
+	},
+};
+
+/** A pile reads its count with the right plural, then a live switch to Vietnamese. */
+export const English: Story = {
+	render: () => (
+		<Flex p="8" gap="8" justify="center" align="flex-start">
+			<PileZone kind="discard" count={1} />
+			<PileZone kind="discard" count={3} />
+		</Flex>
+	),
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Graveyard: 1 card")).toBeInTheDocument();
+		await expect(canvas.getByText("Graveyard: 3 cards")).toBeInTheDocument();
+		updateSettings({ uiLang: "vi" });
+		await expect(await canvas.findByText("Mộ: 3 lá")).toBeInTheDocument();
 	},
 };

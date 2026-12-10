@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor, within } from "storybook/test";
 import { page } from "vitest/browser";
-import { CATALOG, card } from "@/fixtures";
+import { CATALOG, card, uiLangStory } from "@/fixtures";
 import { DecisionDialog, RevealOverlay } from "@/components/duel";
+import { updateSettings } from "@/hooks";
 
 const reveal = (...ids: string[]) => ids.map((id, pos) => ({ pos, card: card(id) }));
 
@@ -147,5 +148,17 @@ export const BesideDecisionDialog: Story = {
 		} finally {
 			await page.viewport(before.width, before.height);
 		}
+	},
+};
+
+/** Claude cast it: the line names Claude in English; a live switch re-renders it. */
+export const English: Story = {
+	args: { opponent: { revealed: reveal("slime") } },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const body = within(canvasElement.ownerDocument.body);
+		await expect(await body.findByText("Claude revealed the top card of the deck")).toBeInTheDocument();
+		updateSettings({ uiLang: "vi" });
+		await waitFor(() => expect(body.getByText("Claude lật lá đầu deck")).toBeInTheDocument());
 	},
 };

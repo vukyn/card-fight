@@ -1,7 +1,9 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
 import type { ChainLink, Keyword, PlayerId } from "@/types";
+import { useSettings } from "@/hooks";
 import { keywordLabel } from "@/utils";
 
 export interface ChainStripProps {
@@ -18,13 +20,15 @@ export interface ChainStripProps {
  * newest link is announced, so a screen reader hears one short line per new link, not the whole chain again (WEB-027).
  */
 export function ChainStrip({ chain, me, keywords }: ChainStripProps) {
+	const { t } = useTranslation();
+	const lang = useSettings().settings.cardTextLang;
 	if (chain.length === 0) return null;
 	const top = chain[chain.length - 1];
 	return (
 		<Flex
 			data-chain-strip
 			role="group"
-			aria-label="Chuỗi hiệu ứng"
+			aria-label={t("duel.chain.label")}
 			justify="center"
 			align="stretch"
 			gap="1.5"
@@ -33,7 +37,7 @@ export function ChainStrip({ chain, me, keywords }: ChainStripProps) {
 			py="1"
 		>
 			<VisuallyHidden role="status" data-chain-announce>
-				{`Mắt ${chain.length}: ${top.player === me ? "Bạn" : "Claude"}, ${top.card.name}`}
+				{t("duel.chain.announce", { link: chain.length, seat: top.player === me ? t("duel.seat.you") : t("duel.seat.claude"), card: top.card.name })}
 			</VisuallyHidden>
 			{chain.map((link, index) => {
 				const newest = index === chain.length - 1;
@@ -55,14 +59,14 @@ export function ChainStrip({ chain, me, keywords }: ChainStripProps) {
 						color="panel.fg"
 					>
 						<Text fontSize="2xs" color="panel.muted" lineClamp="1">
-							{index + 1} · {mine ? "Bạn" : "Claude"}
+							{index + 1} · {mine ? t("duel.seat.you") : t("duel.seat.claude")}
 						</Text>
 						<Text fontSize="xs" fontWeight="700" lineClamp="1">
 							{link.card.name}
 						</Text>
 						{link.trigger && (
 							<Text fontSize="2xs" color="panel.muted" lineClamp="1">
-								{keywordLabel(link.trigger, keywords)}
+								{keywordLabel(link.trigger, keywords, lang)}
 							</Text>
 						)}
 					</Box>

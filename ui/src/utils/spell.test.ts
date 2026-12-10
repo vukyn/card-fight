@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { i18n } from "@/i18n";
 import type { Card, SideView } from "@/types";
 import { cardTypeLine, continuousNote, frameType, isSpell, sideLockName, sideLockNote, spellKindLabel, typeName } from "@/utils/spell";
 
@@ -107,5 +108,32 @@ describe("spell", () => {
 		expect(continuousNote({ card: labyrinth, equip_to: -1, turns_left: 2 })).toBe("Liên tục · còn 2 lượt");
 		expect(continuousNote({ card: labyrinth, equip_to: -1 })).toBe("Liên tục");
 		expect(continuousNote({ card: sword, equip_to: 0 })).toBeUndefined();
+	});
+});
+
+describe("English", () => {
+	const en = i18n.getFixedT("en");
+	const side = (over: Partial<SideView> = {}): SideView => ({ hp: 30, deck_count: 20, hand_count: 5, field: [null, null, null], discard: [], spells: [null, null, null], ...over });
+	const labyrinth: Card = { id: "forest_labyrinth", name: "Forest Labyrinth", atk: 0, def: 0, type: "spell", spell: "continuous", continuous: { turns: 3, upkeep_hp: 3, lock_opponent_attacks: true } };
+
+	it("the lock note and the count lock note", () => {
+		const other = side({ spells: [{ card: labyrinth, equip_to: -1, turns_left: 2 }, null, null] });
+		expect(sideLockNote(side({ attacks_locked: true }), other, en)).toBe("Bound: cannot attack while Forest Labyrinth stays on the field");
+		const barren: Card = { id: "barren_waste", name: "Barren Waste", atk: 0, def: 0, type: "spell", spell: "environment", environment: { atk: 0, lock: "larger_side" } };
+		expect(sideLockNote(side({ attacks_locked: true }), side({ env: barren }), en)).toBe("Cannot attack: this side has more monsters (Barren Waste)");
+	});
+
+	it("the fallback lock name", () => {
+		expect(sideLockName(side({ attacks_locked: true }), side(), en)).toBe("Continuous Spell");
+	});
+
+	it("continuousNote counts turns in the singular and the plural", () => {
+		expect(continuousNote({ card: labyrinth, equip_to: -1, turns_left: 1 }, en)).toBe("Continuous · 1 turn left");
+		expect(continuousNote({ card: labyrinth, equip_to: -1, turns_left: 2 }, en)).toBe("Continuous · 2 turns left");
+		expect(continuousNote({ card: labyrinth, equip_to: -1 }, en)).toBe("Continuous");
+	});
+
+	it("the type name and the kind", () => {
+		expect(typeName(sword, en)).toBe("Equip Spell");
 	});
 });

@@ -1,7 +1,9 @@
+import type { TFunction } from "i18next";
+import { i18n } from "@/i18n";
 import type { Card } from "../types/game";
 
 /** The slot's hidden text and the field detail's note for a negated unit (EFX-080). */
-export const NEGATED_NOTE = "Bị vô hiệu: hiệu ứng và từ khoá không có tác dụng khi còn trên sân";
+export const negatedNote = (t: TFunction = i18n.t.bind(i18n)): string => t("notes.negated");
 
 /** The printed keywords a negated unit loses (EFX-080); equip grants live on the unit, not the card. */
 const NEGATED_KEYS = ["taunt", "flying", "undying", "recall", "water_immune", "self_destruct", "attack_needs", "deflect"] as const satisfies readonly (keyof Card)[];

@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "@chakra-ui/react";
 import { expect, within } from "storybook/test";
-import { card, CATALOG } from "@/fixtures";
+import { card, CATALOG, uiLangStory } from "@/fixtures";
+import { updateSettings } from "@/hooks/useSettings";
 import { Hand } from "@/components/board";
 
 const three = ["goblin_scout", "knight", "long_name_hero"].map((id) => card(id));
@@ -85,5 +86,16 @@ export const CreatedCard: Story = {
 		await expect(canvasElement.querySelectorAll("[data-created]")).toHaveLength(1);
 		await expect(canvasElement.querySelector('[data-hand-idx="1"] [data-created]')).not.toBeNull();
 		await expect(canvas.getByText(/Slime.*lá tạo ra, biến mất khi rời tay/)).toBeInTheDocument();
+	},
+};
+
+/** The hand list is named in English, then a live switch to Vietnamese. */
+export const English: Story = {
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("list", { name: "Hand" })).toBeInTheDocument();
+		updateSettings({ uiLang: "vi" });
+		await expect(await canvas.findByRole("list", { name: "Tay bài" })).toBeInTheDocument();
 	},
 };

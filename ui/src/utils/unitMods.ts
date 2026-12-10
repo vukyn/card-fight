@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+import { i18n } from "@/i18n";
 import type { Unit } from "../types/game";
 
 /**
@@ -9,17 +11,17 @@ export function unitDefBonus(unit: Pick<Unit, "def_bonus" | "def_aura">): number
 }
 
 /** How long a timed change lasts, from the event or view turn it is read in. */
-export function modDuration(untilTurn: number, turn: number): string {
-	return untilTurn <= turn ? "lượt này" : "đến hết lượt đối thủ";
+export function modDuration(untilTurn: number, turn: number, t: TFunction = i18n.t.bind(i18n)): string {
+	return t(untilTurn <= turn ? "notes.thisTurn" : "notes.untilOpponentTurnEnds");
 }
 
 /** One note per stat of each active timed change, e.g. "+2 ATK (lượt này)". */
-export function modNotes(unit: Pick<Unit, "mods">, turn: number): string[] {
+export function modNotes(unit: Pick<Unit, "mods">, turn: number, t: TFunction = i18n.t.bind(i18n)): string[] {
 	return (unit.mods ?? []).flatMap((mod) => {
-		const duration = modDuration(mod.until_turn, turn);
+		const duration = modDuration(mod.until_turn, turn, t);
 		return [
-			...(mod.atk ? [`+${mod.atk} ATK (${duration})`] : []),
-			...(mod.def ? [`+${mod.def} DEF (${duration})`] : []),
+			...(mod.atk ? [t("notes.modAtk", { amount: mod.atk, duration })] : []),
+			...(mod.def ? [t("notes.modDef", { amount: mod.def, duration })] : []),
 		];
 	});
 }

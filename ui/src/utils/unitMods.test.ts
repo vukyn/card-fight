@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { modNotes, unitDefBonus } from "./unitMods";
+import { i18n } from "@/i18n";
+import { modDuration, modNotes, unitDefBonus } from "./unitMods";
 
 describe("unitDefBonus", () => {
 	it("adds the stored DEF bonus and the active timed DEF", () => {
@@ -21,5 +22,14 @@ describe("modNotes", () => {
 	});
 	it("is empty without mods", () => {
 		expect(modNotes({}, 5)).toEqual([]);
+	});
+});
+
+describe("English", () => {
+	const en = i18n.getFixedT("en");
+	it("both durations", () => {
+		expect(modDuration(5, 5, en)).toBe("this turn");
+		expect(modDuration(6, 5, en)).toBe("until the end of the opponent's turn");
+		expect(modNotes({ mods: [{ atk: 2, def: 1, until_turn: 6 }] }, 5, en)).toEqual(["+2 ATK (until the end of the opponent's turn)", "+1 DEF (until the end of the opponent's turn)"]);
 	});
 });

@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type KeyboardEvent, type Ref } from "react";
+import { useTranslation } from "react-i18next";
 import { Button, Flex, Input, Stack, Text } from "@chakra-ui/react";
-import type { ChatLine, ChatLock, ChatStatus } from "@/types";
+import type { ChatLine, ChatStatus } from "@/types";
 import { useStickToBottom } from "@/hooks";
 import { chatInputLock } from "@/utils";
 
@@ -23,15 +24,9 @@ export interface ChatPanelProps {
 /** The server caps a player line at 200 characters; the input stops there too. */
 export const CHAT_MAX_LENGTH = 200;
 
-const LOCK_REASON: Record<ChatLock, string> = {
-	off: "Chat đang tắt",
-	busy: "Claude đang gõ…",
-	capped: "Hết lượt chat, chờ lượt sau",
-};
-
-const SPEAKER: Record<ChatLine["from"], { label: string; color: string }> = {
-	me: { label: "Bạn", color: "log.me" },
-	claude: { label: "Claude", color: "log.opponent" },
+const SPEAKER: Record<ChatLine["from"], { label: "duel.seat.you" | "duel.seat.claude"; color: string }> = {
+	me: { label: "duel.seat.you", color: "log.me" },
+	claude: { label: "duel.seat.claude", color: "log.opponent" },
 };
 
 /**
@@ -40,6 +35,7 @@ const SPEAKER: Record<ChatLine["from"], { label: string; color: string }> = {
  * or while the chat is off, with a one-line reason.
  */
 export function ChatPanel({ lines, status, onSend, onToggle, inputRef, onEscape }: ChatPanelProps) {
+	const { t } = useTranslation();
 	const [text, setText] = useState("");
 	const listRef = useStickToBottom<HTMLDivElement>(lines.length);
 
@@ -73,33 +69,33 @@ export function ChatPanel({ lines, status, onSend, onToggle, inputRef, onEscape 
 		<Stack gap="2" bg="panel.bg" color="panel.fg" rounded="md" p="3">
 			<Flex justify="space-between" align="center" gap="2">
 				<Text as="h2" fontSize="sm" fontWeight="600">
-					Chat với Claude
+					{t("duel.chat.title")}
 				</Text>
 				<Button
 					size="xs"
 					variant="outline"
 					colorPalette="gray"
 					role="switch"
-					aria-label="Bật chat"
+					aria-label={t("duel.chat.toggle")}
 					aria-checked={status.on}
 					// A pointer click must not move focus into the side panel (it would hand Enter/Space to
 					// this button); Tab still focuses it for keyboard users.
 					onMouseDown={(event) => event.preventDefault()}
 					onClick={() => onToggle(!status.on)}
 				>
-					{status.on ? "Bật" : "Tắt"}
+					{status.on ? t("duel.chat.on") : t("duel.chat.off")}
 				</Button>
 			</Flex>
-			<Stack ref={listRef} role="log" aria-label="Tin chat" tabIndex={0} gap="1" maxH="40" overflowY="auto">
+			<Stack ref={listRef} role="log" aria-label={t("duel.chat.log")} tabIndex={0} gap="1" maxH="40" overflowY="auto">
 				{lines.length === 0 ? (
 					<Text fontSize="sm" color="panel.muted">
-						Chưa có tin nào. Nhấn C để chat.
+						{t("duel.chat.empty")}
 					</Text>
 				) : (
 					lines.map((line) => (
 						<Text key={line.seq} data-from={line.from} fontSize="sm" whiteSpace="pre-wrap" wordBreak="break-word">
 							<Text as="span" fontWeight="700" color={SPEAKER[line.from].color}>
-								{SPEAKER[line.from].label}:
+								{t(SPEAKER[line.from].label)}:
 							</Text>{" "}
 							{line.text}
 						</Text>
@@ -110,8 +106,8 @@ export function ChatPanel({ lines, status, onSend, onToggle, inputRef, onEscape 
 				<Input
 					ref={inputRef}
 					size="sm"
-					aria-label="Tin nhắn chat"
-					placeholder="Nhắn Claude… (C)"
+					aria-label={t("duel.chat.input")}
+					placeholder={t("duel.chat.placeholder")}
 					maxLength={CHAT_MAX_LENGTH}
 					autoComplete="off"
 					bg="blackAlpha.400"
@@ -130,12 +126,12 @@ export function ChatPanel({ lines, status, onSend, onToggle, inputRef, onEscape 
 					onKeyDown={onKeyDown}
 				/>
 				<Button type="submit" size="sm" bg="cursor.ring" color="cursor.ink" _hover={{ bg: "cursor.ring" }} disabled={lock !== undefined || trimmed === ""}>
-					Gửi
+					{t("duel.chat.send")}
 				</Button>
 			</Flex>
 			{/* Always mounted, so a screen reader hears the reason when it appears. */}
 			<Text role="status" aria-live="polite" data-chat-lock={lock} fontSize="xs" color="panel.muted">
-				{lock !== undefined ? LOCK_REASON[lock] : ""}
+				{lock !== undefined ? t(`duel.chat.lock.${lock}`) : ""}
 			</Text>
 		</Stack>
 	);

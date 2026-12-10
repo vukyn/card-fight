@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { CATALOG, KEYWORDS, card } from "@/fixtures";
+import { CATALOG, KEYWORDS, card, uiLangStory } from "@/fixtures";
 import { OpeningDialog, type OpeningDialogProps } from "@/components/duel";
 import { updateSettings } from "@/hooks";
 
@@ -78,5 +78,19 @@ export const LostPlayAsksAgain: Story = {
 		await new Promise((resolve) => setTimeout(resolve, 400));
 		await userEvent.click(redraw);
 		await expect(args.onChoose).toHaveBeenCalledTimes(2);
+	},
+};
+
+/** The title, the buttons and the countdown in English; a live switch to Vietnamese re-renders them. */
+export const English: Story = {
+	args: { deadline: Date.now() + 30000 },
+	beforeEach: uiLangStory("en"),
+	play: async () => {
+		const found = await within(document.body).findByRole("dialog", { name: "Redraw your opening hand?" });
+		await expect(within(found).getAllByRole("button").map((button) => button.textContent)).toEqual(["Keep", "Redraw"]);
+		await expect(found).toHaveTextContent(/Auto-keeps in \d+s/);
+		updateSettings({ uiLang: "vi" });
+		await waitFor(() => expect(within(document.body).getByRole("dialog", { name: "Đổi bài đầu trận?" })).toBeInTheDocument());
+		await expect(within(document.body).getByRole("dialog")).toHaveTextContent(/Tự giữ bài sau \d+s/);
 	},
 };

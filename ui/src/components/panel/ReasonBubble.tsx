@@ -1,4 +1,6 @@
+import { useTranslation } from "react-i18next";
 import { Box, Text } from "@chakra-ui/react";
+import { agentText } from "@/utils";
 
 export interface ReasonBubbleProps {
 	/** Why the acting seat made the move (the agent's `reason`). */
@@ -9,6 +11,8 @@ export interface ReasonBubbleProps {
 
 /** A speech bubble with the last move's reason; renders nothing when there is none. */
 export function ReasonBubble({ reason, actionText }: ReasonBubbleProps) {
+	// The reason is the agent's own text; only the server's marks read in the interface language.
+	const { t } = useTranslation();
 	if (!reason && !actionText) return null;
 	return (
 		<Box
@@ -28,7 +32,7 @@ export function ReasonBubble({ reason, actionText }: ReasonBubbleProps) {
 			)}
 			{reason && (
 				<Text fontSize="sm" fontStyle="italic">
-					“{reason}”
+					“{agentText(reason, t)}”
 				</Text>
 			)}
 		</Box>

@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "@chakra-ui/react";
 import { expect, within } from "storybook/test";
 import { SpellZone } from "@/components/board";
-import { card } from "@/fixtures";
+import { card, uiLangStory } from "@/fixtures";
+import { updateSettings } from "@/hooks/useSettings";
 import type { Card } from "@/types";
 
 const meta = {
@@ -87,5 +88,30 @@ export const FaceDownExposed: Story = {
 		await expect(zone).toHaveAttribute("data-face-down", "exposed");
 		await expect(zone).toHaveTextContent(/Phép 1, .+, đang úp, đã bị lộ/);
 		await expect(within(zone).getByText("Lộ")).toBeVisible();
+	},
+};
+
+const TRAP = { id: "thorn_net", name: "Thorn Net", atk: 0, def: 0, type: "trap", text: "Lẫy." } as unknown as Card;
+
+/** Face down, Exposed and a countdown pill in English, then a live switch to Vietnamese. */
+export const English: Story = {
+	args: { index: 0 },
+	render: () => (
+		<>
+			<SpellZone index={0} slot={{ card: TRAP, equip_to: -1, face_down: true }} />
+			<SpellZone index={1} slot={{ card: TRAP, equip_to: -1, face_down: true, exposed: true }} />
+			<SpellZone index={2} slot={{ card: CROSSBOW, equip_to: -1, turns_left: 1 }} />
+		</>
+	),
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const zones = within(canvasElement).getAllByRole("listitem");
+		await expect(within(zones[0]).getByText("Face down")).toBeInTheDocument();
+		await expect(within(zones[1]).getByText("Exposed")).toBeInTheDocument();
+		await expect(zones[2].querySelector("[data-turns-left]")).toHaveTextContent("1 turn");
+		updateSettings({ uiLang: "vi" });
+		await within(zones[0]).findByText("úp");
+		await expect(within(zones[1]).getByText("Lộ")).toBeInTheDocument();
+		await expect(zones[2].querySelector("[data-turns-left]")).toHaveTextContent("1 lượt");
 	},
 };

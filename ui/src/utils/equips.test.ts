@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { i18n } from "@/i18n";
 import type { Card, SpellSlot, Unit } from "@/types";
 import { attackLockNote, equippedUnit, equipsOn } from "./equips";
 
@@ -32,5 +33,19 @@ describe("attackLockNote", () => {
 		expect(attackLockNote({ attack_locked: true, attack_lock_while: { name: "Tang Sanzang" } })).toBe("Bị trói: không tấn công được khi chủ lá trang bị còn Tang Sanzang trên sân");
 		expect(attackLockNote({ attack_locked: true })).toBe("Bị trói: không tấn công được cho đến khi lượt của chủ nó kết thúc");
 		expect(attackLockNote({})).toBeUndefined();
+	});
+});
+
+describe("attackLockNote in English", () => {
+	const en = i18n.getFixedT("en");
+	const bound = (while_: object) => attackLockNote({ attack_locked: true, attack_lock_while: while_ }, en);
+	it("names the condition: a faction, a name part, a name", () => {
+		expect(bound({ faction: "Goblin" })).toBe("Bound: cannot attack while the equip's owner still has a Goblin faction monster on the field");
+		expect(bound({ contains: "Tang" })).toBe('Bound: cannot attack while the equip\'s owner still has a monster with "Tang" in its name on the field');
+		expect(bound({ name: "Tang Sanzang" })).toBe("Bound: cannot attack while the equip's owner still has Tang Sanzang on the field");
+	});
+	it("the turn lock", () => {
+		expect(attackLockNote({ attack_locked: true }, en)).toBe("Bound: cannot attack until its owner's turn ends");
+		expect(attackLockNote({}, en)).toBeUndefined();
 	});
 });

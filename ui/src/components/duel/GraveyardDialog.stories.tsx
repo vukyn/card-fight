@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Action, Card } from "@/types";
-import { card, FACTIONS, KEYWORDS } from "@/fixtures";
+import { card, FACTIONS, KEYWORDS, uiLangStory } from "@/fixtures";
 import { GraveyardDialog } from "@/components/duel";
+import { updateSettings } from "@/hooks";
 
 const grave = (id: string): Action => ({
 	id,
@@ -92,5 +93,27 @@ export const FactionCost: Story = {
 		const root = await dialog();
 		await expect(root).toHaveTextContent("Phe Goblin");
 		await expect(root).not.toHaveTextContent("Phe goblin");
+	},
+};
+
+/** Title, activate button and close button in English; a live switch re-renders them. */
+export const English: Story = {
+	beforeEach: uiLangStory("en"),
+	play: async () => {
+		const root = await within(document.body).findByRole("dialog", { name: "Your graveyard (3)" });
+		await expect(within(root).getByRole("button", { name: "Activate" })).toBeInTheDocument();
+		await expect(within(root).getByRole("button", { name: "Close" })).toBeInTheDocument();
+		updateSettings({ uiLang: "vi" });
+		await waitFor(() => expect(within(document.body).getByRole("dialog", { name: "Mộ của bạn (3)" })).toBeInTheDocument());
+	},
+};
+
+/** The empty graveyard in English. */
+export const EnglishEmpty: Story = {
+	args: { cards: [], legal: [] },
+	beforeEach: uiLangStory("en"),
+	play: async () => {
+		const root = await within(document.body).findByRole("dialog", { name: "Your graveyard (0)" });
+		await expect(within(root).getByText("Graveyard is empty")).toBeInTheDocument();
 	},
 };

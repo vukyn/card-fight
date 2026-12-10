@@ -160,10 +160,18 @@ export function localizeTags(list: Tag[], lang: Lang): Tag[] {
 	});
 }
 
+/**
+ * The label of counter `kind` in the text language, by the served kinds: `label_en` for English, else the Vietnamese
+ * label (or the built-in one). `fallback` (the kind id by default) shows when the kind is unknown.
+ */
+export function counterLabel(kind: string, counters: CounterKindInfo[] | undefined, lang: Lang, fallback: string = kind): string {
+	const info = counters?.find((item) => item.id === kind);
+	return lang === "en" ? (info?.label_en ?? fallback) : (info?.label ?? COUNTER_LABEL[kind] ?? fallback);
+}
+
 /** The server sends the English label (the agent reads English); the text language picks the label to show, by kind id. */
 function localizeCounter(counter: Counter, ctx: LocaleContext): Counter {
-	const kind = ctx.counters?.find((item) => item.id === counter.kind);
-	const label = ctx.textLang === "en" ? (kind?.label_en ?? counter.label) : (kind?.label ?? COUNTER_LABEL[counter.kind] ?? counter.label);
+	const label = counterLabel(counter.kind, ctx.counters, ctx.textLang, counter.label);
 	return label === counter.label ? counter : { ...counter, label };
 }
 

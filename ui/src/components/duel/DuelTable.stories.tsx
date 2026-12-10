@@ -4,7 +4,9 @@ import type { Action, Card, GameEvent, Scenario, Stance, Unit } from "@/types";
 import { card, KEYWORDS, restyleView, SCENARIOS, SLIME_TOKEN, withSlot } from "@/fixtures";
 import { DuelTable, type DuelTableProps } from "@/components/duel";
 import { ChatPanel } from "@/components/panel";
-import { actionsAt } from "@/utils";
+import { actionsAt, localizeKeywords } from "@/utils";
+import { uiLangStory } from "@/fixtures/uiLang";
+import { updateSettings } from "@/hooks/useSettings";
 
 /** A scenario's data as DuelTable props. */
 function fromScenario(scenario: Scenario): DuelTableProps {
@@ -895,5 +897,79 @@ export const PanelsAllHidden: Story = {
 		for (const name of ["Cách chơi", "Ván mới", "Cài đặt"]) await expect(within(aside).getByRole("button", { name })).toBeVisible();
 		// The side column still scrolls on its own.
 		await expect(getComputedStyle(aside.parentElement as HTMLElement).overflowY).toBe("auto");
+	},
+};
+
+/** The table's chrome in English: the turn line, whose turn it is, the key hint bars, the hand-limit and sacrifice prompts and the result banner; a live switch to vi rewrites them. */
+const englishTable = () => document.querySelector<HTMLElement>('main[aria-label="Duel table"]');
+
+export const English: Story = {
+	args: { ...fromScenario(main1), cursor: { row: "hand", idx: 0 } },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(englishTable()).not.toBeNull());
+		const canvas = within(canvasElement);
+		await expect(canvasElement).toHaveTextContent("Turn 3");
+		await expect(canvasElement).toHaveTextContent("Your turn");
+		await expect(canvasElement).toHaveTextContent("enter Battle");
+		await expect(canvasElement).toHaveTextContent("end turn");
+		await expect(canvasElement.querySelector('[data-hint="view-key"]')).toHaveTextContent("view cards");
+		await expect(canvas.getByRole("button", { name: /Enter Battle/ })).toBeInTheDocument();
+		updateSettings({ uiLang: "vi" });
+		await waitFor(() => expect(canvasElement).toHaveTextContent("Lượt của bạn"));
+		await expect(canvasElement).toHaveTextContent("Lượt 3");
+	},
+};
+
+export const EnglishClaudeTurn: Story = {
+	args: fromScenario(SCENARIOS.claudeTurnAttack),
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(englishTable()).not.toBeNull());
+		await expect(canvasElement).toHaveTextContent("Claude's turn");
+		await expect(canvasElement).toHaveTextContent("Claude is thinking…");
+	},
+};
+
+export const EnglishHandLimit: Story = {
+	args: { ...fromScenario(SCENARIOS.myEndDiscard), cursor: { row: "hand", idx: 4 } },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(canvasElement.querySelector('[data-hint="discard"]')).not.toBeNull());
+		await expect(canvasElement.querySelector('[data-hint="discard"]')).toHaveTextContent("Hand over the limit: pick 1 card in your hand to discard");
+	},
+};
+
+/** The sacrifice prompt names the keyword by its served label (English here), not a literal. */
+export const EnglishSacrifice: Story = {
+	args: {
+		...fromScenario(main1),
+		keywords: localizeKeywords(KEYWORDS, "en"),
+		cursor: { row: "myField", idx: 0 },
+		sacrificing: { need: 1, candidates: [0], chosen: [], handIdx: 0, stance: "attack" },
+	},
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(englishTable()).not.toBeNull());
+		await expect(canvasElement).toHaveTextContent("Pick 1 monster to sacrifice");
+	},
+};
+
+export const EnglishViewing: Story = {
+	args: { ...fromScenario(main1), cursor: { row: "oppField", idx: 0 }, viewing: true },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(englishTable()).not.toBeNull());
+		await expect(canvasElement).toHaveTextContent("Viewing cards");
+	},
+};
+
+export const EnglishGameOver: Story = {
+	args: fromScenario(SCENARIOS.gameOverWin),
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(canvasElement.querySelector('[data-result="win"]')).not.toBeNull());
+		await expect(canvasElement.querySelector('[data-result="win"]')).toHaveTextContent("You won!");
+		await expect(canvasElement).toHaveTextContent("Match over");
 	},
 };
