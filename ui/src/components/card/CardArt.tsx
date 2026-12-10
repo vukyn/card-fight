@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { Box, Image } from "@chakra-ui/react";
-import { artCandidates } from "@/utils";
+import { artCandidates, DEFAULT_FOCUS_Y, type ArtFit } from "@/utils";
 
 export interface CardArtProps {
 	src?: string;
 	alt: string;
 	/** `frame`: art sits in the parchment window. `bleed`: art covers the whole card. `tone`: manga window on screentone dots. */
-	fit: "frame" | "bleed" | "tone";
+	fit: ArtFit;
 	/** Where the art's subject sits vertically, 0-100 % from the top (`focus_y`); absent = `DEFAULT_FOCUS_Y[fit]`. */
 	focusY?: number;
 	/**
@@ -22,13 +22,6 @@ export interface CardArtProps {
 	 */
 	thumb?: boolean;
 }
-
-/**
- * Default vertical focus per fit. The framed windows (`frame`, `tone`) are wider than the portrait
- * art, so `cover` crops it top and bottom: 20% keeps a figure's head, which usually sits in the
- * upper third. Full art nearly matches the card's ratio and stays centred.
- */
-export const DEFAULT_FOCUS_Y: Record<CardArtProps["fit"], number> = { frame: 20, tone: 20, bleed: 50 };
 
 // Sunken stripes shown under the image while it loads, and alone when the card
 // has no art or the file fails to load.

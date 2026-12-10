@@ -108,7 +108,12 @@ func TestLessonsFilesOrder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []LessonFile{{"general", 3}, {"as-knight", 1}, {"vs-dragon", 2}, {"games", 2}}
+	want := []LessonFile{
+		{Name: "general", Words: 3},
+		{Name: "as-knight", Words: 1},
+		{Name: "vs-dragon", Words: 2},
+		{Name: "games", Words: 2},
+	}
 	if !slices.Equal(got, want) {
 		t.Fatalf("Files = %v, want %v", got, want)
 	}

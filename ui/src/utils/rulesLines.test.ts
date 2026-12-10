@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { i18n } from "@/i18n";
 import type { Card } from "@/types";
 import { card, FACTIONS, KEYWORDS } from "@/fixtures";
+import { localizeKeywords, localizeTags } from "./localize";
 import { conditionLabel, costParts, equipGrantLine, flagLines, hasRules, keywordLabel, rulesLines } from "./rulesLines";
 
 describe("equipGrantLine (CRD-022)", () => {
@@ -271,6 +272,25 @@ describe("rulesLines", () => {
 		expect(flagLines(card, undefined)[0].text).toBe("Chỉ lên sân bằng hiệu ứng của một lá cùng nhóm");
 		expect(hasRules({ ...vanilla, summon_by_tag: "offering" })).toBe(true);
 		expect(hasRules({ ...vanilla, one_per_field: true })).toBe(true);
+	});
+	it("names a tag in English when the card text is English, from a catalogue localized or not", () => {
+		const english = localizeKeywords(KEYWORDS, "en");
+		const raw = [
+			{ id: "kaiju", label: "Cự Thú", label_en: "Kaiju" },
+			{ id: "oath", label: "Lời thề", label_en: "Oath" },
+			{ id: "offering", label: "Lễ vật", label_en: "Offering" },
+		];
+		const card: Card = { ...vanilla, tag_limit: "kaiju", summon_free: { opp_tag: "kaiju" }, no_special_summon: true, special_by_tag: "oath", summon_by_tag: "offering" };
+		const want = [
+			"Normal Summon only, or Special Summon by a card with the Oath tag",
+			"Only 1 Kaiju monster per field",
+			"If the opponent's field has a monster with the Kaiju tag: you may Special Summon this card from your hand onto your field at no cost",
+			"Can enter the field only by the effect of a card with the Offering tag",
+		];
+		expect(flagLines(card, english, undefined, raw, "en").map((flag) => flag.text)).toEqual(want);
+		expect(flagLines(card, english, undefined, localizeTags(raw, "en"), "en").map((flag) => flag.text)).toEqual(want);
+		// A tag without an English label keeps its Vietnamese one.
+		expect(flagLines({ ...vanilla, tag_limit: "kaiju" }, english, undefined, [{ id: "kaiju", label: "Cự Thú" }], "en")[0].text).toBe("Only 1 Cự Thú monster per field");
 		expect(flagLines(vanilla, undefined)).toEqual([]);
 	});
 	it("prints a faction match by the faction's label", () => {

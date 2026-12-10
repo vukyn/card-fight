@@ -25,6 +25,16 @@ export function collectorCode(info: { series: { code: string }; no: number }): s
 	return `${info.series.code}-${String(info.no).padStart(3, "0")}`;
 }
 
+/** How `CardArt` lays the art out: in the parchment window, over the whole card, or in the manga window. */
+export type ArtFit = "frame" | "bleed" | "tone";
+
+/**
+ * Default vertical focus per fit. The framed windows (`frame`, `tone`) are wider than the portrait
+ * art, so `cover` crops it top and bottom: 20% keeps a figure's head, which usually sits in the
+ * upper third. Full art nearly matches the card's ratio and stays centred.
+ */
+export const DEFAULT_FOCUS_Y: Record<ArtFit, number> = { frame: 20, tone: 20, bleed: 50 };
+
 const ART_PREFIX = "/cards/img/";
 
 /**

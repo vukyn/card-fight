@@ -40,7 +40,7 @@ export function GameLog({ events, you, focused, labels, keywords, counters, lang
 		if (!node) return;
 		if (focused) node.focus();
 		else if (document.activeElement === node) node.blur();
-	}, [focused]);
+	}, [focused, ref]);
 
 	return (
 		<Box bg="panel.bg" color="panel.fg" rounded="md" p="3">
