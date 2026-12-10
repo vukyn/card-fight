@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { Box, Button, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
 import { LuFlag, LuSettings } from "react-icons/lu";
 import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, Counter, CounterKindInfo, Faction, GameEvent, Keyword, PlayerView, Tag } from "@/types";
@@ -7,7 +8,7 @@ import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, R
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { SPELL_SLOTS } from "@/consts";
 import { useDrawsInFlight, useOptionLabels, useReducedMotion, useSettings } from "@/hooks";
-import { DEFAULT_SETTINGS, attackLockNote, cardArt, continuousNote, equippedUnit, equipsOn, costParts, costSuffix, describeEvent, effectiveFlying, effectiveTaunt, effectiveUndying, negatedNote, negatedCard, handArrivals, modNotes, sideLockNote, unitBonus, unitDefBonus, type BoardEffect, type PanelId } from "@/utils";
+import { DEFAULT_SETTINGS, keywordLabel, type Lang, attackLockNote, cardArt, continuousNote, equippedUnit, equipsOn, costParts, costSuffix, describeEvent, effectiveFlying, effectiveTaunt, effectiveUndying, negatedNote, negatedCard, handArrivals, modNotes, sideLockNote, unitBonus, unitDefBonus, type BoardEffect, type PanelId } from "@/utils";
 import { ANCHOR } from "./anchors";
 import { ChainStrip } from "./ChainStrip";
 import { EffectsLayer } from "./EffectsLayer";
@@ -151,10 +152,10 @@ function PanelActions({ onHelp, onNewGame, onSettings, onConcede }: { onHelp?: (
 }
 
 /** Phase buttons in display order; `type` is matched against `legal`, never inferred. */
-const PHASE_BUTTONS: { key: string; label: string; type: Action["type"] }[] = [
-	{ key: "B", label: "Vào battle", type: "to_battle" },
-	{ key: "E", label: "Kết thúc battle", type: "end_battle" },
-	{ key: "T", label: "Kết thúc lượt", type: "end_turn" },
+const PHASE_BUTTONS: { key: string; label: "duel.action.toBattle" | "duel.action.endBattle" | "duel.action.endTurn"; type: Action["type"] }[] = [
+	{ key: "B", label: "duel.action.toBattle", type: "to_battle" },
+	{ key: "E", label: "duel.action.endBattle", type: "end_battle" },
+	{ key: "T", label: "duel.action.endTurn", type: "end_turn" },
 ];
 
 /**
@@ -163,11 +164,29 @@ const PHASE_BUTTONS: { key: string; label: string; type: Action["type"] }[] = [
  */
 const SIDE_GAP = "3";
 
-const AGENT_LABEL: Record<AgentStatus, { text: string; dot: string }> = {
-	running: { text: "đang chạy", dot: "agent.running" },
-	stopped: { text: "đã dừng", dot: "stat.atk" },
-	done: { text: "xong", dot: "panel.muted" },
+const AGENT_DOT: Record<AgentStatus, string> = {
+	running: "agent.running",
+	stopped: "stat.atk",
+	done: "panel.muted",
 };
+
+/** A translated string with `<k>Key</k>` spans drawn as key caps: the whole sentence stays one key in each language. */
+function Keys({ text }: { text: string }) {
+	return (
+		<>
+			{text.split(/(<k>.*?<\/k>)/).map((part, index) => {
+				const key = /^<k>(.*)<\/k>$/.exec(part);
+				return key ? (
+					<Kbd key={index} size="sm">
+						{key[1]}
+					</Kbd>
+				) : (
+					part
+				);
+			})}
+		</>
+	);
+}
 
 /** CSS selector of the element a cursor position (or your HP box) stands for. */
 function anchorSelector(pos: CursorPos | "hp"): string {
@@ -310,41 +329,53 @@ function Ring({ rect, color, dashed = false }: { rect: DOMRect; color: string; d
 	);
 }
 
+/** What the notes of `cardAt` word: the interface language through `t`, and the served terms through the localized catalogues. */
+type NoteContext = { t: TFunction; keywords?: Keyword[]; factions?: Faction[] };
+
 /** The card a cursor position points at, read straight from the view. */
-function cardAt(view: PlayerView, cursor?: CursorPos): { card?: Card; note?: string; atkBonus?: number; defBonus?: number; counters?: Counter[]; extraAttacks?: number } {
+function cardAt(view: PlayerView, cursor: CursorPos | undefined, { t, keywords, factions }: NoteContext): { card?: Card; note?: string; atkBonus?: number; defBonus?: number; counters?: Counter[]; extraAttacks?: number } {
 	if (!cursor) return {};
 	if (cursor.row === "hand") return { card: view.me.hand?.[cursor.idx] };
 	if (cursor.row === "buttons" || cursor.row === "oppHp") return {};
 	const side = cursor.row === "myField" || cursor.row === "mySpells" || cursor.row === "myEnv" ? view.me : view.opponent;
-	if (cursor.row === "myEnv" || cursor.row === "oppEnv") return side.env ? { card: side.env, note: "Môi trường" } : {};
+	const otherSide = side === view.me ? view.opponent : view.me;
+	if (cursor.row === "myEnv" || cursor.row === "oppEnv") return side.env ? { card: side.env, note: t("duel.table.note.env") } : {};
 	if (cursor.row === "mySpells" || cursor.row === "oppSpells") {
 		const zone = side.spells[cursor.idx];
 		if (!zone) return {};
 		// The opponent's face-down card is blank: nothing to show. Your own shows, marked face down.
-		if (zone.face_down) return cursor.row === "oppSpells" ? {} : { card: zone.card, note: "Đang úp" };
-		if (zone.equip_to < 0) return { card: zone.card, note: continuousNote(zone), counters: zone.counters };
-		const otherSide = side === view.me ? view.opponent : view.me;
+		if (zone.face_down) return cursor.row === "oppSpells" ? {} : { card: zone.card, note: t("duel.table.note.faceDown") };
+		if (zone.equip_to < 0) return { card: zone.card, note: continuousNote(zone, t), counters: zone.counters };
 		const monster = equippedUnit(zone, side, otherSide);
-		return { card: zone.card, note: `Trang bị cho Ô ${zone.equip_to + 1}${zone.equip_opp ? " bên kia" : ""}${monster ? ` (${monster.card.name})` : ""}` };
+		const slot = zone.equip_to + 1;
+		const name = monster?.card.name ?? "";
+		const note = zone.equip_opp
+			? monster
+				? t("duel.table.note.equipToOtherNamed", { slot, name })
+				: t("duel.table.note.equipToOther", { slot })
+			: monster
+				? t("duel.table.note.equipToNamed", { slot, name })
+				: t("duel.table.note.equipTo", { slot });
+		return { card: zone.card, note };
 	}
 	const unit = side.field[cursor.idx];
 	if (!unit) return {};
-	const parts = [unit.stance === "attack" ? "Thế tấn công" : "Thế phòng thủ"];
-	const equips = equipsOn(side.spells, (side === view.me ? view.opponent : view.me).spells, cursor.idx);
-	if (equips.length > 0) parts.push(`Trang bị: ${equips.map((equip) => (equip.opp ? `${equip.name} (của bên kia)` : equip.name)).join(", ")}`);
-	if (unit.foreign) parts.push(side === view.me ? "Của đối thủ: lá bài thuộc về đối thủ, bạn điều khiển" : "Của bạn: lá bài thuộc về bạn, đối thủ điều khiển");
-	if (unit.material) parts.push(`Nguyên liệu: ${unit.material.name} (ATK ${unit.material.atk} / DEF ${unit.material.def})`);
-	if (unit.attacked) parts.push(unit.extra_attacks ? `đã tấn công, còn ${unit.extra_attacks} lượt đánh` : "đã tấn công lượt này");
-	const lockNote = attackLockNote(unit);
+	const parts: string[] = [unit.stance === "attack" ? t("duel.table.note.stanceAttack") : t("duel.table.note.stanceDefense")];
+	const equips = equipsOn(side.spells, otherSide.spells, cursor.idx);
+	if (equips.length > 0) parts.push(t("duel.board.equips", { names: equips.map((equip) => (equip.opp ? t("duel.board.equipOther", { name: equip.name }) : equip.name)).join(", ") }));
+	if (unit.foreign) parts.push(side === view.me ? t("duel.board.foreignOnMine") : t("duel.board.foreignOnOpponent"));
+	if (unit.material) parts.push(t("duel.table.note.material", { name: unit.material.name, atk: unit.material.atk, def: unit.material.def }));
+	if (unit.attacked) parts.push(unit.extra_attacks ? t("duel.table.note.attackedExtra", { count: unit.extra_attacks }) : t("duel.table.note.attacked"));
+	const lockNote = attackLockNote(unit, t, factions);
 	if (lockNote) parts.push(lockNote);
-	if (unit.water_immune_granted) parts.push("Không bị Mực nước Thu hồi (trang bị)");
-	if (unit.attack_asleep) parts.push("Đang ngủ: chưa tấn công được khi chưa có lá cần thiết trên sân");
-	if (unit.negated) parts.push(negatedNote());
-	const sideLock = sideLockNote(side, side === view.me ? view.opponent : view.me);
+	if (unit.water_immune_granted) parts.push(t("duel.table.note.waterImmune", { recall: keywordLabel("recall", keywords) }));
+	if (unit.attack_asleep) parts.push(t("duel.board.asleep"));
+	if (unit.negated) parts.push(negatedNote(t));
+	const sideLock = sideLockNote(side, otherSide, t);
 	if (sideLock) parts.push(sideLock);
-	parts.push(...modNotes(unit, view.turn));
+	parts.push(...modNotes(unit, view.turn, t));
 	const undying = effectiveUndying(unit);
-	if (undying > 0 && (unit.undying_used ?? 0) >= undying) parts.push("hết Bất tử lượt này");
+	if (undying > 0 && (unit.undying_used ?? 0) >= undying) parts.push(t("duel.table.note.undyingSpent", { undying: keywordLabel("undying", keywords) }));
 	const taunt = effectiveTaunt(unit);
 	const flying = effectiveFlying(unit);
 	// A negated unit (EFX-080) shows no printed keyword chip; what its equips grant is added back below.
@@ -453,7 +484,7 @@ export function DuelTable({
 
 	const buttons: PhaseButton[] = PHASE_BUTTONS.map((button, index) => ({
 		key: button.key,
-		label: button.label,
+		label: t(button.label),
 		enabled: legal.some((action) => action.type === button.type),
 		focused: cursor?.row === "buttons" && cursor.idx === index,
 	}));
@@ -466,15 +497,16 @@ export function DuelTable({
 		: slotPicking?.chosen
 			? { offered: [], chosen: slotPicking.chosen }
 			: undefined;
+	const noteContext: NoteContext = { t, keywords, factions };
 	const pointed: { card?: Card; note?: string; atkBonus?: number; defBonus?: number; counters?: Counter[]; extraAttacks?: number } = placing
 		? {
 				card: view.me.hand?.[placing.handIdx],
-				note: "Chọn ô để summon", // WEB-023: the stance comes after the slot
+				note: t("duel.table.note.pickSlot"), // WEB-023: the stance comes after the slot
 			}
 		: equipping
-			? { card: view.me.hand?.[equipping.handIdx], note: "Chọn quái để trang bị" }
-			: cardAt(view, cursor);
-	const hover = cardAt(view, hovered);
+			? { card: view.me.hand?.[equipping.handIdx], note: t("duel.table.note.pickMonster") }
+			: cardAt(view, cursor, noteContext);
+	const hover = cardAt(view, hovered, noteContext);
 	const detailCard = detail ?? hover.card ?? pointed.card ?? replay?.usedCard;
 	const detailBonus = detail ? undefined : hover.card ? hover.atkBonus : pointed.atkBonus;
 	const detailDefBonus = detail ? undefined : hover.card ? hover.defBonus : pointed.defBonus;
@@ -483,7 +515,7 @@ export function DuelTable({
 	const detailNote = detail ? undefined : hover.card ? hover.note : pointed.note;
 	// A replayed step speaks for itself; otherwise the latest reasoned move of Claude.
 	const bubbleEvent = replay?.event ?? lastAgentReason(log, view.you);
-	const menuTitle = pointed.card?.name ?? "Hành động";
+	const menuTitle = pointed.card?.name ?? t("duel.table.menuTitle");
 	const opponentTop = opponent.discard[opponent.discard.length - 1];
 	const myTop = me.discard[me.discard.length - 1];
 
@@ -507,7 +539,7 @@ export function DuelTable({
 		>
 			<Flex
 				as="main"
-				aria-label="Bàn đấu"
+				aria-label={t("duel.table.aria")}
 				position="relative"
 				direction="column"
 				justify="center"
@@ -519,7 +551,7 @@ export function DuelTable({
 			>
 				<PlayerStrip
 					who="opponent"
-					label="Claude"
+					label={t("duel.seat.claude")}
 					hp={opponent.hp}
 					handCount={Math.max(0, opponent.hand_count - opponentInFlight)}
 					isTurn={!view.over && view.current !== view.you}
@@ -550,7 +582,7 @@ export function DuelTable({
 							catalog={catalog}
 							spells={opponent.spells}
 							otherSpells={me.spells}
-							sideLock={sideLockNote(opponent, me)}
+							sideLock={sideLockNote(opponent, me, t)} keywords={keywords} factions={factions}
 							cursorIdx={cursor?.row === "oppField" ? cursor.idx : undefined}
 							targetIdxs={targeting?.targetIdxs}
 							usedIdxs={usedTheirs}
@@ -571,13 +603,13 @@ export function DuelTable({
 				<Box position="relative">
 					<Flex align="center" gap="4">
 						<Text w="32" flexShrink={0} whiteSpace="nowrap" fontSize="sm" fontWeight="600" color="panel.muted">
-							Lượt {view.turn}
+							{t("duel.table.turn", { turn: view.turn })}
 						</Text>
 						<Box flex="1">
 							<PhaseBar phase={view.phase} over={view.over} />
 						</Box>
 						<Text w="32" flexShrink={0} whiteSpace="nowrap" fontSize="sm" fontWeight="600" textAlign="end" color={isMyTurn ? "cursor.ring" : "panel.muted"}>
-							{view.over ? "Hết ván" : isMyTurn ? "Lượt của bạn" : "Lượt của Claude"}
+							{view.over ? t("duel.table.over") : isMyTurn ? t("duel.table.yourTurn") : t("duel.table.claudeTurn")}
 						</Text>
 					</Flex>
 					{view.chain && view.chain.length > 0 && <ChainStrip chain={view.chain} me={view.you} keywords={keywords} />}
@@ -594,10 +626,13 @@ export function DuelTable({
 							sacrificing={sacrificing}
 							replaying={replaying}
 							agentStatus={agentStatus}
+							keywords={keywords}
+							factions={factions}
+							textLang={textLang}
 						/>
 						{!viewing && !view.over && (
 							<Text data-hint="view-key" fontSize="xs" color="panel.muted">
-								<Kbd size="sm">V</Kbd>: xem bài · <Kbd size="sm">H</Kbd>: cách chơi
+								<Keys text={t("duel.table.keysView")} />
 							</Text>
 						)}
 					</Flex>
@@ -620,7 +655,7 @@ export function DuelTable({
 							catalog={catalog}
 							spells={me.spells}
 							otherSpells={opponent.spells}
-							sideLock={sideLockNote(me, opponent)}
+							sideLock={sideLockNote(me, opponent, t)} keywords={keywords} factions={factions}
 							cursorIdx={cursor?.row === "myField" ? cursor.idx : undefined}
 							usedIdxs={usedMine}
 							actionableIdxs={equipping && !equipping.opponent ? equipping.slots : actionableMine}
@@ -650,7 +685,7 @@ export function DuelTable({
 					/>
 				</Box>
 
-				<PlayerStrip who="me" label="Bạn" hp={me.hp} isTurn={isMyTurn} buttons={buttons} logKey={panels.log} wards={me.wards} noBattleDamage={me.no_battle_damage} />
+				<PlayerStrip who="me" label={t("duel.seat.you")} hp={me.hp} isTurn={isMyTurn} buttons={buttons} logKey={panels.log} wards={me.wards} noBattleDamage={me.no_battle_damage} />
 			</Flex>
 
 			<Box h="100dvh" minH="0" overflowY="auto">
@@ -685,7 +720,7 @@ export function DuelTable({
 			{effects && <EffectsLayer effects={effects} handLength={me.hand?.length ?? 0} reducedMotion={reducedMotion} catalog={catalog} />}
 			{menu && rects.cursor && rects.table && (
 				<MenuAnchor anchorRect={rects.cursor} areaRect={rects.table}>
-					<ActionMenu actions={menu.actions} focusedIdx={menu.focusedIdx} title={menuTitle} card={pointed.card} stancePick={menu.stancePick} />
+					<ActionMenu actions={menu.actions} focusedIdx={menu.focusedIdx} title={menuTitle} card={pointed.card} keywords={keywords} stancePick={menu.stancePick} />
 				</MenuAnchor>
 			)}
 		</Grid>
@@ -730,12 +765,13 @@ function MenuAnchor({ anchorRect, areaRect, children }: { anchorRect: DOMRect; a
 }
 
 function AgentChip({ status }: { status: AgentStatus }) {
-	const { text, dot } = AGENT_LABEL[status];
+	const { t } = useTranslation();
+	const dot = AGENT_DOT[status];
 	return (
 		<HStack gap="1.5" px="2.5" py="1" rounded="full" bg="blackAlpha.500" flexShrink={0} data-agent={status}>
 			<Box aria-hidden w="2" h="2" rounded="full" bg={dot} />
 			<Text fontSize="xs" color="panel.fg">
-				Agent {text}
+				{t("duel.agent.chip", { status: t(`duel.agent.status.${status}`) })}
 			</Text>
 		</HStack>
 	);
@@ -753,6 +789,9 @@ function TableHint({
 	sacrificing,
 	replaying,
 	agentStatus,
+	keywords,
+	factions,
+	textLang,
 }: {
 	viewing: boolean;
 	view: PlayerView;
@@ -765,7 +804,12 @@ function TableHint({
 	sacrificing?: { need: number; handIdx: number; opponent?: true };
 	replaying: boolean;
 	agentStatus: AgentStatus;
+	/** The localized catalogues: a served term inside the sentence (Sacrifice, a faction) follows the card text language. */
+	keywords?: Keyword[];
+	factions?: Faction[];
+	textLang: Lang;
 }) {
+	const { t } = useTranslation();
 	if (view.over) return null;
 	let content: ReactNode;
 	let strong = false;
@@ -773,87 +817,72 @@ function TableHint({
 	const decision = view.decision;
 	if (viewing) {
 		strong = true;
-		content = (
-			<>
-				Đang xem bài · <Kbd size="sm">V</Kbd>/<Kbd size="sm">Esc</Kbd> để quay lại
-			</>
-		);
+		content = <Keys text={t("duel.table.hint.viewing")} />;
 	} else if (discardOnly) {
 		strong = true;
-		content = "Tay quá giới hạn: chọn 1 lá trên tay để bỏ";
+		content = t("duel.table.hint.discard");
 	} else if (targeting) {
-		content = (
-			<>
-				Chọn mục tiêu · <Kbd size="sm">Enter</Kbd> tấn công · <Kbd size="sm">Esc</Kbd> huỷ
-			</>
-		);
+		content = <Keys text={t("duel.table.hint.targeting")} />;
 	} else if (equipping) {
-		content = (
-			<>
-				Chọn quái để trang bị · <Kbd size="sm">←</Kbd>/<Kbd size="sm">→</Kbd> đổi quái · <Kbd size="sm">Enter</Kbd> trang bị · <Kbd size="sm">Esc</Kbd> chọn lại
-			</>
-		);
+		content = <Keys text={t("duel.table.hint.equipping")} />;
 	} else if (sacrificing) {
 		// A weighted unit (RUL-014) can pay with fewer monsters than the cost: then name the cost, not a count.
 		const card = view.me.hand?.[sacrificing.handIdx];
 		const cost = card?.cost?.sacrifice ?? sacrificing.need;
 		// A named Hiến tế (RUL-016) spells out what each sacrificed monster must be.
-		const named = card ? costParts(card).find((part) => part.id === "sacrifice" && part.all) : undefined;
+		const named = card ? costParts(card, factions, textLang).find((part) => part.id === "sacrifice" && part.all) : undefined;
+		const sacrifice = keywordLabel("sacrifice", keywords).toLowerCase();
 		content = (
-			<>
-				{sacrificing.opponent
-					? `Chọn ${sacrificing.need} quái của đối thủ để hiến tế`
-					: named
-					? `Chọn quái để hiến tế ${costSuffix(named)}`
-					: cost === sacrificing.need
-						? `Chọn ${cost} quái để hiến tế`
-						: `Chọn quái để hiến tế (cần ${cost} vật hiến tế)`}{" "}
-				· <Kbd size="sm">Enter</Kbd> chọn/bỏ ·{" "}
-				<Kbd size="sm">Esc</Kbd> huỷ
-			</>
+			<Keys
+				text={
+					sacrificing.opponent
+						? t("duel.table.hint.sacrificeOpponent", { amount: sacrificing.need, sacrifice })
+						: named
+							? t("duel.table.hint.sacrificeNamed", { sacrifice, cost: costSuffix(named, textLang) })
+							: cost === sacrificing.need
+								? t("duel.table.hint.sacrificeCount", { count: cost, sacrifice })
+								: t("duel.table.hint.sacrificeNeed", { amount: cost, sacrifice })
+				}
+			/>
 		);
 	} else if (slotPicking) {
-		content = (
-			<>
-				Chọn ô trống · <Kbd size="sm">←</Kbd>/<Kbd size="sm">→</Kbd> đổi ô · <Kbd size="sm">Enter</Kbd> summon · <Kbd size="sm">Esc</Kbd> chọn lại thế
-			</>
-		);
+		content = <Keys text={t("duel.table.hint.slotPicking")} />;
 	} else if (replaying) {
-		content = (
-			<>
-				Đang phát lại nước của Claude · <Kbd size="sm">Space</Kbd> bỏ qua phát lại
-			</>
-		);
+		content = <Keys text={t("duel.table.hint.replaying")} />;
 	} else if (!myMove && agentStatus === "stopped") {
 		strong = true;
-		content = "Agent đã dừng — khởi động lại ở panel bên phải";
+		content = t("duel.table.hint.agentStopped");
 	} else if (view.opening?.decided && !view.opening.opponent_decided) {
 		// The opening redraw (RUL-027): you answered, Claude has not; the hint names no card.
 		hint = "deciding";
-		content = "Claude đang cân nhắc đổi bài…";
+		content = t("duel.table.hint.openingWait");
 	} else if (decision && decision.decider !== view.you) {
 		hint = "deciding";
 		// A trap window names no card: whether Claude holds a trap at all stays hidden.
-		content = decision.window === "trap" || decision.window === "chain" || decision.window === "third_summon" || decision.window === "summon_source" ? "Claude đang cân nhắc phản hồi…" : `Claude đang quyết định hiệu ứng ${decision.card.name}…`;
+		content =
+			decision.window === "trap" || decision.window === "chain" || decision.window === "third_summon" || decision.window === "summon_source"
+				? t("duel.table.hint.claudeResponding")
+				: t("duel.table.hint.claudeDeciding", { card: decision.card.name });
 	} else if (decision) {
 		hint = "decide";
 		strong = true;
-		content =
+		const title =
 			decision.window === "chain"
-				? "Phản hồi hiệu ứng: chọn trong hộp thoại"
+				? t("duel.decision.title.chain")
 				: decision.window === "third_summon"
-					? "Phản hồi Triệu hồi lá thứ 3: chọn trong hộp thoại"
+					? t("duel.decision.title.thirdSummon")
 					: decision.window === "trap"
-					? `${decision.trigger === "opp_summon" ? "Phản hồi Triệu hồi thường" : decision.trigger === "ally_battle_destroyed" ? "Phản hồi quái bị phá" : "Phản hồi đòn tấn công"}: chọn trong hộp thoại`
-					: `Hiệu ứng ${decision.card.name}: chọn trong hộp thoại`;
+						? decision.trigger === "opp_summon"
+							? t("duel.decision.title.summon", { normalSummon: keywordLabel("normal_summon", keywords) })
+							: decision.trigger === "ally_battle_destroyed"
+								? t("duel.decision.title.battle")
+								: t("duel.decision.title.trap")
+						: t("duel.decision.title.effect", { card: decision.card.name });
+		content = t("duel.table.hint.decideIn", { title });
 	} else if (!myMove) {
-		content = "Claude đang suy nghĩ…";
+		content = t("duel.table.hint.claudeThinking");
 	} else {
-		content = (
-			<>
-				<Kbd size="sm">B</Kbd> vào battle · <Kbd size="sm">E</Kbd> kết thúc battle · <Kbd size="sm">T</Kbd> kết thúc lượt
-			</>
-		);
+		content = <Keys text={t("duel.table.hint.play")} />;
 	}
 	return (
 		<Text
@@ -873,6 +902,7 @@ function TableHint({
 }
 
 function GameOverBanner({ won }: { won: boolean }) {
+	const { t } = useTranslation();
 	return (
 		<Flex
 			role="status"
@@ -895,10 +925,10 @@ function GameOverBanner({ won }: { won: boolean }) {
 			whiteSpace="nowrap"
 		>
 			<Text fontSize="3xl" fontWeight="800" color={won ? "cursor.ring" : "stat.atk"}>
-				{won ? "Bạn thắng!" : "Claude thắng"}
+				{won ? t("duel.table.result.won") : t("duel.table.result.lost")}
 			</Text>
 			<Text fontSize="sm" color="panel.muted">
-				Ván đã kết thúc · mở ván mới ở panel bên phải
+				{t("duel.table.result.next")}
 			</Text>
 		</Flex>
 	);

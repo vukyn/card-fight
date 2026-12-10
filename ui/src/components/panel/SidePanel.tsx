@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Stack } from "@chakra-ui/react";
 import { DEFAULT_SETTINGS, type PanelId } from "@/utils";
 
@@ -21,8 +22,9 @@ export interface SidePanelProps {
  * `data-native-keys`: its buttons keep their own Enter/Space (see `useDuelKeys`).
  */
 export function SidePanel({ actions, detail, bubble, agent, chat, log, panels = DEFAULT_SETTINGS.panels }: SidePanelProps) {
+	const { t } = useTranslation();
 	return (
-		<Stack as="aside" data-native-keys aria-label="Bảng bên phải" gap="3" w="72" minW="72" minH="full" p="3" bg="blackAlpha.500">
+		<Stack as="aside" data-native-keys aria-label={t("duel.table.sidePanel")} gap="3" w="72" minW="72" minH="full" p="3" bg="blackAlpha.500">
 			{actions}
 			{detail}
 			{panels.bubble && bubble}

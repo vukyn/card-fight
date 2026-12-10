@@ -10,6 +10,7 @@ export * from "./cardArt";
 export * from "./cardLabels";
 export * from "./settingsStorage";
 export * from "./agentModel";
+export * from "./agentText";
 export * from "./describeEvent";
 export * from "./matchState";
 export * from "./matchSocket";

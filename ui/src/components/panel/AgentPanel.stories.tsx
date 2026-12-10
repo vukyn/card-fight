@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect } from "react";
 import { Box } from "@chakra-ui/react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { SCENARIOS } from "@/fixtures";
 import { AgentPanel } from "@/components/panel";
 import { useAgentView } from "@/hooks";
+import { uiLangStory } from "@/fixtures/uiLang";
+import { updateSettings } from "@/hooks/useSettings";
 import { SETTINGS_STORAGE_KEY, type AgentView } from "@/utils";
 import type { AgentItem } from "@/types";
 
@@ -163,5 +165,38 @@ export const NoInitYet: Story = {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByRole("switch")).toBeInTheDocument();
 		await expect(canvas.queryByLabelText("Model của agent")).toBeNull();
+	},
+};
+
+const MARKED_ITEMS: AgentItem[] = [
+	{ kind: "text", text: "Gọi [lá ẩn]" },
+	{ kind: "text", text: "[Claude đang chọn ở bước mở màn]" },
+	{ kind: "thinking" },
+];
+
+/** English: the chrome and the server's two marks read English; a live switch to vi shows the wire text, byte for byte. */
+export const English: Story = {
+	args: { status: "stopped", items: MARKED_ITEMS },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("status")).toHaveTextContent("Agent: stopped");
+		await expect(canvas.getByText("thinking…")).toBeInTheDocument();
+		await expect(canvas.getByRole("button", { name: "Restart agent" })).toBeInTheDocument();
+		await expect(canvas.getByText("Gọi [hidden card]")).toBeInTheDocument();
+		await expect(canvas.getByText("[Claude is choosing in the opening step]")).toBeInTheDocument();
+		updateSettings({ uiLang: "vi" });
+		await waitFor(() => expect(canvas.getByText("Gọi [lá ẩn]")).toBeInTheDocument());
+		await expect(canvas.getByText("[Claude đang chọn ở bước mở màn]")).toBeInTheDocument();
+		await expect(canvas.getByRole("status")).toHaveTextContent("Agent: đã dừng");
+	},
+};
+
+/** Running, in English. */
+export const EnglishRunning: Story = {
+	args: { status: "running", items: MARKED_ITEMS },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByRole("status")).toHaveTextContent("Agent: running");
 	},
 };

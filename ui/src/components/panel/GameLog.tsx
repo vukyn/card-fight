@@ -3,7 +3,7 @@ import { Box, Stack, Text } from "@chakra-ui/react";
 import { useTranslation } from "react-i18next";
 import type { CounterKindInfo, GameEvent, Keyword, PlayerId } from "@/types";
 import { useStickToBottom } from "@/hooks";
-import { describeEvent, skippedChainWindowSeqs, type Lang, type OptionLabels, type SegmentKind } from "@/utils";
+import { agentText, describeEvent, skippedChainWindowSeqs, type Lang, type OptionLabels, type SegmentKind } from "@/utils";
 
 export interface GameLogProps {
 	events: GameEvent[];
@@ -88,7 +88,7 @@ export function GameLog({ events, you, focused, labels, keywords, counters, lang
 							{event.reason && (
 								<Text as="span" fontStyle="italic" color="panel.muted">
 									{" "}
-									- “{event.reason}”
+									- “{agentText(event.reason, t)}”
 								</Text>
 							)}
 						</Text>

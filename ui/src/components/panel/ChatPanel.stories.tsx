@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box } from "@chakra-ui/react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ChatPanel } from "@/components/panel";
 import type { ChatLine, ChatStatus } from "@/types";
+import { uiLangStory } from "@/fixtures/uiLang";
+import { updateSettings } from "@/hooks/useSettings";
 
 const IDLE: ChatStatus = { on: true, busy: false, left: 3 };
 
@@ -134,5 +136,34 @@ export const LongMessage: Story = {
 
 		await userEvent.type(input(canvasElement), "x".repeat(205));
 		await expect(input(canvasElement)).toHaveValue("x".repeat(200));
+	},
+};
+
+/** English: the chrome and the lock reasons read English; the messages stay exactly as sent (the chat is Vietnamese by design). */
+export const English: Story = {
+	args: { status: { on: true, busy: true, left: 2 } },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("heading", { name: "Chat with Claude" })).toBeInTheDocument();
+		await expect(canvas.getByRole("textbox", { name: "Chat message" })).toHaveAttribute("placeholder", "Message Claude\u2026 (C)");
+		await expect(canvas.getByRole("button", { name: "Send" })).toBeDisabled();
+		await expect(canvas.getByRole("status")).toHaveTextContent("Claude is typing…");
+		await expect(canvas.getByRole("switch", { name: "Enable chat" })).toHaveTextContent("On");
+		await expect(canvas.getByText(/Còn sớm lắm, ván này còn dài\./)).toBeInTheDocument();
+		await expect(canvasElement.querySelector('[data-from="claude"]')).toHaveTextContent("Claude:");
+		await expect(canvasElement.querySelector('[data-from="me"]')).toHaveTextContent("You:");
+		updateSettings({ uiLang: "vi" });
+		await waitFor(() => expect(canvas.getByRole("heading", { name: "Chat với Claude" })).toBeInTheDocument());
+	},
+};
+
+export const EnglishEmpty: Story = {
+	args: { lines: [], status: { on: false, busy: false, left: 3 } },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("No messages yet. Press C to chat.")).toBeInTheDocument();
+		await expect(canvas.getByRole("status")).toHaveTextContent("Chat is off");
 	},
 };

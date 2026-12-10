@@ -12,20 +12,12 @@ const STRAY_ALLOWED: Record<string, string> = {
 	"components/settings/SettingsForm.tsx": "the language's own name",
 	"consts/counters.ts": "vi fallback of the server's counter labels",
 	"consts/keywordFallback.ts": "vi fallback of the server's keyword labels",
+	"utils/agentText.ts": "mirrors the server's Vietnamese marks (match.HiddenMark, match.OpeningSealText)",
 	"consts/sideSuffix.ts": "the server's Vietnamese option-label suffixes, matched not shown",
 };
 
 /** Files not translated yet. Each later task removes its files; the last task deletes this list. */
-const PENDING: string[] = [
-	
-	"components/duel/DuelTable.tsx",
-	
-	"components/panel/AgentPanel.tsx",
-	"components/panel/CardDetail.tsx",
-	"components/panel/ChatPanel.tsx",
-	"components/panel/SidePanel.tsx",
-	"pages/DuelPage.tsx",
-];
+const PENDING: string[] = [];
 
 function walk(dir: string): string[] {
 	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

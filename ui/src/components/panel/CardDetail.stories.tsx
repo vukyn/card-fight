@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box } from "@chakra-ui/react";
-import { expect, within } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import { card, CATALOG, FACTIONS, KEYWORDS, SLIME_TOKEN, TAGS } from "@/fixtures";
 import { CardDetail } from "@/components/panel";
 import { cardArt } from "@/utils";
+import { uiLangStory } from "@/fixtures/uiLang";
+import { updateSettings } from "@/hooks/useSettings";
 
 const meta = {
 	title: "Panel/CardDetail",
@@ -177,5 +179,16 @@ export const MonsterHasNoTypeLine: Story = {
 	args: { card: card("knight"), art: cardArt(CATALOG, card("knight")) },
 	play: async ({ canvasElement }) => {
 		await expect(canvasElement.querySelector("[data-card-type]")).toBeNull();
+	},
+};
+
+/** English: the empty hint; a live switch to vi reads the Vietnamese one. */
+export const English: Story = {
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Move the cursor over a card to see it")).toBeInTheDocument();
+		updateSettings({ uiLang: "vi" });
+		await waitFor(() => expect(canvas.getByText("Di chuyển con trỏ tới một lá để xem")).toBeInTheDocument());
 	},
 };
