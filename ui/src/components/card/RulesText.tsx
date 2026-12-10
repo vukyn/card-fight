@@ -80,7 +80,7 @@ export function RulesText({ card, keywords, factions, tags, tone = "dark" }: Rul
 	const limit = equipLimitLine(card, factions, lang);
 	if (limit) items.push(limit);
 	// ...and what it grants (CRD-022): the stats and protections its hidden `text` names.
-	const grant = equipGrantLine(card, lang);
+	const grant = equipGrantLine(card, lang, keywords);
 	if (grant) items.push(grant);
 	// Likewise an environment with an effect still prints its ATK bonus (CRD-016).
 	const bonus = envBonusLine(card, factions, lang);

@@ -364,3 +364,25 @@ describe("keyword fixtures mirror the server's label_en", () => {
 		for (const item of fixtures) expect(item.label_en, item.id).toBe(server.get(item.id));
 	});
 });
+
+describe("the rules fallback words mirror the server", () => {
+	const go = readFileSync(join(__dirname, "../../../internal/cards/keywords.go"), "utf8");
+	const glossary = readFileSync(join(__dirname, "../../../data/cards/GLOSSARY.md"), "utf8");
+	const labelEn = (id: string) => go.match(new RegExp(`ID: "${id}", Label: "[^"]*", LabelEN: "([^"]*)"`))?.[1];
+	it("en.ts keyword words equal the server's label_en", () => {
+		const en = i18n.getFixedT("en");
+		expect(en("rules.undying")).toBe(labelEn("undying"));
+		expect(en("rules.taunt")).toBe(labelEn("taunt"));
+		expect(en("rules.flying")).toBe(labelEn("flying"));
+	});
+	it("en.ts Egg equals the glossary's counter label", () => {
+		expect(glossary).toMatch(/\| `egg` \| Trứng \| Egg \|/);
+		expect(i18n.getFixedT("en")("rules.hatch", { count: 1, amount: 1, name: "X" })).toContain("+1 Egg; at 1 Egg it");
+	});
+	it("equip grant uses the served keyword label over the fallback", () => {
+		const gift: Card = { ...vanilla, type: "spell", spell: "equip", equip: { taunt: true, undying: 2 }, effects: [{ trigger: "kill", text: "x" }] };
+		expect(equipGrantLine(gift, "en", englishKeywords)).toBe("Equipped monster: Undying (2); Taunt.");
+		expect(equipGrantLine(gift, "en", englishKeywords.map((keyword) => (keyword.id === "taunt" ? { ...keyword, label: "Provoke" } : keyword)))).toContain("Provoke");
+		expect(equipGrantLine(gift, "vi")).toBe("Quái được gắn: Bất tử (2); Khiêu khích.");
+	});
+});

@@ -118,7 +118,7 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?
 	if (needs) out.push({ id: "attack_needs", text: t("rules.attackNeeds", { needs }) });
 	// EFX-067 / EFX-057: engine rules in the card data, no keyword of their own.
 	if (card.deflect) out.push({ id: "deflect", text: t("rules.deflect") });
-	if (card.hatch) out.push({ id: "hatch", text: t("rules.hatch", { at: card.hatch.at, amount: card.hatch.count, name: card.hatch.into.name }) });
+	if (card.hatch) out.push({ id: "hatch", text: t("rules.hatch", { count: card.hatch.at, amount: card.hatch.count, name: card.hatch.into.name }) });
 	// EFX-061: a monster that enters only through a tagged card's effect, and one copy per field.
 	if (card.summon_by_tag) {
 		const label = tagLabel(card.summon_by_tag, tags);
@@ -148,16 +148,18 @@ export function equipLimitLine(card: Card, factions: Faction[] | undefined, lang
  * the protections are drawn from `equip` instead ("+2 ATK / +2 DEF; không bị phá huỷ bởi hiệu ứng"). Undefined for every
  * other card, for an equip that grants nothing (Seed of Life), and for one whose `text` is drawn.
  */
-export function equipGrantLine(card: Card, lang: Lang = "vi"): string | undefined {
+export function equipGrantLine(card: Card, lang: Lang = "vi", keywords?: Keyword[]): string | undefined {
 	const t = i18n.getFixedT(lang);
 	if (card.spell !== "equip" || !card.equip || !hasEffectBody(card)) return undefined;
+	// The served keyword label (text language) wins; the `rules` word only stands in when no catalogue is given.
+	const word = (id: string, key: "rules.undying" | "rules.taunt" | "rules.flying"): string => keywords?.find((keyword) => keyword.id === id)?.label ?? t(key);
 	const { atk, def, undying, taunt, flying, immune_effect_destroy, water_immune } = card.equip;
 	const stats = [atk ? `+${atk} ATK` : "", def ? `+${def} DEF` : ""].filter(Boolean).join(" / ");
 	const parts = [
 		stats,
-		undying ? t("rules.undying", { amount: undying }) : "",
-		taunt ? t("rules.taunt") : "",
-		flying ? t("rules.flying") : "",
+		undying ? `${word("undying", "rules.undying")} (${undying})` : "",
+		taunt ? word("taunt", "rules.taunt") : "",
+		flying ? word("flying", "rules.flying") : "",
 		immune_effect_destroy ? t("rules.immuneEffectDestroy") : "",
 		water_immune ? t("rules.waterImmune") : "",
 	].filter(Boolean);
@@ -204,7 +206,7 @@ export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions
 	}
 	const limit = equipLimitLine(card, factions, lang);
 	if (limit) lines.push(limit);
-	const grant = equipGrantLine(card, lang);
+	const grant = equipGrantLine(card, lang, keywords);
 	if (grant) lines.push(grant);
 	const bonus = envBonusLine(card, factions, lang);
 	if (bonus) lines.push(bonus);

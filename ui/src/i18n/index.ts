@@ -4,7 +4,10 @@ import { readSettings, type Lang } from "@/utils/settingsStorage";
 import { en } from "./en";
 import { vi } from "./vi";
 
-type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
+/** String leaves; a vi `x_other` plural also admits the `x_one` form English needs. */
+type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> } & {
+	[K in keyof T as K extends `${infer Base}_other` ? `${Base}_one` : never]?: string;
+};
 
 /** The shape of `vi` with string leaves: `en` is typed with it, so a missing key fails `tsc`. */
 export type Messages = Widen<typeof vi>;

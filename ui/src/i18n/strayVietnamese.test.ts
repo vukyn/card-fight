@@ -60,10 +60,10 @@ function walk(dir: string): string[] {
 	});
 }
 
-const stripComments = (text: string) =>
-	text
-		.replace(/\/\*[\s\S]*?\*\//g, "")
-		.replace(/(^|[^:])\/\/.*$/gm, "$1");
+/** Removes `//` and block comments, leaving string and template literals (and any `//` inside them) intact. */
+export function stripComments(text: string): string {
+	return text.replace(/("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (_match, literal: string | undefined) => literal ?? "");
+}
 
 describe("stray Vietnamese", () => {
 	it("no Vietnamese literal outside i18n", () => {
@@ -74,5 +74,15 @@ describe("stray Vietnamese", () => {
 			.filter((file) => /\.tsx?$/.test(file))
 			.filter((file) => DIACRITIC.test(stripComments(readFileSync(join(SRC, file), "utf8"))));
 		expect(found.sort()).toEqual([...Object.keys(STRAY_ALLOWED), ...PENDING].sort());
+	});
+});
+
+describe("stripComments", () => {
+	it("drops comments but keeps a literal that holds // or /*", () => {
+		expect(DIACRITIC.test(stripComments('const a = 1; // Việt'))).toBe(false);
+		expect(DIACRITIC.test(stripComments("/* Việt */ const a = 1;"))).toBe(false);
+		expect(DIACRITIC.test(stripComments('const a = "http://x"; const b = "Việt";'))).toBe(true);
+		expect(DIACRITIC.test(stripComments('const a = "//"; const b = "Việt";'))).toBe(true);
+		expect(DIACRITIC.test(stripComments("const a = '/*'; const b = 'Việt';"))).toBe(true);
 	});
 });
