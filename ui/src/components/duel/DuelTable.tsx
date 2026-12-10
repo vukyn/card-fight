@@ -330,10 +330,10 @@ function Ring({ rect, color, dashed = false }: { rect: DOMRect; color: string; d
 }
 
 /** What the notes of `cardAt` word: the interface language through `t`, and the served terms through the localized catalogues. */
-type NoteContext = { t: TFunction; keywords?: Keyword[]; factions?: Faction[] };
+type NoteContext = { t: TFunction; keywords?: Keyword[]; factions?: Faction[]; textLang?: Lang };
 
 /** The card a cursor position points at, read straight from the view. */
-function cardAt(view: PlayerView, cursor: CursorPos | undefined, { t, keywords, factions }: NoteContext): { card?: Card; note?: string; atkBonus?: number; defBonus?: number; counters?: Counter[]; extraAttacks?: number } {
+function cardAt(view: PlayerView, cursor: CursorPos | undefined, { t, keywords, factions, textLang }: NoteContext): { card?: Card; note?: string; atkBonus?: number; defBonus?: number; counters?: Counter[]; extraAttacks?: number } {
 	if (!cursor) return {};
 	if (cursor.row === "hand") return { card: view.me.hand?.[cursor.idx] };
 	if (cursor.row === "buttons" || cursor.row === "oppHp") return {};
@@ -368,14 +368,14 @@ function cardAt(view: PlayerView, cursor: CursorPos | undefined, { t, keywords, 
 	if (unit.attacked) parts.push(unit.extra_attacks ? t("duel.table.note.attackedExtra", { count: unit.extra_attacks }) : t("duel.table.note.attacked"));
 	const lockNote = attackLockNote(unit, t, factions);
 	if (lockNote) parts.push(lockNote);
-	if (unit.water_immune_granted) parts.push(t("duel.table.note.waterImmune", { recall: keywordLabel("recall", keywords) }));
+	if (unit.water_immune_granted) parts.push(t("duel.table.note.waterImmune", { recall: keywordLabel("recall", keywords, textLang) }));
 	if (unit.attack_asleep) parts.push(t("duel.board.asleep"));
 	if (unit.negated) parts.push(negatedNote(t));
 	const sideLock = sideLockNote(side, otherSide, t);
 	if (sideLock) parts.push(sideLock);
 	parts.push(...modNotes(unit, view.turn, t));
 	const undying = effectiveUndying(unit);
-	if (undying > 0 && (unit.undying_used ?? 0) >= undying) parts.push(t("duel.table.note.undyingSpent", { undying: keywordLabel("undying", keywords) }));
+	if (undying > 0 && (unit.undying_used ?? 0) >= undying) parts.push(t("duel.table.note.undyingSpent", { undying: keywordLabel("undying", keywords, textLang) }));
 	const taunt = effectiveTaunt(unit);
 	const flying = effectiveFlying(unit);
 	// A negated unit (EFX-080) shows no printed keyword chip; what its equips grant is added back below.
@@ -497,7 +497,7 @@ export function DuelTable({
 		: slotPicking?.chosen
 			? { offered: [], chosen: slotPicking.chosen }
 			: undefined;
-	const noteContext: NoteContext = { t, keywords, factions };
+	const noteContext: NoteContext = { t, keywords, factions, textLang };
 	const pointed: { card?: Card; note?: string; atkBonus?: number; defBonus?: number; counters?: Counter[]; extraAttacks?: number } = placing
 		? {
 				card: view.me.hand?.[placing.handIdx],
@@ -835,7 +835,7 @@ function TableHint({
 		const cost = card?.cost?.sacrifice ?? sacrificing.need;
 		// A named Hiến tế (RUL-016) spells out what each sacrificed monster must be.
 		const named = card ? costParts(card, factions, textLang).find((part) => part.id === "sacrifice" && part.all) : undefined;
-		const sacrifice = keywordLabel("sacrifice", keywords).toLowerCase();
+		const sacrifice = keywordLabel("sacrifice", keywords, textLang).toLowerCase();
 		content = (
 			<Keys
 				text={
@@ -877,7 +877,7 @@ function TableHint({
 					? t("duel.decision.title.thirdSummon")
 					: decision.window === "trap"
 						? decision.trigger === "opp_summon"
-							? t("duel.decision.title.summon", { normalSummon: keywordLabel("normal_summon", keywords) })
+							? t("duel.decision.title.summon", { normalSummon: keywordLabel("normal_summon", keywords, textLang) })
 							: decision.trigger === "ally_battle_destroyed"
 								? t("duel.decision.title.battle")
 								: t("duel.decision.title.trap")

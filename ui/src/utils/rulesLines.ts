@@ -5,13 +5,14 @@ import type { Lang } from "./settingsStorage";
 import { factionLabel } from "./faction";
 import { effectLine } from "./effectLine";
 
-export function keywordLabel(id: string, keywords: Keyword[] | undefined): string {
-	return keywords?.find((keyword) => keyword.id === id)?.label ?? FALLBACK_LABEL[id] ?? id;
+/** A keyword's served label (it follows the text language); without the catalogue only Vietnamese has built-in ones, other languages show the id. */
+export function keywordLabel(id: string, keywords: Keyword[] | undefined, lang: Lang = "vi"): string {
+	return keywords?.find((keyword) => keyword.id === id)?.label ?? (lang === "vi" ? (FALLBACK_LABEL[id] ?? id) : id);
 }
 
-export function conditionLabel(id: string, keywords: Keyword[] | undefined): string {
+export function conditionLabel(id: string, keywords: Keyword[] | undefined, lang: Lang = "vi"): string {
 	const known = keywords?.find((keyword) => keyword.id === "self_destruct")?.conditions?.find((condition) => condition.id === id);
-	return known?.label ?? FALLBACK_CONDITION[id] ?? id;
+	return known?.label ?? (lang === "vi" ? (FALLBACK_CONDITION[id] ?? id) : id);
 }
 
 /** A card-level sacrifice weight (RUL-019): the matched monster, worded in the card text language, and what it counts. */
@@ -81,41 +82,43 @@ const tagLabel = (id: string, tags?: Tag[]): string | undefined => tags?.find((t
 export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?: Faction[], tags?: Tag[], lang: Lang = "vi"): { id: string; text: string }[] {
 	const t = i18n.getFixedT(lang);
 	const out: { id: string; text: string }[] = [];
-	if (card.taunt) out.push({ id: "taunt", text: keywordLabel("taunt", keywords) });
-	if (card.flying) out.push({ id: "flying", text: keywordLabel("flying", keywords) });
-	if (card.undying) out.push({ id: "undying", text: `${keywordLabel("undying", keywords)} (${card.undying})` });
-	if (card.recall) out.push({ id: "recall", text: t("rules.afterAttack", { recall: keywordLabel("recall", keywords) }) });
+	if (card.taunt) out.push({ id: "taunt", text: keywordLabel("taunt", keywords, lang) });
+	if (card.flying) out.push({ id: "flying", text: keywordLabel("flying", keywords, lang) });
+	if (card.undying) out.push({ id: "undying", text: `${keywordLabel("undying", keywords, lang)} (${card.undying})` });
+	if (card.recall) out.push({ id: "recall", text: t("rules.afterAttack", { recall: keywordLabel("recall", keywords, lang) }) });
 	// RUL-016: no keyword of its own; the Triệu hồi thường term explains it.
 	// RUL-021: a summon-to-opponent card names where it lands and who controls it.
 	if (card.summon_to === "opponent") {
-		out.push({ id: "normal_summon", text: t("rules.summonOnlyOpponent", { summon: keywordLabel("normal_summon", keywords) }) });
+		out.push({ id: "normal_summon", text: t("rules.summonOnlyOpponent", { summon: keywordLabel("normal_summon", keywords, lang) }) });
 	} else if (card.no_special_summon && card.special_by_tag) {
 		// EFX-093: one tag's cards may still Special Summon it.
 		const label = tagLabel(card.special_by_tag, tags) ?? card.special_by_tag;
-		out.push({ id: "normal_summon", text: t("rules.summonOnlyOrTag", { summon: keywordLabel("normal_summon", keywords), special: keywordLabel("special_summon", keywords), tag: label }) });
+		out.push({ id: "normal_summon", text: t("rules.summonOnlyOrTag", { summon: keywordLabel("normal_summon", keywords, lang), special: keywordLabel("special_summon", keywords, lang), tag: label }) });
 	} else if (card.no_special_summon) {
-		out.push({ id: "normal_summon", text: t("rules.summonOnly", { summon: keywordLabel("normal_summon", keywords) }) });
+		out.push({ id: "normal_summon", text: t("rules.summonOnly", { summon: keywordLabel("normal_summon", keywords, lang) }) });
 	}
 	// RUL-031: a Special-Summon-only card, and the summon onto the opponent's field by sacrificing theirs.
-	if (card.special_only) out.push({ id: "special_summon", text: t("rules.specialOnly", { special: keywordLabel("special_summon", keywords) }) });
+	if (card.special_only) out.push({ id: "special_summon", text: t("rules.specialOnly", { special: keywordLabel("special_summon", keywords, lang) }) });
 	// EFX-076: the Cự Thú group.
 	const tagName = (id: string) => tags?.find((tag) => tag.id === id)?.label ?? id;
 	if (card.tag_limit) out.push({ id: "special_summon", text: t("rules.tagLimit", { tag: tagName(card.tag_limit) }) });
 	if (card.summon_free) {
 		out.push({
 			id: "special_summon",
-			text: t("rules.summonFree", { tag: tagName(card.summon_free.opp_tag), special: keywordLabel("special_summon", keywords) }),
+			text: t("rules.summonFree", { tag: tagName(card.summon_free.opp_tag), special: keywordLabel("special_summon", keywords, lang) }),
 		});
 	}
 	if (card.summon_opp) {
 		out.push({
 			id: "special_summon",
-			text: t("rules.summonOpp", { special: keywordLabel("special_summon", keywords), amount: card.summon_opp.sacrifice }),
+			text: t("rules.summonOpp", { special: keywordLabel("special_summon", keywords, lang), amount: card.summon_opp.sacrifice }),
 		});
 	}
 	// EFX-072: no keyword of its own.
-	const needs = matchText(card.attack_needs, factions, lang);
-	if (needs) out.push({ id: "attack_needs", text: t("rules.attackNeeds", { needs }) });
+	const needs = card.attack_needs;
+	if (needs?.name) out.push({ id: "attack_needs", text: t("rules.attackNeedsName", { name: needs.name }) });
+	else if (needs?.contains) out.push({ id: "attack_needs", text: t("rules.attackNeedsContains", { name: needs.contains }) });
+	else if (needs?.faction) out.push({ id: "attack_needs", text: t("rules.attackNeedsFaction", { faction: factionLabel(needs.faction, factions) }) });
 	// EFX-067 / EFX-057: engine rules in the card data, no keyword of their own.
 	if (card.deflect) out.push({ id: "deflect", text: t("rules.deflect") });
 	if (card.hatch) out.push({ id: "hatch", text: t("rules.hatch", { count: card.hatch.at, amount: card.hatch.count, name: card.hatch.into.name }) });
@@ -195,14 +198,14 @@ export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions
 	if (parts.length > 0) {
 		lines.push(
 			parts
-				.map((part) => `${keywordLabel(part.id, keywords)} ${costSuffix(part, lang)}`)
+				.map((part) => `${keywordLabel(part.id, keywords, lang)} ${costSuffix(part, lang)}`)
 				.join(" · "),
 		);
 	}
 	lines.push(...flagLines(card, keywords, factions, tags, lang).map((flag) => flag.text));
 	if (card.self_destruct && card.self_destruct.length > 0) {
-		const conditions = card.self_destruct.map((id) => conditionLabel(id, keywords)).join(", ");
-		lines.push(`${keywordLabel("self_destruct", keywords)}: ${conditions}`);
+		const conditions = card.self_destruct.map((id) => conditionLabel(id, keywords, lang)).join(", ");
+		lines.push(`${keywordLabel("self_destruct", keywords, lang)}: ${conditions}`);
 	}
 	const limit = equipLimitLine(card, factions, lang);
 	if (limit) lines.push(limit);

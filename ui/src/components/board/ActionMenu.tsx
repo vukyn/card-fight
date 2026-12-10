@@ -2,6 +2,7 @@ import { useId } from "react";
 import { Box, Flex, Kbd, Stack, Text } from "@chakra-ui/react";
 import { useTranslation } from "react-i18next";
 import type { Action, Card, Keyword } from "@/types";
+import { useSettings } from "@/hooks";
 import { actionLabel, stancePickLabel, summonEntryLabel } from "@/utils";
 
 export interface ActionMenuProps {
@@ -25,6 +26,7 @@ export interface ActionMenuProps {
  */
 export function ActionMenu({ actions, focusedIdx, title, card, keywords, stancePick }: ActionMenuProps) {
 	const { t } = useTranslation();
+	const textLang = useSettings().settings.cardTextLang;
 	const baseId = useId();
 	const optionId = (index: number) => `${baseId}-option-${index}`;
 	const focusedAction = actions[focusedIdx];
@@ -78,7 +80,7 @@ export function ActionMenu({ actions, focusedIdx, title, card, keywords, stanceP
 							<Box as="span" aria-hidden w="3" textAlign="center">
 								{focused ? "▸" : ""}
 							</Box>
-							{action.type !== "summon" && action.type !== "summon_opp" && action.type !== "summon_free" ? actionLabel(action, card, keywords, t) : stancePick ? stancePickLabel(action, t) : summonEntryLabel(action, card, keywords, t)}
+							{action.type !== "summon" && action.type !== "summon_opp" && action.type !== "summon_free" ? actionLabel(action, card, keywords, t, textLang) : stancePick ? stancePickLabel(action, t) : summonEntryLabel(action, card, keywords, t, textLang)}
 						</Flex>
 					);
 				})}

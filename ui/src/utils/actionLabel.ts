@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 import type { Action, Card, Keyword } from "@/types";
 import { i18n } from "@/i18n";
+import type { Lang } from "./settingsStorage";
 import { keywordLabel } from "./rulesLines";
 
 const globalT = (): TFunction => i18n.t.bind(i18n);
@@ -11,14 +12,14 @@ const globalT = (): TFunction => i18n.t.bind(i18n);
  * from `card` (the hand card; display only, `legal` still decides what can be played). The cost
  * words are served keyword labels (`keywords`), so they follow the card text language.
  */
-export function actionLabel(a: Action, card?: Card, keywords?: Keyword[], t: TFunction = globalT()): string {
+export function actionLabel(a: Action, card?: Card, keywords?: Keyword[], t: TFunction = globalT(), textLang: Lang = "vi"): string {
 	switch (a.type) {
 		case "summon":
-			return `${t("duel.action.summon")} (${stanceWord(a, t)})${costSuffix(a, card, keywords)}`;
+			return `${t("duel.action.summon")} (${stanceWord(a, t)})${costSuffix(a, card, keywords, textLang)}`;
 		case "summon_free":
-			return `${freeSummon(keywords, t)} (${stanceWord(a, t)})`;
+			return `${freeSummon(keywords, t, textLang)} (${stanceWord(a, t)})`;
 		case "summon_opp":
-			return `${t("duel.action.summonOpp")} (${stanceWord(a, t)})${oppCostSuffix(a, keywords, t)}`;
+			return `${t("duel.action.summonOpp")} (${stanceWord(a, t)})${oppCostSuffix(a, keywords, t, textLang)}`;
 		case "change_stance":
 			return t("duel.action.changeStance");
 		case "attack":
@@ -53,10 +54,10 @@ export function actionLabel(a: Action, card?: Card, keywords?: Keyword[], t: TFu
  * The label of a summon in a hand card's menu, which stands for every summon of the card: the stance
  * comes last (WEB-023), so it shows only the cost.
  */
-export function summonEntryLabel(a: Action, card?: Card, keywords?: Keyword[], t: TFunction = globalT()): string {
-	if (a.type === "summon_opp") return `${t("duel.action.summonOpp")}${oppCostSuffix(a, keywords, t)}`;
-	if (a.type === "summon_free") return freeSummon(keywords, t);
-	return `${t("duel.action.summon")}${costSuffix(a, card, keywords)}`;
+export function summonEntryLabel(a: Action, card?: Card, keywords?: Keyword[], t: TFunction = globalT(), textLang: Lang = "vi"): string {
+	if (a.type === "summon_opp") return `${t("duel.action.summonOpp")}${oppCostSuffix(a, keywords, t, textLang)}`;
+	if (a.type === "summon_free") return freeSummon(keywords, t, textLang);
+	return `${t("duel.action.summon")}${costSuffix(a, card, keywords, textLang)}`;
 }
 
 /** The label of one entry of a summon's stance pick (WEB-023). */
@@ -69,19 +70,19 @@ function stanceWord(a: Action, t: TFunction): string {
 }
 
 /** EFX-076: a free Special Summon to your own field while the opponent holds the card's tag. */
-function freeSummon(keywords: Keyword[] | undefined, t: TFunction): string {
-	return t("duel.action.summonFree", { specialSummon: keywordLabel("special_summon", keywords) });
+function freeSummon(keywords: Keyword[] | undefined, t: TFunction, textLang: Lang): string {
+	return t("duel.action.summonFree", { specialSummon: keywordLabel("special_summon", keywords, textLang) });
 }
 
 /** RUL-031: a summon onto the opponent's field, paid with their monsters. */
-function oppCostSuffix(a: Action, keywords: Keyword[] | undefined, t: TFunction): string {
-	return ` ${t("duel.action.oppCost", { sacrifice: keywordLabel("sacrifice", keywords), amount: a.sacrifice?.length ?? 0 })}`;
+function oppCostSuffix(a: Action, keywords: Keyword[] | undefined, t: TFunction, textLang: Lang): string {
+	return ` ${t("duel.action.oppCost", { sacrifice: keywordLabel("sacrifice", keywords, textLang), amount: a.sacrifice?.length ?? 0 })}`;
 }
 
-function costSuffix(a: Action, card: Card | undefined, keywords: Keyword[] | undefined): string {
+function costSuffix(a: Action, card: Card | undefined, keywords: Keyword[] | undefined, textLang: Lang): string {
 	const parts: string[] = [];
 	// The card's printed cost wins: a weighted unit (RUL-014) may pay it with fewer slots.
-	if (a.sacrifice && a.sacrifice.length > 0) parts.push(`${keywordLabel("sacrifice", keywords)} ${card?.cost?.sacrifice ?? a.sacrifice.length}`);
-	if (card?.cost?.hp) parts.push(`${keywordLabel("blood", keywords)} ${card.cost.hp}`);
+	if (a.sacrifice && a.sacrifice.length > 0) parts.push(`${keywordLabel("sacrifice", keywords, textLang)} ${card?.cost?.sacrifice ?? a.sacrifice.length}`);
+	if (card?.cost?.hp) parts.push(`${keywordLabel("blood", keywords, textLang)} ${card.cost.hp}`);
 	return parts.length > 0 ? ` (${parts.join(" · ")})` : "";
 }

@@ -82,7 +82,7 @@ const NEXT: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1,
 export function DecisionDialog({ decision, catalog, keywords, factions, tags, onChoose, finalFocusEl, declare, battleLine, deadline, spells, chain }: DecisionDialogProps) {
 	const { t } = useTranslation();
 	const lang = useSettings().settings.cardTextLang;
-	const normalSummon = keywordLabel("normal_summon", keywords);
+	const normalSummon = keywordLabel("normal_summon", keywords, lang);
 	const groupRef = useRef<HTMLDivElement>(null);
 	// The decision already answered: a held Enter or a double click must not send twice.
 	const answered = useRef<Decision | undefined>(undefined);
@@ -151,7 +151,7 @@ export function DecisionDialog({ decision, catalog, keywords, factions, tags, on
 							</Dialog.Title>
 							{chainWindow && newestLink && (
 								<Text data-chain-subtitle fontSize="sm" color="panel.muted">
-									{t("duel.decision.chainSubtitle", { link: `${newestLink.card.name}${newestLink.trigger ? ` · ${keywordLabel(newestLink.trigger, keywords)}` : ""}`, seat: newestLink.player === shown?.decider ? t("duel.seat.you") : t("duel.seat.claude") })}
+									{t("duel.decision.chainSubtitle", { link: `${newestLink.card.name}${newestLink.trigger ? ` · ${keywordLabel(newestLink.trigger, keywords, lang)}` : ""}`, seat: newestLink.player === shown?.decider ? t("duel.seat.you") : t("duel.seat.claude") })}
 								</Text>
 							)}
 							{shown?.by_opponent && (

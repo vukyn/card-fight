@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { i18n } from "@/i18n";
 import type { Card } from "@/types";
 import { card, FACTIONS, KEYWORDS } from "@/fixtures";
-import { costParts, equipGrantLine, flagLines, hasRules, rulesLines } from "./rulesLines";
+import { conditionLabel, costParts, equipGrantLine, flagLines, hasRules, keywordLabel, rulesLines } from "./rulesLines";
 
 describe("equipGrantLine (CRD-022)", () => {
 	const gift: Card = {
@@ -384,5 +384,34 @@ describe("the rules fallback words mirror the server", () => {
 		expect(equipGrantLine(gift, "en", englishKeywords)).toBe("Equipped monster: Undying (2); Taunt.");
 		expect(equipGrantLine(gift, "en", englishKeywords.map((keyword) => (keyword.id === "taunt" ? { ...keyword, label: "Provoke" } : keyword)))).toContain("Provoke");
 		expect(equipGrantLine(gift, "vi")).toBe("Quái được gắn: Bất tử (2); Khiêu khích.");
+	});
+});
+
+describe("English attack condition (EFX-072)", () => {
+	const needs = (attack_needs: Card["attack_needs"]) => flagLines({ ...vanilla, attack_needs }, englishKeywords, englishFactions, undefined, "en").map((chip) => chip.text);
+	const knight = englishFactions.find((faction) => faction.id === "knight")?.label ?? "knight";
+	it("reads each form as a monster the field must hold", () => {
+		expect(needs({ name: "Prince Charming" })).toEqual(['Can attack only while your field has a "Prince Charming" monster']);
+		expect(needs({ contains: "Prince" })).toEqual(['Can attack only while your field has a monster with "Prince" in its name']);
+		expect(needs({ faction: "knight" })).toEqual([`Can attack only while your field has a ${knight} faction monster`]);
+	});
+	it("keeps the Vietnamese name-part form", () => {
+		expect(flagLines({ ...vanilla, attack_needs: { contains: "Prince" } }, undefined).map((chip) => chip.text)).toEqual(['Chỉ tấn công khi có tên có "Prince" trên sân của bạn']);
+	});
+});
+
+describe("keyword labels without a catalogue", () => {
+	it("falls back to the built-in Vietnamese label only in vi", () => {
+		expect(keywordLabel("sacrifice", undefined)).toBe("Hiến tế");
+		expect(keywordLabel("sacrifice", undefined, "vi")).toBe("Hiến tế");
+		expect(keywordLabel("sacrifice", undefined, "en")).toBe("sacrifice");
+		expect(keywordLabel("sacrifice", [], "en")).toBe("sacrifice");
+	});
+	it("prefers the served label in every language", () => {
+		expect(keywordLabel("sacrifice", [{ id: "sacrifice", label: "Sacrifice" } as never], "en")).toBe("Sacrifice");
+	});
+	it("does the same for self-destruct conditions", () => {
+		expect(conditionLabel("after_attack", undefined, "en")).toBe("after_attack");
+		expect(conditionLabel("after_attack", undefined)).toBe("sau khi đánh");
 	});
 });

@@ -52,7 +52,7 @@ export function RulesText({ card, keywords, factions, tags, tone = "dark" }: Rul
 		const keyword = find(part.id);
 		// A long condition (Hiện diện, a named or weighted Hiến tế) stays outside the no-wrap chip so it can wrap.
 		if (part.id === "presence" || (part.id === "sacrifice" && (part.all || part.weight))) {
-			const label = keywordLabel(part.id, keywords);
+			const label = keywordLabel(part.id, keywords, lang);
 			items.push(
 				<>
 					{keyword ? <KeywordChip keyword={keyword}>{label}</KeywordChip> : label} {costSuffix(part, lang)}
@@ -60,7 +60,7 @@ export function RulesText({ card, keywords, factions, tags, tone = "dark" }: Rul
 			);
 			continue;
 		}
-		const label = `${keywordLabel(part.id, keywords)} ${costSuffix(part, lang)}`;
+		const label = `${keywordLabel(part.id, keywords, lang)} ${costSuffix(part, lang)}`;
 		items.push(keyword ? <KeywordChip keyword={keyword}>{label}</KeywordChip> : label);
 	}
 	for (const flag of flagLines(card, keywords, factions, tags, lang)) {
@@ -68,11 +68,11 @@ export function RulesText({ card, keywords, factions, tags, tone = "dark" }: Rul
 		items.push(keyword ? flagItem(flag.text, keyword) : flag.text);
 	}
 	if (card.self_destruct?.length) {
-		const label = `${keywordLabel("self_destruct", keywords)}:`;
+		const label = `${keywordLabel("self_destruct", keywords, lang)}:`;
 		items.push(
 			<>
 				{selfDestruct ? <KeywordChip keyword={selfDestruct}>{label}</KeywordChip> : label}{" "}
-				{card.self_destruct.map((id) => conditionLabel(id, keywords)).join(", ")}
+				{card.self_destruct.map((id) => conditionLabel(id, keywords, lang)).join(", ")}
 			</>,
 		);
 	}

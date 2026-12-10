@@ -3,6 +3,7 @@
 import { useTranslation } from "react-i18next";
 import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
 import type { ChainLink, Keyword, PlayerId } from "@/types";
+import { useSettings } from "@/hooks";
 import { keywordLabel } from "@/utils";
 
 export interface ChainStripProps {
@@ -20,6 +21,7 @@ export interface ChainStripProps {
  */
 export function ChainStrip({ chain, me, keywords }: ChainStripProps) {
 	const { t } = useTranslation();
+	const lang = useSettings().settings.cardTextLang;
 	if (chain.length === 0) return null;
 	const top = chain[chain.length - 1];
 	return (
@@ -64,7 +66,7 @@ export function ChainStrip({ chain, me, keywords }: ChainStripProps) {
 						</Text>
 						{link.trigger && (
 							<Text fontSize="2xs" color="panel.muted" lineClamp="1">
-								{keywordLabel(link.trigger, keywords)}
+								{keywordLabel(link.trigger, keywords, lang)}
 							</Text>
 						)}
 					</Box>

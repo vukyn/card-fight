@@ -1,5 +1,6 @@
 import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
 import { useTranslation } from "react-i18next";
+import { useSettings } from "@/hooks";
 import type { Faction, Keyword, Unit } from "@/types";
 import { CARD_BOX, CardFace } from "@/components/card";
 import { EFFECT_MS } from "@/consts";
@@ -170,6 +171,7 @@ function WardShield({ flash }: { flash: boolean }) {
  */
 export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, protecting = false, warding = false, pickable = false, sacrifice, equips = [], equipTarget = false, keywords, factions, sideLock, fieldOwner }: FieldZoneProps) {
 	const { t } = useTranslation();
+	const textLang = useSettings().settings.cardTextLang;
 	const parts = [t("duel.board.slot", { slot: index + 1 }), unit ? cardLabel(unit.card, unit.stance, unitBonus(unit), unitDefBonus(unit), t) : t("duel.board.empty")];
 	if (unit?.counters?.length) parts.push(unit.counters.map((counter) => `${counter.label} ${counter.count}`).join(", "));
 	if (unit?.extra_attacks) parts.push(t("pills.extraAttacks", { count: unit.extra_attacks }));
@@ -192,13 +194,13 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 	if (attached.length > 0) parts.push(t("duel.board.equips", { names: attached.map((equip) => (equip.opp ? t("duel.board.equipOther", { name: equip.name }) : equip.name)).join(", ") }));
 	// Bất tử with a save left this turn: it cannot be destroyed in battle yet. Read from the view only.
 	const shielded = unit !== undefined && effectiveUndying(unit) > (unit.undying_used ?? 0);
-	if (shielded) parts.push(t("duel.board.shielded", { undying: keywordLabel("undying", keywords) }));
+	if (shielded) parts.push(t("duel.board.shielded", { undying: keywordLabel("undying", keywords, textLang) }));
 	if (unit && used) parts.push(t("duel.board.used"));
 	if (target) parts.push(t("duel.board.target"));
 	const open = pickable && !unit;
 	if (open) parts.push(t("duel.board.slotPick"));
-	if (sacrifice === "chosen") parts.push(t("duel.board.sacrificeChosen", { sacrifice: keywordLabel("sacrifice", keywords).toLowerCase() }));
-	else if (sacrifice === "offered") parts.push(t("duel.board.sacrificeOffered", { sacrifice: keywordLabel("sacrifice", keywords).toLowerCase() }));
+	if (sacrifice === "chosen") parts.push(t("duel.board.sacrificeChosen", { sacrifice: keywordLabel("sacrifice", keywords, textLang).toLowerCase() }));
+	else if (sacrifice === "offered") parts.push(t("duel.board.sacrificeOffered", { sacrifice: keywordLabel("sacrifice", keywords, textLang).toLowerCase() }));
 	const lit = equipTarget && unit !== undefined;
 	if (lit) parts.push(t("duel.board.equipTarget"));
 	const inactive = unit !== undefined && dimmed && !cursor && !target && !used && !lit;
