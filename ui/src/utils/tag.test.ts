@@ -10,6 +10,10 @@ describe("tags", () => {
 		expect(tagLabel("offering", TAGS)).toBe("Lễ vật");
 		expect(tagLabel("offering", undefined)).toBe("offering");
 		expect(tagLabel("feast", TAGS)).toBe("feast");
+		expect(tagLabel("offering", TAGS, "en")).toBe("Offering");
+		expect(tagLabel("offering", localizeTags(TAGS, "en"), "en")).toBe("Offering");
+		expect(tagLabel("offering", [{ id: "offering", label: "Lễ vật" }], "en")).toBe("Lễ vật");
+		expect(tagLabel("feast", TAGS, "en")).toBe("feast");
 	});
 	it("swaps to the English label and keeps the array in Vietnamese", () => {
 		expect(localizeTags(TAGS, "en")[0].label).toBe("Offering");

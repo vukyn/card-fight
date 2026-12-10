@@ -4,6 +4,7 @@ import { i18n } from "@/i18n";
 import type { Lang } from "./settingsStorage";
 import { factionLabel } from "./faction";
 import { effectLine } from "./effectLine";
+import { tagLabel } from "./tag";
 
 /** A keyword's served label (it follows the text language); without the catalogue only Vietnamese has built-in ones, other languages show the id. */
 export function keywordLabel(id: string, keywords: Keyword[] | undefined, lang: Lang = "vi"): string {
@@ -75,8 +76,9 @@ export function costSuffix(part: CostPart, lang: Lang = "vi"): string {
 	return part.id === "sacrifice" && part.match ? `(${part.amount} ${part.match})` : `(${part.amount})`;
 }
 
-/** The label of a tag id (Nhóm) from the /api/tags catalogue; undefined without it, never the raw id. */
-const tagLabel = (id: string, tags?: Tag[]): string | undefined => tags?.find((tag) => tag.id === id)?.label;
+/** The label of a tag id (Nhóm) from the /api/tags catalogue in `lang`; undefined without it, never the raw id. */
+const knownTagLabel = (id: string, tags: Tag[] | undefined, lang: Lang): string | undefined =>
+	tags?.some((tag) => tag.id === id) ? tagLabel(id, tags, lang) : undefined;
 
 /** The engine-rule keywords a card carries as data, in display order: Khiêu khích, Bất tử (N), Thu hồi. */
 export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?: Faction[], tags?: Tag[], lang: Lang = "vi"): { id: string; text: string }[] {
@@ -92,7 +94,7 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?
 		out.push({ id: "normal_summon", text: t("rules.summonOnlyOpponent", { summon: keywordLabel("normal_summon", keywords, lang) }) });
 	} else if (card.no_special_summon && card.special_by_tag) {
 		// EFX-093: one tag's cards may still Special Summon it.
-		const label = tagLabel(card.special_by_tag, tags) ?? card.special_by_tag;
+		const label = tagLabel(card.special_by_tag, tags, lang);
 		out.push({ id: "normal_summon", text: t("rules.summonOnlyOrTag", { summon: keywordLabel("normal_summon", keywords, lang), special: keywordLabel("special_summon", keywords, lang), tag: label }) });
 	} else if (card.no_special_summon) {
 		out.push({ id: "normal_summon", text: t("rules.summonOnly", { summon: keywordLabel("normal_summon", keywords, lang) }) });
@@ -100,7 +102,7 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?
 	// RUL-031: a Special-Summon-only card, and the summon onto the opponent's field by sacrificing theirs.
 	if (card.special_only) out.push({ id: "special_summon", text: t("rules.specialOnly", { special: keywordLabel("special_summon", keywords, lang) }) });
 	// EFX-076: the Cự Thú group.
-	const tagName = (id: string) => tags?.find((tag) => tag.id === id)?.label ?? id;
+	const tagName = (id: string) => tagLabel(id, tags, lang);
 	if (card.tag_limit) out.push({ id: "special_summon", text: t("rules.tagLimit", { tag: tagName(card.tag_limit) }) });
 	if (card.summon_free) {
 		out.push({
@@ -131,7 +133,7 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?
 	if (card.hatch) out.push({ id: "hatch", text: t("rules.hatch", { count: card.hatch.at, amount: card.hatch.count, name: card.hatch.into.name }) });
 	// EFX-061: a monster that enters only through a tagged card's effect, and one copy per field.
 	if (card.summon_by_tag) {
-		const label = tagLabel(card.summon_by_tag, tags);
+		const label = knownTagLabel(card.summon_by_tag, tags, lang);
 		out.push({ id: "summon_by_tag", text: label ? t("rules.summonByTag", { tag: label }) : t("rules.summonByTagAny") });
 	}
 	if (card.one_per_field) out.push({ id: "one_per_field", text: t("rules.onePerField") });

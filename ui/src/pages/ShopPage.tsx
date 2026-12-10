@@ -164,8 +164,11 @@ export function ShopPage({ onBack, renderOpening, api = REAL_API }: ShopPageProp
 	// The shop's keys: ←/→ change the pack (wrapping), ↑/↓ and PageUp/PageDown scroll the page, Enter opens
 	// the pack, I shows its details, Esc leaves.
 	// While a pack is opening, the opening owns the keys; while the details are open, the dialog does.
+	// Refreshed after every render, so the listener below reads the latest values without re-binding.
 	const keys = useRef({ packs, index, canOpen, onBack });
-	keys.current = { packs, index, canOpen, onBack };
+	useEffect(() => {
+		keys.current = { packs, index, canOpen, onBack };
+	});
 	useEffect(() => {
 		if (opening || detailOpen) return;
 		const onKey = (event: KeyboardEvent) => {
