@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefO
 import { useTranslation } from "react-i18next";
 import { Box, Button, Flex, Grid, HStack, Kbd, Text } from "@chakra-ui/react";
 import { LuFlag, LuSettings } from "react-icons/lu";
-import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, Counter, Faction, GameEvent, Keyword, PlayerView, Tag } from "@/types";
+import type { Action, AgentItem, AgentState, AgentStatus, Card, CardInfo, Counter, CounterKindInfo, Faction, GameEvent, Keyword, PlayerView, Tag } from "@/types";
 import { ActionMenu, EnvZone, FieldRow, Hand, PhaseBar, PileZone, PlayerStrip, ReplayArrow, SpellRow, WaterLevel, type PhaseButton } from "@/components/board";
 import { AgentPanel, CardDetail, GameLog, ReasonBubble, SidePanel } from "@/components/panel";
 import { SPELL_SLOTS } from "@/consts";
@@ -35,6 +35,8 @@ export interface DuelTableProps {
 	catalog: Record<string, CardInfo>;
 	/** Effect keywords for the detail panel and the log; without them effects show their body only. */
 	keywords?: Keyword[];
+	/** Counter kinds, for the counter lines of the log. */
+	counterKinds?: CounterKindInfo[];
 	/** Faction catalogue for the detail panel's `Phe` line. */
 	factions?: Faction[];
 	/** Tag catalogue for the detail's `Nhóm` line. */
@@ -369,6 +371,7 @@ export function DuelTable({
 	legal,
 	catalog,
 	keywords,
+	counterKinds,
 	factions,
 	tags,
 	fieldSlots = 3,
@@ -410,6 +413,8 @@ export function DuelTable({
 	const isMyTurn = view.current === view.you && !view.over;
 	// Who may act now; differs from the turn while an effect's decision is open.
 	const myMove = view.actor === view.you && !view.over;
+	// The log sentences follow the interface language; the hook re-renders the table when it changes.
+	const { t } = useTranslation();
 	const textLang = useSettings().settings.cardTextLang;
 	const labels = useOptionLabels(view.decision, textLang);
 	const discardOnly = legal.length > 0 && legal.every((action) => action.type === "discard");
@@ -656,7 +661,7 @@ export function DuelTable({
 					bubble={
 						<ReasonBubble
 							reason={bubbleEvent?.reason}
-							actionText={bubbleEvent ? describeEvent(bubbleEvent, view.you, labels, keywords, textLang).text : undefined}
+							actionText={bubbleEvent ? describeEvent(bubbleEvent, view.you, { labels, keywords, counters: counterKinds, textLang, t }).text : undefined}
 						/>
 					}
 					agent={
@@ -669,7 +674,7 @@ export function DuelTable({
 						/>
 					}
 					chat={chat}
-					log={<GameLog events={log} you={view.you} focused={logFocused} labels={labels} keywords={keywords} lang={textLang} />}
+					log={<GameLog events={log} you={view.you} focused={logFocused} labels={labels} keywords={keywords} counters={counterKinds} lang={textLang} />}
 				/>
 			</Box>
 

@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Box } from "@chakra-ui/react";
-import { expect, within } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import type { GameEvent } from "@/types";
-import { card, SCENARIOS } from "@/fixtures";
+import { card, SCENARIOS, uiLangStory } from "@/fixtures";
+import { updateSettings } from "@/hooks/useSettings";
 import { GameLog } from "@/components/panel";
 
 const meta = {
@@ -111,3 +112,26 @@ export const Heal: Story = {
 export const Focused: Story = { args: { focused: true } };
 
 export const Empty: Story = { args: { events: [] } };
+
+const englishLines: GameEvent[] = [
+	{ seq: 1, turn: 3, player: 0, type: "draw", card: card("slime") },
+	{ seq: 2, turn: 3, player: 0, type: "summon", card: card("slime"), detail: "attack", slot: 1 },
+	{ seq: 3, turn: 4, player: 1, type: "attack", card: card("archer"), target: card("slime") },
+];
+
+/** The interface language is English: the sentences read English; a live switch back rewrites them in Vietnamese. */
+export const English: Story = {
+	args: { events: englishLines },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("heading", { name: "Match log" })).toBeInTheDocument();
+		const log = canvas.getByRole("log");
+		await expect(log).toHaveTextContent("You drew Slime");
+		await expect(log).toHaveTextContent("You summoned Slime to slot 2 (attack)");
+		await expect(log).toHaveTextContent("Claude: Archer attacked Slime");
+		updateSettings({ uiLang: "vi" });
+		await waitFor(() => expect(log).toHaveTextContent("Bạn rút Slime"));
+		await expect(canvas.getByRole("heading", { name: "Log ván" })).toBeInTheDocument();
+	},
+};

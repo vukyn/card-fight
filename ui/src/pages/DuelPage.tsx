@@ -293,6 +293,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				legal={legal}
 				catalog={catalog}
 				keywords={keywords}
+				counterKinds={counters}
 				factions={factions}
 				tags={tags}
 				fieldSlots={FIELD_SLOTS}
