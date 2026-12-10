@@ -24,7 +24,7 @@ export const en: Messages = {
 		uiLangHint: "Pages, dialogs and error messages",
 		cardLang: {
 			title: "Card language",
-			hint: "Applies at once, even mid-match. The duel table and its log are still in Vietnamese.",
+			hint: "Applies at once, even mid-match.",
 			name: "Card name",
 			nameHint: "On the card face, in details and in the log",
 			text: "Card text",

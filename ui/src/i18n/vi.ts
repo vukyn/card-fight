@@ -23,7 +23,7 @@ export const vi = {
 		uiLangHint: "Trang, hộp thoại và thông báo lỗi",
 		cardLang: {
 			title: "Ngôn ngữ lá bài",
-			hint: "Áp dụng ngay, kể cả giữa ván. Nút bấm và câu log vẫn là tiếng Việt.",
+			hint: "Áp dụng ngay, kể cả giữa ván.",
 			name: "Tên lá",
 			nameHint: "Trên mặt bài, trong chi tiết và trong log",
 			text: "Text lá",

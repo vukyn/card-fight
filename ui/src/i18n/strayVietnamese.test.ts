@@ -8,16 +8,13 @@ const SKIPPED_DIRS = ["i18n/", "components/help/", "fixtures/"];
 
 /** Files that keep a Vietnamese literal on purpose, with the reason. */
 const STRAY_ALLOWED: Record<string, string> = {
-	"utils/catalog.ts": "the search fold maps đ to d",
 	"components/settings/SettingsForm.tsx": "the language's own name",
 	"consts/counters.ts": "vi fallback of the server's counter labels",
 	"consts/keywordFallback.ts": "vi fallback of the server's keyword labels",
-	"utils/agentText.ts": "mirrors the server's Vietnamese marks (match.HiddenMark, match.OpeningSealText)",
 	"consts/sideSuffix.ts": "the server's Vietnamese option-label suffixes, matched not shown",
+	"utils/agentText.ts": "mirrors the server's Vietnamese marks (match.HiddenMark, match.OpeningSealText)",
+	"utils/catalog.ts": "the search fold maps đ to d",
 };
-
-/** Files not translated yet. Each later task removes its files; the last task deletes this list. */
-const PENDING: string[] = [];
 
 function walk(dir: string): string[] {
 	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -39,7 +36,7 @@ describe("stray Vietnamese", () => {
 			.filter((file) => !/\.stories\.tsx$|\.test\.tsx?$|\.d\.ts$/.test(file))
 			.filter((file) => /\.tsx?$/.test(file))
 			.filter((file) => DIACRITIC.test(stripComments(readFileSync(join(SRC, file), "utf8"))));
-		expect(found.sort()).toEqual([...Object.keys(STRAY_ALLOWED), ...PENDING].sort());
+		expect(found.sort()).toEqual(Object.keys(STRAY_ALLOWED).sort());
 	});
 });
 
