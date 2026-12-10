@@ -288,7 +288,9 @@ func TestReviewPromptScopes(t *testing.T) {
 	for _, s := range []string{"submit_lessons", "`general`", "`as_deck`", "`vs_faction`", "1500", "800", "Never drop a field",
 		"LESSON-MARK", "AS-MARK", "VS-MARK", "knight", "Dragon",
 		// AGT-024: numbered lines, edited one by one; a delete needs a why.
-		"1| AS-MARK knight lessons", "1| VS-MARK dragon lessons", "LIST OF LINE EDITS", "op: delete, line, why", "stays word for word"} {
+		"1| AS-MARK knight lessons", "1| VS-MARK dragon lessons", "LIST OF LINE EDITS", "op: delete, line, why", "stays word for word",
+		// general holds no per-game diary; per-game lines are merged before a lesson is deleted.
+		"is no game diary", "merge per-game lines into lessons before deleting"} {
 		if !strings.Contains(p, s) {
 			t.Errorf("review prompt missing %q:\n%s", s, p)
 		}
