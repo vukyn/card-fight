@@ -128,6 +128,13 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?
 			text: `Nếu sân đối thủ có quái ${tagName(card.summon_free.opp_tag)}: có thể ${keywordLabel("special_summon", keywords)} lá này từ tay lên sân bạn, không tốn gì`,
 		});
 	}
+	// CRD-040: Xuống theo quân.
+	if (card.follow_summon) {
+		out.push({
+			id: "follow_summon",
+			text: `${keywordLabel("follow_summon", keywords)}: khi một quái Phe ${factionLabel(card.follow_summon.faction, factions)} khác (không phải ${card.name}) được triệu hồi lên sân bạn, có thể ${keywordLabel("special_summon", keywords)} lá này từ tay`,
+		});
+	}
 	if (card.summon_opp) {
 		out.push({
 			id: "special_summon",
@@ -248,6 +255,7 @@ export function hasRules(card: Card): boolean {
 		!!card.summon_opp ||
 		!!card.tag_limit ||
 		!!card.summon_free ||
+		!!card.follow_summon ||
 		!!card.summon_by_tag ||
 		!!card.one_per_field ||
 		!!card.attack_needs ||

@@ -166,6 +166,10 @@ func (g *Game) answer(actionID string) {
 		g.answerThirdSummon(id)
 		return
 	}
+	if d.Window == followWindow {
+		g.answerFollow(id)
+		return
+	}
 	if d.Window == purgeWindow {
 		g.answerPurge(id)
 		return

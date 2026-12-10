@@ -523,7 +523,7 @@ func TestCardsArtRecordDisabled(t *testing.T) {
 // and omitted for one that does not.
 func TestAPICardsRulesFields(t *testing.T) {
 	pool := map[string]engine.Card{
-		"wall":  {ID: "wall", Name: "Wall", ATK: 1, DEF: 4, Taunt: true, Flying: true, Undying: 1, Recall: true, NoSpecialSummon: true, SpecialByTag: "oath", Deflect: true, SummonOpp: &engine.SummonOpp{Sacrifice: 2}, SpecialOnly: true, Tags: []string{"kaiju"}, TagLimit: "kaiju", SummonFree: &engine.SummonFree{OppTag: "kaiju"}, Cost: engine.Cost{Sacrifice: 1, HP: 3}, SelfDestruct: []string{engine.SDAfterAttack}},
+		"wall":  {ID: "wall", Name: "Wall", ATK: 1, DEF: 4, Taunt: true, Flying: true, Undying: 1, Recall: true, NoSpecialSummon: true, SpecialByTag: "oath", Deflect: true, SummonOpp: &engine.SummonOpp{Sacrifice: 2}, SpecialOnly: true, Tags: []string{"kaiju"}, TagLimit: "kaiju", SummonFree: &engine.SummonFree{OppTag: "kaiju"}, FollowSummon: &engine.FollowSummon{Faction: "tay_du"}, Cost: engine.Cost{Sacrifice: 1, HP: 3}, SelfDestruct: []string{engine.SDAfterAttack}},
 		"slime": {ID: "slime", Name: "Slime", ATK: 1, DEF: 3},
 	}
 	s := New(Config{RunsDir: t.TempDir(), Meta: map[string]cards.CardMeta{
@@ -560,6 +560,9 @@ func TestAPICardsRulesFields(t *testing.T) {
 	if sf, _ := wall["summon_free"].(map[string]any); sf["opp_tag"] != "kaiju" || wall["tag_limit"] != "kaiju" { // EFX-076
 		t.Fatalf("wall summon_free / tag_limit = %v / %v", wall["summon_free"], wall["tag_limit"])
 	}
+	if fs, _ := wall["follow_summon"].(map[string]any); fs["faction"] != "tay_du" { // CRD-040
+		t.Fatalf("wall follow_summon = %v", wall["follow_summon"])
+	}
 	cost, _ := wall["cost"].(map[string]any)
 	if cost["sacrifice"] != float64(1) || cost["hp"] != float64(3) {
 		t.Fatalf("wall cost = %v", wall["cost"])
@@ -567,7 +570,7 @@ func TestAPICardsRulesFields(t *testing.T) {
 	if sd, _ := wall["self_destruct"].([]any); len(sd) != 1 || sd[0] != "after_attack" {
 		t.Fatalf("wall self_destruct = %v", wall["self_destruct"])
 	}
-	for _, key := range []string{"taunt", "flying", "undying", "recall", "no_special_summon", "special_by_tag", "summon_opp", "special_only", "tag_limit", "summon_free", "cost", "self_destruct"} {
+	for _, key := range []string{"taunt", "flying", "undying", "recall", "no_special_summon", "special_by_tag", "summon_opp", "special_only", "tag_limit", "summon_free", "follow_summon", "cost", "self_destruct"} {
 		if _, has := slime[key]; has {
 			t.Fatalf("slime has no %s, must be omitted: %v", key, slime)
 		}

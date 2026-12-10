@@ -1173,6 +1173,7 @@ func (g *Game) placeEffectUnit(p PlayerID, slot int, stance Stance, c Card, from
 	s := slot
 	g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &s, Detail: string(stance), From: from})
 	g.noteSpecialSummon(by, c)
+	g.noteFollow(p, by, c, false)
 }
 
 func (a effectAPI) AddATK(n int) error {

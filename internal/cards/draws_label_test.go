@@ -126,7 +126,7 @@ func TestShippedDrawsLabelsMatchScripts(t *testing.T) {
 			t.Errorf("%s: a line carries draws: true but %s neither draws nor searches", id, m.Effects.Script)
 		}
 	}
-	if labelled != 30 { // EFX-092: Gleaning
-		t.Errorf("labelled cards = %d, want 30 (EFX-086 audit, Gleaning)", labelled)
+	if labelled != 31 { // EFX-092: Gleaning; CRD-040: Heavenly Soldier
+		t.Errorf("labelled cards = %d, want 31 (EFX-086 audit, Gleaning, Heavenly Soldier)", labelled)
 	}
 }

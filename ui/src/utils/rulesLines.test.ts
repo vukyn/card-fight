@@ -214,6 +214,13 @@ describe("rulesLines", () => {
 		]);
 		expect(hasRules({ ...vanilla, summon_free: { opp_tag: "kaiju" } })).toBe(true);
 	});
+	it("prints Xuống theo quân (CRD-040)", () => {
+		const soldier: Card = { ...vanilla, name: "Heavenly Soldier", follow_summon: { faction: "tay_du" } };
+		expect(flagLines(soldier, KEYWORDS, FACTIONS)).toEqual([
+			{ id: "follow_summon", text: "Xuống theo quân: khi một quái Phe Tây Du khác (không phải Heavenly Soldier) được triệu hồi lên sân bạn, có thể Triệu hồi ĐB lá này từ tay" },
+		]);
+		expect(hasRules({ ...vanilla, follow_summon: { faction: "tay_du" } })).toBe(true);
+	});
 	it("prints a card-level sacrifice weight (RUL-019)", () => {
 		const weighted = (match: { name?: string; contains?: string; faction?: string }): Card => ({
 			...vanilla,

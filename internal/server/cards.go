@@ -27,45 +27,46 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		FocusY *int   `json:"focus_y,omitempty"` // art focus, 0-100 % from the top; omitted = the face's default
 	}
 	type item struct {
-		ID           string             `json:"id"`
-		Name         string             `json:"name"`
-		NameVI       string             `json:"name_vi,omitempty"` // Vietnamese name, shown only in the catalog detail
-		ATK          int                `json:"atk"`
-		DEF          int                `json:"def"`
-		Type         string             `json:"type"`             // card kind: "monster" (tokens included), "spell" or "trap"
-		Spell        string             `json:"spell,omitempty"`  // spell kind; omitted for a monster
-		Series       *cards.Series      `json:"series,omitempty"` // nil for a token
-		No           int                `json:"no,omitempty"`
-		Rarity       string             `json:"rarity,omitempty"`
-		Token        bool               `json:"token,omitempty"`
-		Printings    []printing         `json:"printings"`
-		Effects      []engine.Effect    `json:"effects,omitempty"`           // the card's effects ({trigger keyword id, text}); omitted when none
-		Text         string             `json:"text,omitempty"`              // an equip / environment spell's rules text (it has no effects); omitted when empty
-		Cost         engine.Cost        `json:"cost,omitzero"`               // summon price; omitted when free
-		SelfDestruct []string           `json:"self_destruct,omitempty"`     // self-destruct condition ids; omitted when none
-		Taunt        bool               `json:"taunt,omitempty"`             // only legal attack target while on the field; omitted when false
-		Undying      int                `json:"undying,omitempty"`           // Bất tử: battle saves per turn; omitted when 0
-		Flying       bool               `json:"flying,omitempty"`            // Bay: may attack directly past non-taunt monsters; omitted when false
-		NoSpecial    bool               `json:"no_special_summon,omitempty"` // Chỉ Triệu hồi thường (RUL-016); omitted when false
-		AttackNeeds  *engine.Presence   `json:"attack_needs,omitempty"`      // EFX-072: attacks only while another own unit matches
-		Deflect      bool               `json:"deflect,omitempty"`           // EFX-067: once per turn, may move an attack on it to another own unit
-		Hatch        *engine.Hatch      `json:"hatch,omitempty"`             // EFX-057: a token's hatching rule
-		SummonByTag  string             `json:"summon_by_tag,omitempty"`     // EFX-061: enters only through a summon_card of a card with this tag
-		SpecialByTag string             `json:"special_by_tag,omitempty"`    // EFX-093: beside no_special_summon, a card with this tag may Special Summon it
-		SummonOpp    *engine.SummonOpp  `json:"summon_opp,omitempty"`        // RUL-031: Special Summon onto the opponent's field by sacrificing their monsters
-		TagLimit     string             `json:"tag_limit,omitempty"`         // EFX-076: one unit with this tag per field
-		SummonFree   *engine.SummonFree `json:"summon_free,omitempty"`       // EFX-076: free Special Summon to your field while the opponent holds the tag
-		SpecialOnly  bool               `json:"special_only,omitempty"`      // RUL-031: never Normal Summoned
-		OnePerField  bool               `json:"one_per_field,omitempty"`     // EFX-061/062: one copy per owner's field (monsters) or zones (spells)
-		Recall       bool               `json:"recall,omitempty"`            // Thu hồi: back to hand after its attack; omitted when false
-		Faction      string             `json:"faction,omitempty"`           // Phe id; omitted for none and for tokens
-		Tags         []string           `json:"tags,omitempty"`              // EFX-058: tag ids (engine.Tags); omitted when none
-		Script       string             `json:"script,omitempty"`            // effect script file name; omitted when the card has none
-		ArtRecord    bool               `json:"art_record,omitempty"`        // true when ArtDir holds <id>.md
-		Limit        *int               `json:"limit,omitempty"`             // copies a deck may hold when data/limits.yaml lowers it (0 = banned); omitted otherwise
-		Equip        *engine.EquipStats `json:"equip,omitempty"`             // an equip spell's data (grants, faction limit); omitted on every other card (EFX-048)
-		Environment  *engine.EnvStats   `json:"environment,omitempty"`       // an environment spell's data (ATK bonus, faction); omitted on every other card (CRD-016)
-		Loc          *cards.CardLoc     `json:"loc,omitempty"`               // raw bilingual text templates ({card:<id>} placeholders); omitted when the card has no text and for tokens
+		ID           string               `json:"id"`
+		Name         string               `json:"name"`
+		NameVI       string               `json:"name_vi,omitempty"` // Vietnamese name, shown only in the catalog detail
+		ATK          int                  `json:"atk"`
+		DEF          int                  `json:"def"`
+		Type         string               `json:"type"`             // card kind: "monster" (tokens included), "spell" or "trap"
+		Spell        string               `json:"spell,omitempty"`  // spell kind; omitted for a monster
+		Series       *cards.Series        `json:"series,omitempty"` // nil for a token
+		No           int                  `json:"no,omitempty"`
+		Rarity       string               `json:"rarity,omitempty"`
+		Token        bool                 `json:"token,omitempty"`
+		Printings    []printing           `json:"printings"`
+		Effects      []engine.Effect      `json:"effects,omitempty"`           // the card's effects ({trigger keyword id, text}); omitted when none
+		Text         string               `json:"text,omitempty"`              // an equip / environment spell's rules text (it has no effects); omitted when empty
+		Cost         engine.Cost          `json:"cost,omitzero"`               // summon price; omitted when free
+		SelfDestruct []string             `json:"self_destruct,omitempty"`     // self-destruct condition ids; omitted when none
+		Taunt        bool                 `json:"taunt,omitempty"`             // only legal attack target while on the field; omitted when false
+		Undying      int                  `json:"undying,omitempty"`           // Bất tử: battle saves per turn; omitted when 0
+		Flying       bool                 `json:"flying,omitempty"`            // Bay: may attack directly past non-taunt monsters; omitted when false
+		NoSpecial    bool                 `json:"no_special_summon,omitempty"` // Chỉ Triệu hồi thường (RUL-016); omitted when false
+		AttackNeeds  *engine.Presence     `json:"attack_needs,omitempty"`      // EFX-072: attacks only while another own unit matches
+		Deflect      bool                 `json:"deflect,omitempty"`           // EFX-067: once per turn, may move an attack on it to another own unit
+		Hatch        *engine.Hatch        `json:"hatch,omitempty"`             // EFX-057: a token's hatching rule
+		SummonByTag  string               `json:"summon_by_tag,omitempty"`     // EFX-061: enters only through a summon_card of a card with this tag
+		SpecialByTag string               `json:"special_by_tag,omitempty"`    // EFX-093: beside no_special_summon, a card with this tag may Special Summon it
+		SummonOpp    *engine.SummonOpp    `json:"summon_opp,omitempty"`        // RUL-031: Special Summon onto the opponent's field by sacrificing their monsters
+		TagLimit     string               `json:"tag_limit,omitempty"`         // EFX-076: one unit with this tag per field
+		SummonFree   *engine.SummonFree   `json:"summon_free,omitempty"`       // EFX-076: free Special Summon to your field while the opponent holds the tag
+		FollowSummon *engine.FollowSummon `json:"follow_summon,omitempty"`     // CRD-040: Xuống theo quân, a Special Summon from the hand beside an own summon of that faction
+		SpecialOnly  bool                 `json:"special_only,omitempty"`      // RUL-031: never Normal Summoned
+		OnePerField  bool                 `json:"one_per_field,omitempty"`     // EFX-061/062: one copy per owner's field (monsters) or zones (spells)
+		Recall       bool                 `json:"recall,omitempty"`            // Thu hồi: back to hand after its attack; omitted when false
+		Faction      string               `json:"faction,omitempty"`           // Phe id; omitted for none and for tokens
+		Tags         []string             `json:"tags,omitempty"`              // EFX-058: tag ids (engine.Tags); omitted when none
+		Script       string               `json:"script,omitempty"`            // effect script file name; omitted when the card has none
+		ArtRecord    bool                 `json:"art_record,omitempty"`        // true when ArtDir holds <id>.md
+		Limit        *int                 `json:"limit,omitempty"`             // copies a deck may hold when data/limits.yaml lowers it (0 = banned); omitted otherwise
+		Equip        *engine.EquipStats   `json:"equip,omitempty"`             // an equip spell's data (grants, faction limit); omitted on every other card (EFX-048)
+		Environment  *engine.EnvStats     `json:"environment,omitempty"`       // an environment spell's data (ATK bonus, faction); omitted on every other card (CRD-016)
+		Loc          *cards.CardLoc       `json:"loc,omitempty"`               // raw bilingual text templates ({card:<id>} placeholders); omitted when the card has no text and for tokens
 	}
 	toPrintings := func(in []cards.Printing) []printing {
 		out := []printing{}
@@ -115,7 +116,7 @@ func (s *Server) handleCards(w http.ResponseWriter, r *http.Request) {
 		if len(m.Loc.Effects) > 0 || m.Loc.Text != nil {
 			loc = &m.Loc
 		}
-		out = append(out, item{ID: id, Name: c.Name, NameVI: m.NameVI, ATK: c.ATK, DEF: c.DEF, Type: cardType(c), Spell: c.Spell, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Effects: c.Effects, Text: c.Text, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Flying: c.Flying, NoSpecial: c.NoSpecialSummon, AttackNeeds: c.AttackNeeds, Deflect: c.Deflect, SummonByTag: c.SummonByTag, SpecialByTag: c.SpecialByTag, SummonOpp: c.SummonOpp, SpecialOnly: c.SpecialOnly, TagLimit: c.TagLimit, SummonFree: c.SummonFree, OnePerField: c.OnePerField, Undying: c.Undying, Recall: c.Recall, Faction: c.Faction, Tags: c.Tags, Script: script, ArtRecord: hasArtRecord(id), Limit: limit, Equip: equip, Environment: environment, Loc: loc})
+		out = append(out, item{ID: id, Name: c.Name, NameVI: m.NameVI, ATK: c.ATK, DEF: c.DEF, Type: cardType(c), Spell: c.Spell, Series: &series, No: m.No, Rarity: m.Rarity, Printings: toPrintings(m.Printings), Effects: c.Effects, Text: c.Text, Cost: c.Cost, SelfDestruct: c.SelfDestruct, Taunt: c.Taunt, Flying: c.Flying, NoSpecial: c.NoSpecialSummon, AttackNeeds: c.AttackNeeds, Deflect: c.Deflect, SummonByTag: c.SummonByTag, SpecialByTag: c.SpecialByTag, SummonOpp: c.SummonOpp, SpecialOnly: c.SpecialOnly, TagLimit: c.TagLimit, SummonFree: c.SummonFree, FollowSummon: c.FollowSummon, OnePerField: c.OnePerField, Undying: c.Undying, Recall: c.Recall, Faction: c.Faction, Tags: c.Tags, Script: script, ArtRecord: hasArtRecord(id), Limit: limit, Equip: equip, Environment: environment, Loc: loc})
 	}
 	for id, t := range s.cfg.Tokens {
 		out = append(out, item{ID: id, Name: t.Name, NameVI: t.NameVI, ATK: t.ATK, DEF: t.DEF, Type: typeMonster, Token: true, Printings: toPrintings(t.Printings), ArtRecord: hasArtRecord(id), Hatch: t.Hatch})

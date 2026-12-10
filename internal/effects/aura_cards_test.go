@@ -55,6 +55,16 @@ func (p *play) nextTurn() {
 	p.do(1, "end_turn")
 }
 
+// skipFollow answers an open Xuống theo quân question (CRD-040) of seat with skip; nothing else.
+func (p *play) skipFollow(seat engine.PlayerID) {
+	if p.err != nil {
+		return
+	}
+	if d := p.g.View(seat).Decision; d != nil && d.Trigger == engine.FollowSummonKeyword && d.Decider == seat {
+		p.do(seat, "choose:skip")
+	}
+}
+
 // auraAt is the view's atk_aura of seat 0's unit in slot, -1 for an empty slot (a seed whose moves failed).
 func auraAt(g *engine.Game, slot int) int {
 	if u := g.View(0).Me.Field[slot]; u != nil {
@@ -115,6 +125,7 @@ func TestTangSanzangBuffsDisciples(t *testing.T) {
 		g := auraGame(t, r, auraDeck(pool, ids...), func(p *play) {
 			needHand(p, ids...)
 			p.summon(0, "tang_sanzang", 0)
+			p.skipFollow(0) // a Heavenly Soldier in the hand is asked to follow Tang down (CRD-040)
 			p.nextTurn()
 			p.summon(0, others, 1)
 		})
@@ -127,9 +138,10 @@ func TestTangSanzangBuffsDisciples(t *testing.T) {
 	}
 }
 
-func TestWhiteDragonHorseNeedsTangSanzang(t *testing.T) {
+// CRD-040: any Tây Du monster is the Horse's Hiện diện (it was Tang Sanzang only).
+func TestWhiteDragonHorseNeedsTayDuMonster(t *testing.T) {
 	pool, r := loadReal(t)
-	d0 := auraDeck(pool, "white_dragon_horse", "tang_sanzang")
+	d0 := auraDeck(pool, "white_dragon_horse", "tang_sanzang", "sha_wujing")
 	d0[0] = pool["white_dragon_horse"] // keeps its Hiện diện cost
 	summonsHorse := func(g *engine.Game) bool {
 		i := handIndex(g, "white_dragon_horse")
@@ -139,7 +151,25 @@ func TestWhiteDragonHorseNeedsTangSanzang(t *testing.T) {
 	}
 	without := auraGame(t, r, d0, func(p *play) { needHand(p, "white_dragon_horse") })
 	if summonsHorse(without) {
-		t.Fatalf("horse summonable without Tang Sanzang: %v", without.LegalActions(0))
+		t.Fatalf("horse summonable without a Tây Du monster: %v", without.LegalActions(0))
+	}
+	// An ogre (no faction) on the field is not enough.
+	ogreOnly := auraGame(t, r, d0, func(p *play) {
+		needHand(p, "white_dragon_horse", "ogre")
+		p.summon(0, "ogre", 0)
+		p.nextTurn()
+	})
+	if summonsHorse(ogreOnly) {
+		t.Fatalf("horse summonable beside an ogre: %v", ogreOnly.LegalActions(0))
+	}
+	// Sha Wujing is Tây Du and not Tang Sanzang: enough now.
+	withSha := auraGame(t, r, d0, func(p *play) {
+		needHand(p, "white_dragon_horse", "sha_wujing")
+		p.summon(0, "sha_wujing", 0)
+		p.nextTurn()
+	})
+	if !summonsHorse(withSha) {
+		t.Fatalf("horse not summonable with Sha Wujing: %v", withSha.LegalActions(0))
 	}
 	with := auraGame(t, r, d0, func(p *play) {
 		needHand(p, "white_dragon_horse", "tang_sanzang")

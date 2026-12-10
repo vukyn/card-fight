@@ -45,6 +45,9 @@ type Game struct {
 	// when settle tries to open the third-summon window; thirdSummonDone keeps it to once per turn.
 	// drawPhase clears both.
 	thirdSummonDue, thirdSummonDone bool
+	// follows are the landings the follow rule (CRD-040) has still to look at, oldest first; settle
+	// opens or drops each once nothing else is left to resolve.
+	follows []followDue
 	// deckLock is, per player, the turn a hand trap's deck_lock holds that player's deck (RUL-030);
 	// 0 = none. Active while turn == value, so it ends at the next turn start with no reset.
 	deckLock [2]int
