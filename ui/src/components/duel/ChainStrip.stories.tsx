@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
-import { KEYWORDS, card } from "@/fixtures";
+import { expect, waitFor } from "storybook/test";
+import { KEYWORDS, card, uiLangStory } from "@/fixtures";
 import { ChainStrip } from "@/components/duel";
+import { updateSettings } from "@/hooks";
 import type { ChainLink } from "@/types";
 
 const meta = {
@@ -43,5 +44,29 @@ export const ThreeLinksNewestMarked: Story = {
 		await expect(canvasElement.querySelectorAll("[data-chain-link]")).toHaveLength(3);
 		await expect(canvasElement.querySelectorAll("[data-newest]")).toHaveLength(1);
 		await expect(canvasElement.querySelector("[data-chain-link='3']")).toHaveAttribute("data-newest");
+	},
+};
+
+/** The group label, the seat names and the announcement in English; a live switch re-renders them. */
+export const English: Story = {
+	args: { chain: [mage, rune] },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const links = canvasElement.querySelectorAll("[data-chain-link]");
+		await expect(links[0]).toHaveTextContent("1 · Claude");
+		await expect(links[1]).toHaveTextContent("2 · You");
+		await expect(canvasElement.querySelector("[data-chain-strip]")).toHaveAttribute("aria-label", "Effect chain");
+		await expect(canvasElement.querySelector("[role='status']")).toHaveTextContent("Link 2: You, Sealing Rune");
+		updateSettings({ uiLang: "vi" });
+		await waitFor(() => expect(canvasElement.querySelector("[role='status']")).toHaveTextContent("Mắt 2: Bạn, Sealing Rune"));
+	},
+};
+
+/** Claude's newest link announces as "Link 2: Claude, ...". */
+export const EnglishClaudeLink: Story = {
+	args: { chain: [rune, mage] },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.querySelector("[role='status']")).toHaveTextContent("Link 2: Claude, Battle Mage");
 	},
 };

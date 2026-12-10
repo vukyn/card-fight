@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Box, Button, HStack, Stack, Text } from "@chakra-ui/react";
 import { useReducedMotion } from "@/hooks";
 import type { Opening } from "@/utils";
@@ -27,7 +28,7 @@ export interface CoinTossProps {
 
 const NEXT: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
-const winnerName = (opening: Opening) => (opening.winner === "me" ? "Bạn" : "Claude");
+
 
 /**
  * The match opening over the table: a coin flips and lands on the toss winner's face (read from
@@ -37,6 +38,7 @@ const winnerName = (opening: Opening) => (opening.winner === "me" ? "Bạn" : "C
  * and hands stay visible, so the deal plays behind it. The duel keys must be off while it shows.
  */
 export function CoinToss({ opening, canChoose, skipFlip, reducedMotion, onChoose, onDone }: CoinTossProps) {
+	const { t } = useTranslation();
 	const { reducedMotion: prefersReduced } = useReducedMotion();
 	const reduced = reducedMotion ?? prefersReduced;
 	const [landed, setLanded] = useState(skipFlip);
@@ -90,7 +92,7 @@ export function CoinToss({ opening, canChoose, skipFlip, reducedMotion, onChoose
 		<Box position="fixed" inset="0" zIndex="modal" display="grid" placeItems="center" pointerEvents="none" data-coin-toss>
 			<Stack
 				role="dialog"
-				aria-label="Tung đồng xu"
+				aria-label={t("duel.coin.label")}
 				data-native-keys
 				align="center"
 				gap="4"
@@ -118,17 +120,17 @@ export function CoinToss({ opening, canChoose, skipFlip, reducedMotion, onChoose
 						animationFillMode="both"
 					>
 						<Box {...face} bg="cursor.ring" color="cursor.ink">
-							Bạn
+							{t("duel.seat.you")}
 						</Box>
 						<Box {...face} bg="stat.def" color="cursor.ink" style={{ transform: "rotateY(180deg)" }}>
-							Claude
+							{t("duel.seat.claude")}
 						</Box>
 					</Box>
 				</Box>
 				<Box minH="16" textAlign="center">
-					{landed && <Text fontWeight="700">{winnerName(opening)} thắng tung đồng xu</Text>}
+					{landed && <Text fontWeight="700">{t("duel.coin.won", { seat: opening.winner === "me" ? t("duel.seat.you") : t("duel.seat.claude") })}</Text>}
 					{choosing && (
-						<HStack ref={groupRef} role="group" aria-label="Thứ tự" gap="3" mt="3" justify="center">
+						<HStack ref={groupRef} role="group" aria-label={t("duel.coin.order")} gap="3" mt="3" justify="center">
 							{(["first", "second"] as const).map((order) => (
 								<Button
 									key={order}
@@ -140,17 +142,17 @@ export function CoinToss({ opening, canChoose, skipFlip, reducedMotion, onChoose
 									_focus={{ bg: "cursor.ring", color: "cursor.ink", borderColor: "cursor.ring" }}
 									onClick={() => pick(order)}
 								>
-									{order === "first" ? "Đi trước" : "Đi sau"}
+									{order === "first" ? t("duel.action.goFirst") : t("duel.action.goSecond")}
 								</Button>
 							))}
 						</HStack>
 					)}
 					{landed && opening.winner === "opponent" && !opening.order && (
 						<Text mt="2" color="fg.muted">
-							Claude đang chọn…
+							{t("duel.coin.choosing")}
 						</Text>
 					)}
-					{claudeChose && <Text mt="2">Claude chọn {opening.order === "first" ? "đi trước" : "đi sau"}</Text>}
+					{claudeChose && <Text mt="2">{opening.order === "first" ? t("duel.coin.choseFirst") : t("duel.coin.choseSecond")}</Text>}
 				</Box>
 			</Stack>
 		</Box>

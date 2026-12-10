@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
-import type { Lang } from "@/utils";
+import { useTranslation } from "react-i18next";
+
 import { Button, Dialog, Flex, Portal, Stack, Text } from "@chakra-ui/react";
 import type { Card, CardInfo, ChainLink, ChoiceOption, Decision, Faction, GameEvent, Keyword, SpellSlot, Tag } from "@/types";
 import { ThumbImage } from "@/components/card";
@@ -47,9 +48,11 @@ function optionCard(catalog: Record<string, CardInfo>, option: ChoiceOption | un
 	return info && cardOf(info);
 }
 
-/** "Tự bỏ qua sau Ns" until `deadline` ("Tự chọn "<first>" sau Ns" when there is no Bỏ qua, EFX-040); it ticks on its
+/** "Auto-skip in Ns" until `deadline` ("Auto-picks "<first>" in Ns" when there is no skip option, EFX-040), in the
+ * interface language; the quoted pick is an option label, so it follows the card text language. It ticks on its
  * own, so the dialog and the page around it do not re-render. */
-function Countdown({ deadline, pick, lang }: { deadline: number; pick?: string; lang: Lang }) {
+function Countdown({ deadline, pick }: { deadline: number; pick?: string }) {
+	const { t } = useTranslation();
 	const [now, setNow] = useState(() => Date.now());
 	useEffect(() => {
 		const timer = setInterval(() => setNow(Date.now()), 250);
@@ -58,13 +61,7 @@ function Countdown({ deadline, pick, lang }: { deadline: number; pick?: string; 
 	const left = Math.max(0, Math.ceil((deadline - now) / 1000));
 	return (
 		<Text data-countdown={left} fontSize="sm" color="panel.muted" fontVariantNumeric="tabular-nums">
-			{lang === "en"
-				? pick === undefined
-					? `Auto-skip in ${left}s`
-					: `Auto-picks "${pick}" in ${left}s`
-				: pick === undefined
-					? `Tự bỏ qua sau ${left}s`
-					: `Tự chọn "${pick}" sau ${left}s`}
+			{pick === undefined ? t("duel.decision.countdownSkip", { seconds: left }) : t("duel.decision.countdownPick", { pick, seconds: left })}
 		</Text>
 	);
 }
@@ -84,7 +81,9 @@ const NEXT: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1,
  * option fires, and counts down to the server's automatic skip.
  */
 export function DecisionDialog({ decision, catalog, keywords, factions, tags, onChoose, finalFocusEl, declare, battleLine, deadline, spells, chain }: DecisionDialogProps) {
+	const { t } = useTranslation();
 	const lang = useSettings().settings.cardTextLang;
+	const normalSummon = keywordLabel("normal_summon", keywords);
 	const groupRef = useRef<HTMLDivElement>(null);
 	// The decision already answered: a held Enter or a double click must not send twice.
 	const answered = useRef<Decision | undefined>(undefined);
@@ -149,21 +148,21 @@ export function DecisionDialog({ decision, catalog, keywords, factions, tags, on
 					<Dialog.Content data-decision bg="panel.bg" color="panel.fg" borderWidth="1px" borderColor="table.zoneLine" maxW="xl" onKeyDown={onKeyDown}>
 						<Dialog.Header>
 							<Dialog.Title>
-								{shown && (chainWindow ? "Phản hồi hiệu ứng" : thirdSummonWindow ? "Phản hồi Triệu hồi lá thứ 3" : summonWindow ? "Phản hồi Triệu hồi thường" : battleWindow ? "Phản hồi quái bị phá" : trapWindow ? "Phản hồi đòn tấn công" : shown.window === "place" ? `Đặt ${shown.card.name}` : shown.window === "summon_source" ? `Triệu hồi từ ${shown.card.name}` : shown.window === "deflect" ? `Chuyển đòn tấn công (${shown.card.name})` : shown.window === "purge" ? `Đưa quái vào mộ (${shown.card.name})` : `Hiệu ứng ${shown.card.name}${shown.trigger ? ` · ${keywordLabel(shown.trigger, keywords)}` : ""}`)}
+								{shown && (chainWindow ? t("duel.decision.title.chain") : thirdSummonWindow ? t("duel.decision.title.thirdSummon") : summonWindow ? t("duel.decision.title.summon", { normalSummon }) : battleWindow ? t("duel.decision.title.battle") : trapWindow ? t("duel.decision.title.trap") : shown.window === "place" ? t("duel.decision.title.place", { card: shown.card.name }) : shown.window === "summon_source" ? t("duel.decision.title.summonSource", { card: shown.card.name }) : shown.window === "deflect" ? t("duel.decision.title.deflect", { card: shown.card.name }) : shown.window === "purge" ? t("duel.decision.title.purge", { card: shown.card.name }) : shown.trigger ? t("duel.decision.title.effectTrigger", { card: shown.card.name, trigger: keywordLabel(shown.trigger, keywords) }) : t("duel.decision.title.effect", { card: shown.card.name }))}
 							</Dialog.Title>
 							{chainWindow && newestLink && (
 								<Text data-chain-subtitle fontSize="sm" color="panel.muted">
-									{`${newestLink.card.name}${newestLink.trigger ? ` · ${keywordLabel(newestLink.trigger, keywords)}` : ""} (${newestLink.player === shown?.decider ? "Bạn" : "Claude"})`}
+									{t("duel.decision.chainSubtitle", { link: `${newestLink.card.name}${newestLink.trigger ? ` · ${keywordLabel(newestLink.trigger, keywords)}` : ""}`, seat: newestLink.player === shown?.decider ? t("duel.seat.you") : t("duel.seat.claude") })}
 								</Text>
 							)}
 							{shown?.by_opponent && (
 								<Text data-by-opponent fontSize="sm" color="panel.muted">
-									{lang === "en" ? "Claude's card: you choose." : "Lá của Claude: bạn chọn."}
+									{t("duel.decision.byOpponent")}
 								</Text>
 							)}
 							{hasHandOption && (
 								<Text data-hand-hint fontSize="sm" color="panel.muted">
-									Từ tay: bỏ 1 lá từ tay vào mộ để phản hồi (mỗi lượt 1 lá).
+									{t("duel.decision.handHint")}
 								</Text>
 							)}
 							{battleWindow && battleLine && (
@@ -174,8 +173,8 @@ export function DecisionDialog({ decision, catalog, keywords, factions, tags, on
 							{trapWindow && !battleWindow && declare?.card && (
 								<Text data-declare fontSize="sm" color="panel.muted">
 									{summonWindow
-										? `${declare.card.name} được Triệu hồi thường`
-										: `${declare.card.name} → ${declare.target ? declare.target.name : "bạn (tấn công trực tiếp)"}`}
+										? t("duel.decision.declareSummon", { card: declare.card.name, normalSummon })
+										: t("duel.decision.declareAttack", { card: declare.card.name, target: declare.target ? declare.target.name : t("duel.decision.declareDirect") })}
 								</Text>
 							)}
 						</Dialog.Header>
@@ -183,7 +182,7 @@ export function DecisionDialog({ decision, catalog, keywords, factions, tags, on
 							{shown && (
 								<Flex gap="5" align="center" direction={{ base: "column", sm: "row" }}>
 									{detailCard && <CardDetail card={detailCard} art={cardArt(catalog, detailCard)} keywords={keywords} factions={factions} tags={tags} />}
-									<Stack ref={groupRef} role="group" aria-label="Lựa chọn" gap="2" flex="1" w="full">
+									<Stack ref={groupRef} role="group" aria-label={t("duel.decision.options")} gap="2" flex="1" w="full">
 										{shown.options.map((option) => {
 												const optionFace = optionCard(catalog, option);
 												const thumb = optionFace && cardArt(catalog, optionFace);
@@ -209,7 +208,7 @@ export function DecisionDialog({ decision, catalog, keywords, factions, tags, on
 											);
 										})}
 										{deadline !== undefined && (
-											<Countdown deadline={deadline} lang={lang} pick={shown.options.some((option) => option.id === "skip") ? undefined : shown.options[0] && optionLabel(shown.options[0], lang)} />
+											<Countdown deadline={deadline} pick={shown.options.some((option) => option.id === "skip") ? undefined : shown.options[0] && optionLabel(shown.options[0], lang)} />
 										)}
 									</Stack>
 								</Flex>

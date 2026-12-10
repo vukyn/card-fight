@@ -17,13 +17,9 @@ const STRAY_ALLOWED: Record<string, string> = {
 
 /** Files not translated yet. Each later task removes its files; the last task deletes this list. */
 const PENDING: string[] = [
-	"components/duel/ChainStrip.tsx",
-	"components/duel/CoinToss.tsx",
-	"components/duel/DecisionDialog.tsx",
+	
 	"components/duel/DuelTable.tsx",
-	"components/duel/GraveyardDialog.tsx",
-	"components/duel/OpeningDialog.tsx",
-	"components/duel/RevealOverlay.tsx",
+	
 	"components/panel/AgentPanel.tsx",
 	"components/panel/CardDetail.tsx",
 	"components/panel/ChatPanel.tsx",
