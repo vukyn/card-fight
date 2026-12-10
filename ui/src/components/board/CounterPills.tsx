@@ -1,4 +1,5 @@
 import { Flex } from "@chakra-ui/react";
+import { useTranslation } from "react-i18next";
 import type { Counter } from "@/types";
 
 export interface CounterPillsProps {
@@ -34,6 +35,7 @@ type Kind = keyof typeof PILL;
  * and "Bị trói" (an attack lock, per unit or for its whole side). Draws nothing when the unit has none of the three.
  */
 export function CounterPills({ counters, extraAttacks = 0, attackLocked = false, effectImmune = false, asleep = false, merged = false, foreign, negated = false, compact = false }: CounterPillsProps) {
+	const { t } = useTranslation();
 	if ((!counters || counters.length === 0) && extraAttacks <= 0 && !attackLocked && !effectImmune && !asleep && !merged && !foreign && !negated) return null;
 	return (
 		<Flex data-counters wrap="nowrap" gap="1" justify="center" maxW="full">
@@ -72,7 +74,7 @@ export function CounterPills({ counters, extraAttacks = 0, attackLocked = false,
 					whiteSpace="nowrap"
 					flexShrink={0}
 				>
-					{`+${extraAttacks} lượt đánh`}
+					{t("pills.extraAttacks", { count: extraAttacks })}
 				</Flex>
 			)}
 			{attackLocked && (
@@ -89,7 +91,7 @@ export function CounterPills({ counters, extraAttacks = 0, attackLocked = false,
 					whiteSpace="nowrap"
 					flexShrink={0}
 				>
-					Bị trói
+					{t("pills.bound")}
 				</Flex>
 			)}
 			{foreign && (
@@ -123,7 +125,7 @@ export function CounterPills({ counters, extraAttacks = 0, attackLocked = false,
 					whiteSpace="nowrap"
 					flexShrink={0}
 				>
-					Khắc nhập
+					{t("pills.merged")}
 				</Flex>
 			)}
 			{asleep && (
@@ -140,7 +142,7 @@ export function CounterPills({ counters, extraAttacks = 0, attackLocked = false,
 					whiteSpace="nowrap"
 					flexShrink={0}
 				>
-					Đang ngủ
+					{t("pills.asleep")}
 				</Flex>
 			)}
 			{negated && (
@@ -157,7 +159,7 @@ export function CounterPills({ counters, extraAttacks = 0, attackLocked = false,
 					whiteSpace="nowrap"
 					flexShrink={0}
 				>
-					Bị vô hiệu
+					{t("pills.negated")}
 				</Flex>
 			)}
 			{effectImmune && (
@@ -174,7 +176,7 @@ export function CounterPills({ counters, extraAttacks = 0, attackLocked = false,
 					whiteSpace="nowrap"
 					flexShrink={0}
 				>
-					Miễn phá
+					{t("pills.immune")}
 				</Flex>
 			)}
 		</Flex>

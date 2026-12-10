@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "@chakra-ui/react";
 import { expect, within } from "storybook/test";
 import { CounterPills } from "@/components/board";
+import { uiLangStory } from "@/fixtures";
+import { updateSettings } from "@/hooks/useSettings";
 
 const meta = {
 	title: "Board/CounterPills",
@@ -48,5 +50,18 @@ export const Empty: Story = {
 	args: { counters: [] },
 	play: async ({ canvasElement }) => {
 		await expect(canvasElement.querySelector("[data-counters]")).toBeNull();
+	},
+};
+
+/** Every fixed pill in English; the counter's own label is the served `label_en`. */
+export const English: Story = {
+	args: { counters: [{ kind: "good", label: "Good", count: 1 }], extraAttacks: 1, attackLocked: true, asleep: true, negated: true, merged: true, effectImmune: true },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		for (const text of ["Good 1", "+1 attack", "Bound", "Asleep", "Negated", "Merged", "Immune"]) await expect(canvas.getByText(text)).toBeInTheDocument();
+		updateSettings({ uiLang: "vi" });
+		await expect(await canvas.findByText("Bị trói")).toBeInTheDocument();
+		await expect(canvas.getByText("+1 lượt đánh")).toBeInTheDocument();
 	},
 };

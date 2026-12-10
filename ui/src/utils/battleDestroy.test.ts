@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { i18n } from "@/i18n";
 import { battleDestroyLine } from "./battleDestroy";
 import type { Card, GameEvent } from "@/types";
 
@@ -36,5 +37,12 @@ describe("battleDestroyLine", () => {
 	});
 	it("is undefined without the events", () => {
 		expect(battleDestroyLine([], 0)).toBeUndefined();
+	});
+});
+
+describe("battleDestroyLine in English", () => {
+	it("reads the line", () => {
+		const log = [ev({ type: "attack", player: 1, card: berserker, target: whelp }), ev({ type: "destroy", player: 0, card: whelp })];
+		expect(battleDestroyLine(log, 0, i18n.getFixedT("en"))).toBe("Dragon Whelp was destroyed by Berserker");
 	});
 });

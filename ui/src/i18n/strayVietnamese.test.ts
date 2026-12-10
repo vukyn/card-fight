@@ -17,7 +17,6 @@ const STRAY_ALLOWED: Record<string, string> = {
 /** Files not translated yet. Each later task removes its files; the last task deletes this list. */
 const PENDING: string[] = [
 	"components/board/ActionMenu.tsx",
-	"components/board/CounterPills.tsx",
 	"components/board/EnvZone.tsx",
 	"components/board/FieldRow.tsx",
 	"components/board/FieldZone.tsx",
@@ -28,7 +27,6 @@ const PENDING: string[] = [
 	"components/board/SpellRow.tsx",
 	"components/board/SpellZone.tsx",
 	"components/board/WaterLevel.tsx",
-	"components/card/StatValue.tsx",
 	"components/duel/ChainStrip.tsx",
 	"components/duel/CoinToss.tsx",
 	"components/duel/DecisionDialog.tsx",
@@ -41,16 +39,9 @@ const PENDING: string[] = [
 	"components/panel/ChatPanel.tsx",
 	"components/panel/GameLog.tsx",
 	"components/panel/SidePanel.tsx",
-	"consts/phases.ts",
 	"pages/DuelPage.tsx",
 	"utils/actionLabel.ts",
-	"utils/battleDestroy.ts",
-	"utils/cardLabel.ts",
 	"utils/describeEvent.ts",
-	"utils/equips.ts",
-	"utils/negation.ts",
-	"utils/spell.ts",
-	"utils/unitMods.ts",
 ];
 
 function walk(dir: string): string[] {

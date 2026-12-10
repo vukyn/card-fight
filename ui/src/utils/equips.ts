@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+import { i18n } from "@/i18n";
 import type { Presence, SideView, SpellSlot, Unit } from "@/types";
 
 /** One equip attached to a unit: the zone holding it, on which side, and its name. */
@@ -24,19 +26,19 @@ export function equippedUnit(zone: SpellSlot, side: Pick<SideView, "field">, oth
 	return (zone.equip_opp ? other.field : side.field)[zone.equip_to] ?? undefined;
 }
 
-/** How a Hiện diện-shaped match reads in a sentence: the name, `tên có "X"` or `Phe <id>`. */
-function presenceText(p: Presence): string {
+/** How a Presence-shaped match reads in a sentence: the name, a name part or a faction. */
+function presenceText(p: Presence, t: TFunction): string {
 	if (p.name) return p.name;
-	if (p.contains) return `quái tên có "${p.contains}"`;
-	return `quái Phe ${p.faction ?? ""}`;
+	if (p.contains) return t("rules.weightContains", { name: p.contains });
+	return t("rules.weightFaction", { faction: p.faction ?? "" });
 }
 
 /**
  * The note for a unit whose attacks are locked: an equip lock (EFX-068) names what holds it, any
  * other lock is Binding Roots' turn lock. Undefined when the unit is not locked.
  */
-export function attackLockNote(unit: Pick<Unit, "attack_locked" | "attack_lock_while">): string | undefined {
-	if (unit.attack_lock_while) return `Bị trói: không tấn công được khi chủ lá trang bị còn ${presenceText(unit.attack_lock_while)} trên sân`;
-	if (unit.attack_locked) return "Bị trói: không tấn công được cho đến khi lượt của chủ nó kết thúc";
+export function attackLockNote(unit: Pick<Unit, "attack_locked" | "attack_lock_while">, t: TFunction = i18n.t.bind(i18n)): string | undefined {
+	if (unit.attack_lock_while) return t("notes.equipLock", { presence: presenceText(unit.attack_lock_while, t) });
+	if (unit.attack_locked) return t("notes.turnLock");
 	return undefined;
 }

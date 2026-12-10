@@ -1,5 +1,5 @@
 import type { ChoiceOption, Decision, GameEvent, Keyword, PlayerId } from "@/types";
-import { COUNTER_LABEL, PHASE_LABEL } from "@/consts";
+import { COUNTER_LABEL, phaseLabel } from "@/consts";
 import { effectLine } from "./effectLine";
 import type { Lang } from "./settingsStorage";
 import { modDuration } from "./unitMods";
@@ -294,7 +294,7 @@ export function describeEvent(e: GameEvent, you: PlayerId, labels: OptionLabels 
 		case "discard":
 			return line(who, plain(" bỏ "), e.card ? card(e.card.name) : plain("1 lá"));
 		case "phase_start": {
-			const text = `— ${PHASE_LABEL[e.detail ?? ""] ?? e.detail ?? ""} —`;
+			const text = `— ${phaseLabel(e.detail ?? "")} —`;
 			return { text, segments: [plain(text)], kind: "phase" };
 		}
 		case "phase_end":

@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+import { i18n } from "@/i18n";
 import type { Phase } from "@/types";
 
 /** The turn's phases in order, with the label shown for each (PhaseBar and the log share it). */
@@ -9,5 +11,8 @@ export const PHASES: { id: Phase; label: string }[] = [
 	{ id: "end", label: "End" },
 ];
 
-/** Log labels: the turn's phases plus the pre-game `setup` (not shown on the PhaseBar). */
-export const PHASE_LABEL: Record<string, string> = { setup: "Chuẩn bị", ...Object.fromEntries(PHASES.map((p) => [p.id, p.label])) };
+/** A log label: `setup` (the pre-game phase, not on the PhaseBar) is translated, the other phases keep their English labels, an unknown id reads as itself. */
+export function phaseLabel(id: string, t: TFunction = i18n.t.bind(i18n)): string {
+	if (id === "setup") return t("duel.phase.setup");
+	return PHASES.find((phase) => phase.id === id)?.label ?? id;
+}

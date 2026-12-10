@@ -2,7 +2,7 @@ import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
 import type { Unit } from "@/types";
 import { CARD_BOX, CardFace } from "@/components/card";
 import { EFFECT_MS } from "@/consts";
-import { attackLockNote, cardLabel, effectiveUndying, NEGATED_NOTE, unitBonus, unitDefBonus, type CardArtResult } from "@/utils";
+import { attackLockNote, cardLabel, effectiveUndying, negatedNote, unitBonus, unitDefBonus, type CardArtResult } from "@/utils";
 import { CounterPills } from "./CounterPills";
 import { EquipMark } from "./EquipMark";
 import { ZONE_SIZE } from "./zone";
@@ -181,7 +181,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 	if (material) parts.push(`Khắc nhập: nguyên liệu ${material.name}`);
 	if (asleep) parts.push("Đang ngủ: chưa tấn công được khi chưa có lá cần thiết trên sân");
 	if (immune) parts.push("Miễn phá: không bị phá huỷ bởi hiệu ứng");
-	if (negated) parts.push(NEGATED_NOTE);
+	if (negated) parts.push(negatedNote());
 	const attached = unit ? equips : [];
 	if (attached.length > 0) parts.push(`Trang bị: ${attached.map((equip) => (equip.opp ? `${equip.name} (của bên kia)` : equip.name)).join(", ")}`);
 	// Bất tử with a save left this turn: it cannot be destroyed in battle yet. Read from the view only.
