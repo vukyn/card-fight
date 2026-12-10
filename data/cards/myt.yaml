@@ -995,6 +995,14 @@ cards:
     faction: tay_du
     cost:
       presence: { faction: tay_du }
+    follow_summon: { faction: tay_du }
+    effects:
+      script: heavenly_soldier.lua
+      list:
+        - trigger: graveyard
+          draws: true
+          text: "Lấy {card:tang_sanzang} từ deck lên tay."
+          text_en: "Take {card:tang_sanzang} from your deck to your hand."
     printings:
       - style: normal
         image: heavenly_soldier.webp
@@ -1223,7 +1231,7 @@ cards:
     faction: tay_du
     flying: true
     cost:
-      presence: { name: "Tang Sanzang" }
+      presence: { faction: tay_du }
     printings:
       - style: normal
         image: white_dragon_horse.webp

@@ -217,6 +217,13 @@ describe("rulesLines", () => {
 		]);
 		expect(hasRules({ ...vanilla, summon_free: { opp_tag: "kaiju" } })).toBe(true);
 	});
+	it("prints Xuống theo quân (CRD-040)", () => {
+		const soldier: Card = { ...vanilla, name: "Heavenly Soldier", follow_summon: { faction: "tay_du" } };
+		expect(flagLines(soldier, KEYWORDS, FACTIONS)).toEqual([
+			{ id: "follow_summon", text: "Xuống theo quân: khi một quái Phe Tây Du khác (không phải Heavenly Soldier) được triệu hồi lên sân bạn, có thể Triệu hồi ĐB lá này từ tay" },
+		]);
+		expect(hasRules({ ...vanilla, follow_summon: { faction: "tay_du" } })).toBe(true);
+	});
 	it("prints a card-level sacrifice weight (RUL-019)", () => {
 		const weighted = (match: { name?: string; contains?: string; faction?: string }): Card => ({
 			...vanilla,
@@ -331,6 +338,15 @@ describe("English cost line shapes", () => {
 		expect(line({ presence: { faction: "goblin" } })).toEqual(["Presence (Goblin)"]);
 		expect(line({ presence: { name: "X" } })).toEqual(['Presence ("X")']);
 		expect(line({ presence: { contains: "X" } })).toEqual(['Presence (with "X" in its name)']);
+	});
+});
+
+describe("English Xuống theo quân (CRD-040)", () => {
+	it("reads the follow line", () => {
+		const soldier: Card = { ...vanilla, name: "Heavenly Soldier", follow_summon: { faction: "tay_du" } };
+		expect(flagLines(soldier, englishKeywords, englishFactions, undefined, "en")).toEqual([
+			{ id: "follow_summon", text: "Follow the Army: when another Journey West faction monster (not Heavenly Soldier) is summoned onto your field, you may Special Summon this card from your hand" },
+		]);
 	});
 });
 

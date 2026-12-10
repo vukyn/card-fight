@@ -172,7 +172,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-037` | done | Goblin Shaman (BAS 25), Knight Chaplain (BAS 53) and Out of the Wolf's Belly (MYT 92) shipped on the engine as it was, with art, closed 2026-12-09; Goblin Rally's id list gained the Shaman |
 | `CRD-038` | open | Measure the 13 thinner decks of `CRD-035` (about 10 games each, one pilot, the `CRD-030` method) |
 | `CRD-039` | done | Eighty-One Tribulations reworked, closed 2026-12-09: +1 Nạn at Đầu lượt and per own Tây Du monster destroyed, draw 1 at 3 and 6, draw 2 at 9 then retire (was 9 deaths, draw 3); back in `tay_du_pilgrims` for Lucky Rummage |
-| `CRD-040` | open | Heavenly Soldier and White Dragon Horse strand in hand in 5+ `tay_du_pilgrims` games; owner fixes 2026-12-10: Horse takes any Tây Du presence, Soldier comes down with a Tây Du summon and searches Tang from the graveyard |
+| `CRD-040` | done | Heavenly Soldier and White Dragon Horse reworked, closed 2026-12-10: Horse takes any Tây Du presence; Soldier gains Xuống theo quân (`follow_summon`: asked to come down from the hand beside each own Tây Du summon, opens only while holding one, an owner-accepted leak) and Xuống mộ searches Tang Sanzang |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |
@@ -312,16 +312,6 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       **To do:** the `CRD-030` method per changed deck: about 10 games, one pilot (Claude), win rate read from `agent/lessons/games.md` against the deck's record before 2026-12-09; a deck under 35% gets a list change (watch `docs/card-watchlist.md`), the rest keep their lists.
       ⚠️ Games before 2026-12-09 were played with the 30-card lists: do not count them as the new decks'.
       → `agent/lessons/games.md`, `data/decks/*.yaml`, `docs/card-watchlist.md`.
-
-- [ ] `CRD-040` **Heavenly Soldier and White Dragon Horse strand in hand without a Tây Du body.**
-      Raised 2026-12-10 out of `docs/card-watchlist.md` (watched since 2026-12-07). Both carry Hiện diện: Soldier (MYT 47, common 4/2) any Tây Du monster, Horse (MYT 58, rare 3/2 Bay) Tang Sanzang only.
-      **The evidence.** `tay_du_pilgrims` (2 Soldier, 2 Horse) stranded them in g26, g28, g30, g33, g35 and g38 (`agent/lessons/as-tay_du_pilgrims.md`): g38 "2 Soldier/2 Horse/2 Wukong/2 Ruyi stranded … first JW body on my 6th turn" (loss), g35 "no castable body after Tang+Bajie+Soldier died". Once out, Horse earns its place (g29, g31). Read from the lessons, 6 of 39 games; no win rate measured.
-      **Owner decisions (2026-12-10).**
-      - Horse: any Tây Du monster counts as its Hiện diện (card data: `presence: { faction: tay_du }`).
-      - Soldier keeps 4/2 and Hiện diện; a weaker body without Hiện diện was **rejected** (it loses what makes the card unique). Instead: (1) when a Tây Du monster is summoned to its owner's field, a Soldier in that hand may be Special Summoned (the heavenly army follows its general); (2) Xuống mộ: search 1 Tang Sanzang from the deck.
-      ⚠️ **(1) widens the Lua API**: no hook fires for a card in the hand on an own summon today. The owner chose it, but the hook's shape (window, which summons count, once per turn, a public or private step) is still to design: brainstorm before coding. (2) uses the existing `graveyard` trigger and `ctx.search`.
-      ⚠️ Ruyi Jingu Bang strands in the same games (watchlist); it already fits any Tây Du monster, so re-read it after this lands rather than changing it here.
-      → `data/cards/myt.yaml`, `data/cards/effects/`, `docs/lua-api.md`, `docs/card-watchlist.md`.
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**
       Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.

@@ -29,6 +29,7 @@ export function cardOf(info: CardInfo): Card {
 		...(info.summon_opp && { summon_opp: info.summon_opp }),
 		...(info.tag_limit && { tag_limit: info.tag_limit }),
 		...(info.summon_free && { summon_free: info.summon_free }),
+		...(info.follow_summon && { follow_summon: info.follow_summon }),
 		...(info.summon_by_tag && { summon_by_tag: info.summon_by_tag }),
 		...(info.one_per_field && { one_per_field: true }),
 		...(info.attack_needs && { attack_needs: info.attack_needs }),

@@ -88,7 +88,7 @@ func TestTayDuWaveData(t *testing.T) {
 			}
 		}
 	}
-	// Prices: Hiến tế on the five heavy cards, Hiện diện on the Heavenly Soldier, nothing else.
+	// Prices: Hiến tế on the five heavy cards, Hiện diện on the Heavenly Soldier and the Horse, nothing else.
 	for id, want := range map[string]engine.Cost{
 		"sun_wukong": {Sacrifice: 2}, "zhu_bajie": {Sacrifice: 1}, "erlang_shen": {Sacrifice: 1},
 		"jade_emperor": {Sacrifice: 2}, "guanyin": {Sacrifice: 1},
@@ -97,10 +97,14 @@ func TestTayDuWaveData(t *testing.T) {
 			t.Errorf("%s cost %+v, want %+v", id, pool[id].Cost, want)
 		}
 	}
-	if p := pool["heavenly_soldier"].Cost.Presence; p == nil || p.Faction != "tay_du" || len(pool["heavenly_soldier"].Effects) != 0 {
-		t.Errorf("Heavenly Soldier presence %+v effects %+v", p, pool["heavenly_soldier"].Effects)
+	// CRD-040: the Soldier follows a Tây Du summon down from the hand and searches Tang from the graveyard.
+	soldier := pool["heavenly_soldier"]
+	if p := soldier.Cost.Presence; p == nil || p.Faction != "tay_du" || len(soldier.Effects) != 1 || soldier.Effects[0].Trigger != TriggerGraveyard || !soldier.Effects[0].Draws ||
+		soldier.FollowSummon == nil || soldier.FollowSummon.Faction != "tay_du" {
+		t.Errorf("Heavenly Soldier presence %+v effects %+v follow %+v", p, soldier.Effects, soldier.FollowSummon)
 	}
-	if p := pool["white_dragon_horse"].Cost.Presence; p == nil || p.Name != "Tang Sanzang" || len(pool["white_dragon_horse"].Effects) != 0 {
+	// CRD-040: the Horse takes any Tây Du monster as its Hiện diện.
+	if p := pool["white_dragon_horse"].Cost.Presence; p == nil || p.Faction != "tay_du" || p.Name != "" || len(pool["white_dragon_horse"].Effects) != 0 {
 		t.Errorf("White Dragon Horse presence %+v effects %+v", p, pool["white_dragon_horse"].Effects)
 	}
 	if !pool["tang_sanzang"].Taunt || pool["bull_demon_king"].Cost != (engine.Cost{Sacrifice: 2}) {

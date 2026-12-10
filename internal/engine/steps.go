@@ -146,6 +146,11 @@ func (g *Game) settle() {
 		if g.decision == nil && !g.over && (len(g.triggers) > 0 || len(g.pending) > 0) {
 			continue
 		}
+		// Xuống theo quân (CRD-040) asks next, one landing at a time, once the landing and
+		// everything it set off have settled; the summon it makes settles before the next one.
+		if g.decision == nil && g.openFollow() {
+			return
+		}
 		// The third-summon window (EFX-078) opens once the summon and everything it set off have
 		// settled: no chain, decision, trigger or step left, and before a paused End phase goes on.
 		if g.decision == nil && g.openThirdSummon() {

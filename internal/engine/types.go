@@ -70,6 +70,10 @@ type Card struct {
 	// SummonFree (EFX-076): while the opponent's field holds a unit with SummonFree.OppTag, the card
 	// may be Special Summoned from the hand to its owner's own field at no cost; nil = no such rule.
 	SummonFree *SummonFree `json:"summon_free,omitempty"`
+	// FollowSummon (CRD-040, Xuống theo quân): while the card is in its owner's hand, each time
+	// another monster of FollowSummon.Faction lands on its owner's field, its owner may Special Summon
+	// it from the hand; nil = no such rule.
+	FollowSummon *FollowSummon `json:"follow_summon,omitempty"`
 	// SummonByTag (EFX-061) names a tag id: the card is never normal summoned or set and reaches
 	// the field only through a summon_card run by a card carrying that tag. Every other
 	// special summon (trap, summon_self) refuses it.

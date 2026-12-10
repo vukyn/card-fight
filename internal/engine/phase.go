@@ -249,7 +249,7 @@ func (g *Game) enterMain1() {
 // runs as a step of the End phase, so what is still pending then is the rest of the action,
 // which today runs after the turn pass; resumeEnd waits for pending steps too.
 func (g *Game) endPhase() {
-	if g.over || g.decision != nil || len(g.offers) > 0 || len(g.triggers) > 0 || len(g.chain) > 0 || g.thirdSummonDue || g.mustDiscard() {
+	if g.over || g.decision != nil || len(g.offers) > 0 || len(g.triggers) > 0 || len(g.chain) > 0 || g.thirdSummonDue || len(g.follows) > 0 || g.mustDiscard() {
 		return
 	}
 	g.enterPhase(PhaseDraw)

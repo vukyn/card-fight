@@ -193,4 +193,11 @@ export const KEYWORDS: Keyword[] = [
     color: "keyword.opp_third_summon",
     explain: "Lá Bẫy: úp trên field, kích hoạt khi đối thủ Triệu hồi quái thứ 3 trong lượt của họ (Triệu hồi thường, Triệu hồi ĐB và token đều tính, mỗi quái tính 1). Mỗi lượt chỉ mở một lần, sau khi lần triệu hồi đó và mọi hiệu ứng nó gây ra đã giải quyết xong. Bẫy không kích hoạt trong lượt nó được úp.",
   },
+  {
+    id: "follow_summon",
+    label: "Xuống theo quân",
+    label_en: "Follow the Army",
+    color: "keyword.follow_summon",
+    explain: "Quái trên tay: mỗi khi một quái khác thuộc Phe đã ghi (không phải bản sao của lá này) được triệu hồi lên sân bạn (Triệu hồi thường hoặc Triệu hồi ĐB) và sân còn ô trống, bạn được hỏi có Triệu hồi ĐB lá này từ tay không. Câu hỏi chỉ mở khi bạn đang giữ lá này, nên đối thủ biết bạn có nó trên tay.",
+  },
 ];

@@ -246,6 +246,9 @@ type cardYAML struct {
 	// SummonFree (EFX-076): `{opp_tag}`, a free Special Summon to your own field while the opponent's
 	// field holds a unit with that tag. Monsters only.
 	SummonFree *summonFreeYAML `yaml:"summon_free"`
+	// FollowSummon (CRD-040): `{faction}`, Xuống theo quân: a Special Summon from the hand when another
+	// own monster of that faction lands on the owner's field. Monsters only.
+	FollowSummon *followSummonYAML `yaml:"follow_summon"`
 	// AttackNeeds (EFX-072): the unit attacks only while another own unit matches (Hiện diện's matcher).
 	AttackNeeds *presenceYAML `yaml:"attack_needs"`
 	// ExposesSets (EFX-063, Mị Châu): while the unit is on a side's field, that side's face-down cards are visible.
@@ -330,6 +333,11 @@ type envYAML struct {
 	HealBonus *int `yaml:"heal_bonus"`
 	// Lock is a board-dependent attack lock; only larger_side exists (EFX-083).
 	Lock *string `yaml:"lock"`
+}
+
+// followSummonYAML is a monster's `follow_summon: {faction}` (CRD-040).
+type followSummonYAML struct {
+	Faction string `yaml:"faction"`
 }
 
 // summonFreeYAML is a monster's `summon_free: {opp_tag}` (EFX-076).
@@ -867,6 +875,16 @@ func LoadPool(dir string) (map[string]engine.Card, map[string]CardMeta, map[stri
 				}
 				card.SummonFree = &engine.SummonFree{OppTag: tag}
 			}
+			if fs := c.FollowSummon; fs != nil {
+				faction, err := parseFaction(f, c.ID, "follow_summon.faction", fs.Faction)
+				if err != nil {
+					return nil, nil, nil, err
+				}
+				if strings.TrimSpace(c.SummonByTag) != "" || c.NoSpecialSummon {
+					return nil, nil, nil, fmt.Errorf("%s: card %q follow_summon cannot go with summon_by_tag or no_special_summon", f, c.ID)
+				}
+				card.FollowSummon = &engine.FollowSummon{Faction: faction}
+			}
 			if tag := strings.TrimSpace(c.SummonByTag); tag != "" {
 				if !engine.ValidTag(tag) {
 					return nil, nil, nil, fmt.Errorf("%s: card %q summon_by_tag %q is not a known tag", f, c.ID, tag)
@@ -1038,6 +1056,8 @@ func checkCardKind(f string, c cardYAML) (bool, error) {
 		bad = "tag_limit"
 	case c.SummonFree != nil:
 		bad = "summon_free"
+	case c.FollowSummon != nil:
+		bad = "follow_summon"
 	case c.AttackNeeds != nil:
 		bad = "attack_needs"
 	case c.ExposesSets:

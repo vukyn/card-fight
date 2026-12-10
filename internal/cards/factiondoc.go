@@ -227,6 +227,16 @@ func factionDocEffectCell(card engine.Card, meta CardMeta) string {
 	if sf := card.SummonFree; sf != nil {
 		parts = append(parts, fmt.Sprintf("Nếu sân đối thủ có quái %s: có thể %s lá này từ tay lên sân bạn, không tốn gì.", tagLabel(sf.OppTag), keywordLabel("special_summon")))
 	}
+	// CRD-040: Xuống theo quân.
+	if fs := card.FollowSummon; fs != nil {
+		label := fs.Faction
+		for _, faction := range engine.Factions {
+			if faction.ID == fs.Faction {
+				label = faction.Label
+			}
+		}
+		parts = append(parts, fmt.Sprintf("%s: khi một quái Phe %s khác (không phải %s) được triệu hồi lên sân bạn, có thể %s lá này từ tay.", keywordLabel("follow_summon"), label, card.Name, keywordLabel("special_summon")))
+	}
 	// EFX-061: the monster flags with no keyword of their own.
 	if card.SummonByTag != "" {
 		label := card.SummonByTag

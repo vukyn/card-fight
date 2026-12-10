@@ -1005,7 +1005,12 @@
     {
       "id": "heavenly_soldier",
       "name": "Heavenly Soldier",
-      "effects": [],
+      "effects": [
+        {
+          "trigger": "graveyard",
+          "text": "Take Tang Sanzang from your deck to your hand."
+        }
+      ],
       "text": ""
     },
     {
@@ -2311,6 +2316,12 @@
       "id": "opp_third_summon",
       "label": "On Opponent's Third Summon",
       "explain": "Trap: set face down on the field, triggers when the opponent summons their third monster of their turn (Normal Summons, Special Summons and tokens all count, 1 per monster). It opens once per turn, after that summon and every effect it set off have resolved. A trap cannot trigger in the turn it was set.",
+      "conditions": []
+    },
+    {
+      "id": "follow_summon",
+      "label": "Follow the Army",
+      "explain": "Monster in the hand: each time another monster of the stated faction (not a copy of this card) is summoned onto your field (Normal Summon or Special Summon) and you have a free slot, you are asked whether to Special Summon this card from the hand. The question opens only while you hold this card, so the opponent learns that you hold it.",
       "conditions": []
     }
   ],

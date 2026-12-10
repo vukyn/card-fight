@@ -47,6 +47,8 @@ export interface Card {
   tag_limit?: string;
   /** EFX-076: free Special Summon to your own field while the opponent's field holds `opp_tag`. */
   summon_free?: { opp_tag: string };
+  /** CRD-040 (Xuống theo quân): from the hand, Special Summon it beside another own monster of `faction` that lands on your field. */
+  follow_summon?: { faction: string };
   /** Tag id: the card enters only through an effect of a card with this tag (EFX-061). */
   summon_by_tag?: string;
   /** One copy per field (EFX-061 monsters, EFX-062 continuous spells). */

@@ -564,6 +564,7 @@ export const vi = {
 		specialOnly: "Chỉ {{special}}",
 		tagLimit: "Mỗi sân chỉ 1 quái {{tag}}",
 		summonFree: "Nếu sân đối thủ có quái {{tag}}: có thể {{special}} lá này từ tay lên sân bạn, không tốn gì",
+		followSummon: "{{follow}}: khi một quái Phe {{faction}} khác (không phải {{name}}) được triệu hồi lên sân bạn, có thể {{special}} lá này từ tay",
 		summonOpp: "{{special}} từ tay lên sân đối thủ (đối thủ điều khiển) bằng cách hiến tế {{amount}} quái của đối thủ",
 		attackNeedsName: 'Chỉ tấn công khi có "{{name}}" trên sân của bạn',
 		attackNeedsContains: 'Chỉ tấn công khi có tên có "{{name}}" trên sân của bạn',

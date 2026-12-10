@@ -54,6 +54,7 @@ Vietnamese one, not a summary.
 | `ally_destroyed` | Khi quái của bạn bị phá | When Your Monster Is Destroyed |
 | `opp_special_summon` | Khi đối thủ Triệu hồi ĐB | When the Opponent Special Summons |
 | `opp_third_summon` | Khi đối thủ Triệu hồi lá thứ 3 | On Opponent's Third Summon |
+| `follow_summon` | Xuống theo quân | Follow the Army |
 
 ## Keyword explanations (English)
 
@@ -94,6 +95,7 @@ Vietnamese one, not a summary.
 | `ally_destroyed` | Continuous Spell: runs each time a monster on your field is destroyed (in battle, by an effect or by Self-Destruct), after that monster's Destroyed / Sent to Graveyard effects. A Sacrifice, a Recall, an Undying save or a destroy ward does not count. |
 | `opp_special_summon` | Continuous Spell: runs each time the opponent Special Summons a monster (any summon that is not a Normal Summon, tokens included), after that monster lands on the field. |
 | `opp_third_summon` | Trap: set face down on the field, triggers when the opponent summons their third monster of their turn (Normal Summons, Special Summons and tokens all count, 1 per monster). It opens once per turn, after that summon and every effect it set off have resolved. A trap cannot trigger in the turn it was set. |
+| `follow_summon` | Monster in the hand: each time another monster of the stated faction (not a copy of this card) is summoned onto your field (Normal Summon or Special Summon) and you have a free slot, you are asked whether to Special Summon this card from the hand. The question opens only while you hold this card, so the opponent learns that you hold it. |
 | `leave` | Triggers when this monster leaves the field by any route: destroyed, sacrificed, recalled, returned to hand or deck, or taken as merge material. A monster kept by Undying has not left. The effect runs for the card's owner. |
 
 ## Self-destruct conditions

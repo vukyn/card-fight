@@ -108,6 +108,13 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?
 			text: t("rules.summonFree", { tag: tagName(card.summon_free.opp_tag), special: keywordLabel("special_summon", keywords, lang) }),
 		});
 	}
+	// CRD-040: Xuống theo quân.
+	if (card.follow_summon) {
+		out.push({
+			id: "follow_summon",
+			text: t("rules.followSummon", { follow: keywordLabel("follow_summon", keywords, lang), faction: factionLabel(card.follow_summon.faction, factions), name: card.name, special: keywordLabel("special_summon", keywords, lang) }),
+		});
+	}
 	if (card.summon_opp) {
 		out.push({
 			id: "special_summon",
@@ -234,6 +241,7 @@ export function hasRules(card: Card): boolean {
 		!!card.summon_opp ||
 		!!card.tag_limit ||
 		!!card.summon_free ||
+		!!card.follow_summon ||
 		!!card.summon_by_tag ||
 		!!card.one_per_field ||
 		!!card.attack_needs ||

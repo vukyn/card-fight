@@ -56,7 +56,8 @@ func TestTayDuTextMatchesData(t *testing.T) {
 			{cards.TriggerAttack, "Quái bị tấn công −3 DEF trong trận đó.", "The attacked monster gets −3 DEF for that battle."}}},
 		"nezha": {"Nezha", "Na Tra", "nezha.lua", []eff{
 			{cards.TriggerPerTurn, "Trả 2 HP, đánh thêm 1 lần.", "Pay 2 HP to attack one more time."}}},
-		"heavenly_soldier": {"Heavenly Soldier", "Thiên Binh", "", nil},
+		"heavenly_soldier": {"Heavenly Soldier", "Thiên Binh", "heavenly_soldier.lua", []eff{
+			{cards.TriggerGraveyard, "Lấy {card:tang_sanzang} từ deck lên tay.", "Take {card:tang_sanzang} from your deck to your hand."}}},
 		"five_elements_mountain": {"Five Elements Mountain", "Ngũ Hành Sơn", "five_elements_mountain.lua", []eff{
 			{cards.TriggerCast, "Chọn 1 quái của đối thủ: nó không tấn công được trong lượt tới của đối thủ.",
 				"Choose 1 of the opponent's monsters: it cannot attack during the opponent's next turn."}}},

@@ -84,6 +84,7 @@ func (g *Game) summonOpp(p PlayerID, act *Action) {
 	}
 	// A Special Summon by p (EFX-082), counted once the sacrifices are in the graveyard.
 	g.noteSpecialSummon(p, c)
+	g.noteFollow(opp, p, c, true)
 	g.then(stepCheckpoint)
 }
 
@@ -137,5 +138,6 @@ func (g *Game) summonFree(p PlayerID, act *Action) {
 	slot := act.FieldIdx
 	g.emit(Event{Player: p, Type: EvSummon, Card: &c, Slot: &slot, Detail: string(act.Stance)})
 	g.noteSpecialSummon(p, c)
+	g.noteFollow(p, p, c, false)
 	g.then(stepCheckpoint)
 }

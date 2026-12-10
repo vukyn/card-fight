@@ -659,6 +659,7 @@ func (g *Game) summon(p PlayerID, act *Action) {
 	slot := act.FieldIdx
 	g.emit(Event{Player: fp, Type: EvSummon, Card: &c, Slot: &slot, Detail: string(act.Stance), Normal: true, Foreign: placed.Foreign})
 	g.countSummon(p)
+	g.noteFollow(fp, p, c, placed.Foreign)
 	for i, sc := range sacrificed {
 		if !sc.Token {
 			g.toGraveyard(homes[i], sc)
@@ -710,6 +711,7 @@ func (g *Game) gameOver(winner PlayerID, detail string) {
 	g.pendingAttack = nil
 	g.pendingSummon = nil
 	g.pendingBattleDestroy = nil
+	g.follows = nil
 	g.graveSrcs = nil
 	g.pending = nil
 	g.triggers = nil

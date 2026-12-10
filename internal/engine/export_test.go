@@ -26,6 +26,7 @@ func (g *Game) forceState(cur PlayerID, turn int) {
 	g.handTrapUsed = [2]bool{}
 	g.specialSummons, g.deckLock, g.summonDraw = [2]int{}, [2]int{}, [2]summonDraw{}
 	g.summons, g.thirdSummonDue, g.thirdSummonDone = [2]int{}, false, false
+	g.follows = nil
 	for p := 0; p < 2; p++ {
 		g.hands[p] = nil
 		g.fields[p] = make([]*Unit, g.rules.MaxField)

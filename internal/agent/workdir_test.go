@@ -1783,6 +1783,21 @@ func TestPromptKaiju(t *testing.T) {
 	}
 }
 
+// TestPromptFollowSummon (CRD-040): the prompt explains the follow question and its answer ids.
+func TestPromptFollowSummon(t *testing.T) {
+	m := newTestMatch(t, "m-follow")
+	dir, err := PrepareWorkdir(Config{AgentDir: testAgentDir(t), ServerURL: "http://127.0.0.1:9999"}, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, _ := os.ReadFile(filepath.Join(dir, "CLAUDE.md"))
+	for _, s := range []string{"follow_summon", "choose:follow:<slot>:<stance>", "before the third-summon window"} {
+		if !strings.Contains(string(md), s) {
+			t.Errorf("CLAUDE.md missing %q", s)
+		}
+	}
+}
+
 // TestPromptBitterFruit: the agent learns that an opponent's Bitter Fruit turns its heals into
 // damage, capped at the missing HP, with no heal event and no On Heal trigger (EFX-090).
 func TestPromptBitterFruit(t *testing.T) {

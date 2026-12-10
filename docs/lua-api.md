@@ -66,6 +66,9 @@ A **negated** field monster (`EFX-080`, Silencing Seal / Royal Edict) runs none 
 | `opp_special_summon` | Khi đối thủ Triệu hồi ĐB | `on_opp_special_summon` | continuous spell only (v64, `EFX-082`) |
 | `opp_third_summon` | Khi đối thủ Triệu hồi lá thứ 3 | `can_trigger` / `on_trigger` | trap only (v69, `EFX-078`) |
 
+Xuống theo quân (`follow_summon`, `CRD-040`) is **not** a trigger and runs no hook: it is card data the engine applies
+(`docs/mechanics.md`), so it left the API at v73. A script cannot read, open or answer its decision.
+
 ### on_destroyed, on_graveyard, on_kill
 
 - `on_kill`: may `draw`, `summon_token`, `add_atk`, the one-argument `add_counter`, `add_def`, `heal`, `damage`;
@@ -812,7 +815,7 @@ One line per card the API sections name for rules.
   plus `skip` "Bỏ qua"; `mill` / `search`. UI log "<who> đưa <card> từ deck xuống mộ" / "<who> lấy <card> từ deck
   lên tay"; a `search` flies into the hand face up for both, landing at `hand_idx` (`handArrivals`).
 - Deck-search monsters: Kinh Duong Vuong, Cao Lo, Golden & Silver Horn Kings, Hung King XVIII, Taishang Laojun
-  (prompts on every Normal Summon).
+  (prompts on every Normal Summon); Heavenly Soldier (Xuống mộ, Tang Sanzang, `CRD-040`).
 - Trap aftermath: Spider Web; Brick House Pig (Taunt); Brick Wall (gate = a free slot + a Pig in hand or deck);
   Cursed Spindle; 72 Transformations adds the Monkey Clone token on a Sun Wukong target. UI: `DecisionDialog` titles
   the source window "Triệu hồi từ <trap>"; the waiting hint names no card.
