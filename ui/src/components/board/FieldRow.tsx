@@ -1,5 +1,6 @@
 import { Flex } from "@chakra-ui/react";
-import type { CardInfo, SpellSlot, Unit } from "@/types";
+import { useTranslation } from "react-i18next";
+import type { CardInfo, Faction, Keyword, SpellSlot, Unit } from "@/types";
 import { cardArt, equipsOn } from "@/utils";
 import { FieldZone } from "./FieldZone";
 
@@ -31,22 +32,22 @@ export interface FieldRowProps {
 	otherSpells?: (SpellSlot | null)[];
 	/** Units the equip being cast may go on; copied from `legal`. */
 	equipTargetIdxs?: number[];
+	/** The served keyword catalogue (the shield note names Undying), localized by the page. */
+	keywords?: Keyword[];
+	/** The served faction catalogue (an equip lock names a faction), localized by the page. */
+	factions?: Faction[];
 	/** Name of the other side's continuous spell locking this side's attacks (RUL-015); every unit shows "Bị trói". */
 	sideLock?: string;
 }
-
-const ROW_LABEL: Record<FieldRowProps["owner"], string> = {
-	me: "Field của bạn",
-	opponent: "Field đối thủ",
-};
 
 /**
  * A side's monster slots: `slots` of them, or more if the data holds more units (a unit is
  * never dropped); empty ones (`null`) draw a dashed outline in their own place.
  */
-export function FieldRow({ units, slots, owner, catalog, cursorIdx, targetIdxs = [], usedIdxs = [], actionableIdxs, arrivingIdxs = [], protectingIdxs = [], wardingIdxs = [], pickableIdxs = [], sacrifice, spells = [], otherSpells = [], equipTargetIdxs = [], sideLock }: FieldRowProps) {
+export function FieldRow({ units, slots, owner, catalog, cursorIdx, targetIdxs = [], usedIdxs = [], actionableIdxs, arrivingIdxs = [], protectingIdxs = [], wardingIdxs = [], pickableIdxs = [], sacrifice, spells = [], otherSpells = [], equipTargetIdxs = [], keywords, factions, sideLock }: FieldRowProps) {
+	const { t } = useTranslation();
 	return (
-		<Flex role="list" aria-label={ROW_LABEL[owner]} data-owner={owner} gap="3" justify="center" align="center">
+		<Flex role="list" aria-label={t(owner === "me" ? "duel.board.fieldMine" : "duel.board.fieldOpponent")} data-owner={owner} gap="3" justify="center" align="center">
 			{Array.from({ length: Math.max(slots, units.length) }, (_, index) => {
 				const unit = units[index] ?? undefined;
 				const equips = equipsOn(spells, otherSpells, index);
@@ -67,7 +68,9 @@ export function FieldRow({ units, slots, owner, catalog, cursorIdx, targetIdxs =
 						sacrifice={sacrifice?.chosen.includes(index) ? "chosen" : sacrifice?.offered.includes(index) ? "offered" : undefined}
 						equips={equips}
 						equipTarget={equipTargetIdxs.includes(index)}
-						sideLock={sideLock}
+						keywords={keywords}
+							factions={factions}
+							sideLock={sideLock}
 						fieldOwner={owner}
 					/>
 				);

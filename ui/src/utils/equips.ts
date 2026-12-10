@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 import { i18n } from "@/i18n";
-import type { Presence, SideView, SpellSlot, Unit } from "@/types";
+import type { Faction, Presence, SideView, SpellSlot, Unit } from "@/types";
+import { factionLabel } from "./faction";
 
 /** One equip attached to a unit: the zone holding it, on which side, and its name. */
 export interface AttachedEquip {
@@ -26,19 +27,19 @@ export function equippedUnit(zone: SpellSlot, side: Pick<SideView, "field">, oth
 	return (zone.equip_opp ? other.field : side.field)[zone.equip_to] ?? undefined;
 }
 
-/** How a Presence-shaped match reads in a sentence: the name, a name part or a faction. */
-function presenceText(p: Presence, t: TFunction): string {
+/** How a Presence-shaped match reads in a sentence: the name, a name part or a faction (its served label). */
+function presenceText(p: Presence, t: TFunction, factions?: Faction[]): string {
 	if (p.name) return p.name;
 	if (p.contains) return t("rules.weightContains", { name: p.contains });
-	return t("rules.weightFaction", { faction: p.faction ?? "" });
+	return t("rules.weightFaction", { faction: factionLabel(p.faction ?? "", factions) });
 }
 
 /**
  * The note for a unit whose attacks are locked: an equip lock (EFX-068) names what holds it, any
  * other lock is Binding Roots' turn lock. Undefined when the unit is not locked.
  */
-export function attackLockNote(unit: Pick<Unit, "attack_locked" | "attack_lock_while">, t: TFunction = i18n.t.bind(i18n)): string | undefined {
-	if (unit.attack_lock_while) return t("notes.equipLock", { presence: presenceText(unit.attack_lock_while, t) });
+export function attackLockNote(unit: Pick<Unit, "attack_locked" | "attack_lock_while">, t: TFunction = i18n.t.bind(i18n), factions?: Faction[]): string | undefined {
+	if (unit.attack_lock_while) return t("notes.equipLock", { presence: presenceText(unit.attack_lock_while, t, factions) });
 	if (unit.attack_locked) return t("notes.turnLock");
 	return undefined;
 }

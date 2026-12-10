@@ -1,4 +1,5 @@
 import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
+import { useTranslation } from "react-i18next";
 import type { Phase } from "@/types";
 import { PHASES } from "@/consts";
 
@@ -9,10 +10,11 @@ export interface PhaseBarProps {
 
 /** The turn's five phases in order, the current one highlighted; faded once the match is over. */
 export function PhaseBar({ phase, over }: PhaseBarProps) {
+	const { t } = useTranslation();
 	return (
 		<Flex
 			as="ol"
-			aria-label="Phase"
+			aria-label={t("duel.board.phase")}
 			data-over={over || undefined}
 			listStyleType="none"
 			justify="center"
@@ -47,7 +49,7 @@ export function PhaseBar({ phase, over }: PhaseBarProps) {
 			})}
 			{over && (
 				<li>
-					<VisuallyHidden>Ván đã kết thúc</VisuallyHidden>
+					<VisuallyHidden>{t("duel.board.matchOver")}</VisuallyHidden>
 				</li>
 			)}
 		</Flex>

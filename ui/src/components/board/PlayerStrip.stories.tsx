@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Stack } from "@chakra-ui/react";
 import { expect, within } from "storybook/test";
 import { PlayerStrip, type PhaseButton } from "@/components/board";
+import { uiLangStory } from "@/fixtures";
+import { updateSettings } from "@/hooks/useSettings";
 
 function buttons(enabled: string[], focused?: string): PhaseButton[] {
 	return [
@@ -77,5 +79,22 @@ export const Wards: Story = {
 		await expect(canvas.getByText("Không nhận sát thương")).toBeInTheDocument();
 		await expect(canvas.getByText(": Lượt này quái không bị phá")).toBeInTheDocument();
 		await expect(canvas.getByText(": Lượt này không nhận sát thương")).toBeInTheDocument();
+	},
+};
+
+/** The opponent's strip in English: hand count, turn marker and ward pills, then a live switch to Vietnamese. */
+export const English: Story = {
+	args: { who: "opponent", label: "Claude", handCount: 3, buttons: [], wards: ["destroy", "damage"], noBattleDamage: true },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Hand: 3 cards")).toBeInTheDocument();
+		await expect(canvas.getByText("Current turn")).toBeInTheDocument();
+		await expect(canvasElement.querySelector('[data-ward="destroy"]')).toHaveTextContent("Cannot be destroyed");
+		await expect(canvasElement.querySelector('[data-ward="damage"]')).toHaveTextContent("No damage taken");
+		await expect(canvasElement.querySelector('[data-ward="battle"]')).toHaveTextContent("No battle damage taken");
+		updateSettings({ uiLang: "vi" });
+		await expect(await canvas.findByText("Tay: 3 lá")).toBeInTheDocument();
+		await expect(canvas.getByText("Đang tới lượt")).toBeInTheDocument();
 	},
 };

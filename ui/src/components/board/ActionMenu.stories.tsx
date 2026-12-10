@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "@chakra-ui/react";
 import { expect, within } from "storybook/test";
-import { SCENARIOS } from "@/fixtures";
+import { SCENARIOS, KEYWORDS, uiLangStory } from "@/fixtures";
+import { updateSettings } from "@/hooks/useSettings";
+import { localizeKeywords } from "@/utils";
 import { ActionMenu } from "@/components/board";
 
 // Menus are built from fixture `legal` lists, the way the table will filter them per card.
@@ -55,4 +57,23 @@ export const Attack: Story = {
 
 export const Discard: Story = {
 	args: { title: "Hiệp Sĩ Rồng Lửa Bất Khuất Của Vùng Núi Phương Bắc", actions: discard },
+};
+
+/** The menu in English: the options and the hint, then a live switch to Vietnamese. */
+export const English: Story = {
+	args: {
+		title: "Wolf Pup",
+		keywords: localizeKeywords(KEYWORDS, "en"),
+		actions: [...attackForUnit0.slice(0, 1), { ...attackForUnit0[0], id: "attack:0:direct", target_idx: -1, direct: true }],
+	},
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("listbox", { name: "Actions: Wolf Pup" })).toBeInTheDocument();
+		await expect(canvas.getAllByRole("option").map((option) => option.textContent?.replace("▸", ""))).toEqual(["Attack", "Direct attack"]);
+		await expect(canvasElement).toHaveTextContent("Enter select · Esc cancel");
+		updateSettings({ uiLang: "vi" });
+		await expect(await canvas.findByText("Đánh trực tiếp")).toBeInTheDocument();
+		await expect(canvasElement).toHaveTextContent("Enter chọn · Esc huỷ");
+	},
 };

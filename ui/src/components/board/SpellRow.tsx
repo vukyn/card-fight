@@ -1,4 +1,5 @@
 import { Flex } from "@chakra-ui/react";
+import { useTranslation } from "react-i18next";
 import type { SpellSlot, Unit } from "@/types";
 import { equippedUnit } from "@/utils";
 import { SpellZone } from "./SpellZone";
@@ -18,18 +19,14 @@ export interface SpellRowProps {
 	arrivingIdxs?: number[];
 }
 
-const ROW_LABEL: Record<SpellRowProps["owner"], string> = {
-	me: "Phép/Bẫy của bạn",
-	opponent: "Phép/Bẫy đối thủ",
-};
-
 /**
  * A side's Phép/Bẫy zones, gapped like the monster row so each zone lines up with a monster slot;
  * empty ones (`null`) are a faint outline in their own place.
  */
 export function SpellRow({ spells, slots, owner, units, otherUnits = [], cursorIdx, arrivingIdxs = [] }: SpellRowProps) {
+	const { t } = useTranslation();
 	return (
-		<Flex role="list" aria-label={ROW_LABEL[owner]} data-owner={owner} gap="3" justify="center" align="center">
+		<Flex role="list" aria-label={t(owner === "me" ? "duel.board.spellsMine" : "duel.board.spellsOpponent")} data-owner={owner} gap="3" justify="center" align="center">
 			{Array.from({ length: Math.max(slots, spells.length) }, (_, index) => {
 				const slot = spells[index] ?? undefined;
 				const equipped = slot ? equippedUnit(slot, { field: units }, { field: otherUnits })?.card.name : undefined;

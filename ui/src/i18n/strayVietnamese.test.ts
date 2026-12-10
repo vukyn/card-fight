@@ -16,17 +16,6 @@ const STRAY_ALLOWED: Record<string, string> = {
 
 /** Files not translated yet. Each later task removes its files; the last task deletes this list. */
 const PENDING: string[] = [
-	"components/board/ActionMenu.tsx",
-	"components/board/EnvZone.tsx",
-	"components/board/FieldRow.tsx",
-	"components/board/FieldZone.tsx",
-	"components/board/Hand.tsx",
-	"components/board/PhaseBar.tsx",
-	"components/board/PileZone.tsx",
-	"components/board/PlayerStrip.tsx",
-	"components/board/SpellRow.tsx",
-	"components/board/SpellZone.tsx",
-	"components/board/WaterLevel.tsx",
 	"components/duel/ChainStrip.tsx",
 	"components/duel/CoinToss.tsx",
 	"components/duel/DecisionDialog.tsx",
@@ -40,7 +29,6 @@ const PENDING: string[] = [
 	"components/panel/GameLog.tsx",
 	"components/panel/SidePanel.tsx",
 	"pages/DuelPage.tsx",
-	"utils/actionLabel.ts",
 	"utils/describeEvent.ts",
 ];
 

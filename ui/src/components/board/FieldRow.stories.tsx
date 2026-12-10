@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex, Stack, Text } from "@chakra-ui/react";
 import { expect, within } from "storybook/test";
 import type { Stance, Unit } from "@/types";
-import { card, CATALOG } from "@/fixtures";
+import { card, CATALOG, uiLangStory } from "@/fixtures";
+import { updateSettings } from "@/hooks/useSettings";
 import { FieldRow, PileZone } from "@/components/board";
 import { cardArt } from "@/utils";
 
@@ -526,5 +527,19 @@ export const ShieldSpent: Story = {
 	play: async ({ canvasElement }) => {
 		await expect(canvasElement.querySelector("[data-shield]")).toBeNull();
 		await expect(within(canvasElement).queryByText(/còn Bất tử/)).toBeNull();
+	},
+};
+
+/** The table in English: the row and its empty slot are named in English, then a live switch to Vietnamese. */
+export const English: Story = {
+	args: { units: [null, unit("knight", "attack")] },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const row = canvas.getByRole("list", { name: "Your field" });
+		await expect(within(row).getAllByRole("listitem")[0]).toHaveTextContent("Slot 1, empty");
+		updateSettings({ uiLang: "vi" });
+		await expect(await canvas.findByRole("list", { name: "Field của bạn" })).toBeInTheDocument();
+		await expect(canvas.getAllByRole("listitem")[0]).toHaveTextContent("Ô 1, trống");
 	},
 };

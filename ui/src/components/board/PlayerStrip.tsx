@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { Box, Button, Flex, HStack, Kbd, Text } from "@chakra-ui/react";
+import { useTranslation } from "react-i18next";
 
 export interface PhaseButton {
 	/** Shortcut letter, e.g. "T"; also the button's identity. */
@@ -31,15 +32,16 @@ export interface PlayerStripProps {
 	logKey?: boolean;
 }
 
-const KEY_HINTS: { keys: string; text: string }[] = [
-	{ keys: "←↑→↓", text: "di chuyển" },
-	{ keys: "Enter", text: "chọn" },
-	{ keys: "Esc", text: "huỷ" },
-	{ keys: "L", text: "log" },
-];
+const KEY_HINTS = [
+	{ keys: "←↑→↓", text: "duel.board.keyMove" },
+	{ keys: "Enter", text: "duel.board.keySelect" },
+	{ keys: "Esc", text: "duel.board.keyCancel" },
+	{ keys: "L", text: "duel.board.keyLog" },
+] as const;
 
 /** A player's row: HP, whose turn it is, and either the opponent's hand count or your key hints and phase buttons. */
 export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], status, hpTarget = false, hpCursor = false, logKey = true, wards = [], noBattleDamage = false }: PlayerStripProps) {
+	const { t } = useTranslation();
 	const hints = logKey ? KEY_HINTS : KEY_HINTS.filter((hint) => hint.keys !== "L");
 	return (
 		<Flex
@@ -65,7 +67,7 @@ export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], s
 					data-hp
 					data-target={hpTarget || undefined}
 					role={hpTarget ? "group" : undefined}
-					aria-label={hpTarget ? `Đánh trực tiếp vào HP ${label}: ${hp}, mục tiêu hợp lệ` : undefined}
+					aria-label={hpTarget ? t("duel.board.hpTarget", { label, hp }) : undefined}
 					aria-current={hpCursor ? "true" : undefined}
 					align="baseline"
 					gap="1"
@@ -95,7 +97,7 @@ export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], s
 						bg="cursor.ring"
 						color="cursor.ink"
 					>
-						Đang tới lượt
+						{t("duel.board.currentTurn")}
 					</Text>
 				)}
 			</HStack>
@@ -119,7 +121,7 @@ export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], s
 						{hints.map((hint, index) => (
 							<Fragment key={hint.keys}>
 								{index > 0 && " · "}
-								<Kbd size="sm">{hint.keys}</Kbd> {hint.text}
+								<Kbd size="sm">{hint.keys}</Kbd> {t(hint.text)}
 							</Fragment>
 						))}
 					</Text>
@@ -158,6 +160,7 @@ export function PlayerStrip({ who, label, hp, handCount, isTurn, buttons = [], s
 
 /** The opponent's hand as a small face-down fan plus its count. */
 function HandCount({ count }: { count: number }) {
+	const { t } = useTranslation();
 	const shown = Math.min(count, 5);
 	return (
 		// Anchor for the opponent's draw flying into its hand.
@@ -178,22 +181,24 @@ function HandCount({ count }: { count: number }) {
 				))}
 			</Flex>
 			<Text fontSize="sm" color="panel.fg">
-				Tay: {count} lá
+				{t("duel.board.handCount", { count })}
 			</Text>
 		</HStack>
 	);
 }
 
 const WARD_PILL = {
-	destroy: { label: "Không bị phá", hint: "Lượt này quái không bị phá" },
-	damage: { label: "Không nhận sát thương", hint: "Lượt này không nhận sát thương" },
+	destroy: { label: "duel.board.wardDestroy", hint: "duel.board.wardDestroyHint" },
+	damage: { label: "duel.board.wardDamage", hint: "duel.board.wardDamageHint" },
 	// EFX-080: Royal Edict's drawback on the side it negated.
-	battle: { label: "Không nhận sát thương chiến đấu", hint: "Lượt này không nhận sát thương chiến đấu (hiệu ứng vẫn gây sát thương)" },
+	battle: { label: "duel.board.wardBattle", hint: "duel.board.wardBattleHint" },
 } as const;
 
 /** One turn ward as a pill; the hint is the tooltip and the accessible text. */
 function WardPill({ ward }: { ward: keyof typeof WARD_PILL }) {
-	const { label, hint } = WARD_PILL[ward];
+	const { t } = useTranslation();
+	const label = t(WARD_PILL[ward].label);
+	const hint = t(WARD_PILL[ward].hint);
 	return (
 		<Flex
 			data-ward={ward}
