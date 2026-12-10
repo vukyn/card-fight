@@ -1,4 +1,5 @@
 import { Box, chakra, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
+import { useTranslation } from "react-i18next";
 import type { Card } from "@/types";
 import { CardBack, CardFace } from "@/components/card";
 import { cardLabel, type CardArtResult } from "@/utils";
@@ -17,17 +18,13 @@ export interface PileZoneProps {
 	labelPlacement?: "top" | "bottom";
 }
 
-const PILE_NAME: Record<PileZoneProps["kind"], string> = {
-	deck: "Deck",
-	discard: "Mộ",
-};
-
 /** Deck or discard pile beside the field: a face-down stack, or the top discarded card. */
 export function PileZone({ kind, count, top, art, onOpen, labelPlacement = "bottom" }: PileZoneProps) {
-	const name = PILE_NAME[kind];
+	const { t } = useTranslation();
+	const name = t(kind === "deck" ? "duel.board.pileDeck" : "duel.board.pileDiscard");
 	const empty = count <= 0;
 	const showTop = kind === "discard" && !empty && top;
-	const spoken = `${name}: ${count} lá${showTop ? `, trên cùng ${cardLabel(top)}` : ""}`;
+	const spoken = showTop ? t("duel.board.pileCountTop", { name, count, card: cardLabel(top, undefined, 0, 0, t) }) : t("duel.board.pileCount", { name, count });
 
 	const open = kind === "discard" && onOpen !== undefined;
 
@@ -38,7 +35,7 @@ export function PileZone({ kind, count, top, art, onOpen, labelPlacement = "bott
 				// A text-free overlay over the pile: the pile's own visible text stays out of the button's name.
 				<chakra.button
 					type="button"
-					aria-label="Mở mộ"
+					aria-label={t("duel.board.openGraveyard")}
 					onClick={onOpen}
 					position="absolute"
 					{...(labelPlacement === "top" ? { bottom: "0" } : { top: "0" })}
@@ -63,7 +60,7 @@ export function PileZone({ kind, count, top, art, onOpen, labelPlacement = "bott
 			>
 				{empty ? (
 					<Text fontSize="xs" color="panel.muted">
-						trống
+						{t("duel.board.empty")}
 					</Text>
 				) : kind === "deck" ? (
 					// A second back peeks out below the top one, so the pile reads as a stack.

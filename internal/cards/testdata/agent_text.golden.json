@@ -2102,7 +2102,7 @@
     {
       "id": "sacrifice",
       "label": "Sacrifice",
-      "explain": "To summon this card, you must send X of your monsters on the field to the graveyard. If a condition is stated, only matching monsters can be sacrificed, for example Sacrifice (1 Goblin faction) or Sacrifice (1 \"X\").",
+      "explain": "To summon this card, you must send X of your monsters on the field to the graveyard. If a condition is stated, only matching monsters can be sacrificed, for example Sacrifice (1 Goblin) or Sacrifice (1 \"X\").",
       "conditions": []
     },
     {

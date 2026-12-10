@@ -1,8 +1,9 @@
 import { useEffect, useMemo } from "react";
 import { Box, Stack, Text } from "@chakra-ui/react";
-import type { GameEvent, Keyword, PlayerId } from "@/types";
+import { useTranslation } from "react-i18next";
+import type { CounterKindInfo, GameEvent, Keyword, PlayerId } from "@/types";
 import { useStickToBottom } from "@/hooks";
-import { describeEvent, skippedChainWindowSeqs, type Lang, type OptionLabels, type SegmentKind } from "@/utils";
+import { agentText, describeEvent, skippedChainWindowSeqs, type Lang, type OptionLabels, type SegmentKind } from "@/utils";
 
 export interface GameLogProps {
 	events: GameEvent[];
@@ -15,6 +16,8 @@ export interface GameLogProps {
 	lang?: Lang;
 	/** Keyword catalogue for effect lines. */
 	keywords?: Keyword[];
+	/** Counter kinds, for the counter lines' label. */
+	counters?: CounterKindInfo[];
 }
 
 const SEGMENT_COLOR: Partial<Record<SegmentKind, string>> = {
@@ -26,7 +29,9 @@ const SEGMENT_COLOR: Partial<Record<SegmentKind, string>> = {
 };
 
 /** Scrolling match log; phase changes are separators, a move's reason follows it in italics. */
-export function GameLog({ events, you, focused, labels, keywords, lang }: GameLogProps) {
+export function GameLog({ events, you, focused, labels, keywords, counters, lang }: GameLogProps) {
+	// The lines are built on every render, so a switch of the interface language rewrites them at once.
+	const { t } = useTranslation();
 	const ref = useStickToBottom<HTMLDivElement>(events.length);
 	// RUL-030: a skipped chain window changed nothing; its open, answer and `mắt 1` lines are left out.
 	const skipped = useMemo(() => skippedChainWindowSeqs(events), [events]);
@@ -40,13 +45,13 @@ export function GameLog({ events, you, focused, labels, keywords, lang }: GameLo
 	return (
 		<Box bg="panel.bg" color="panel.fg" rounded="md" p="3">
 			<Text as="h3" fontSize="sm" fontWeight="700" mb="2">
-				Log ván
+				{t("log.title")}
 			</Text>
 			<Stack
 				ref={ref}
 				role="log"
 				aria-live="polite"
-				aria-label="Log ván"
+				aria-label={t("log.title")}
 				tabIndex={0}
 				gap="1"
 				maxH="64"
@@ -58,7 +63,7 @@ export function GameLog({ events, you, focused, labels, keywords, lang }: GameLo
 			>
 				{events.map((event) => {
 					if (skipped.has(event.seq)) return null;
-					const line = describeEvent(event, you, labels, keywords, lang);
+					const line = describeEvent(event, you, { labels, keywords, counters, textLang: lang, t });
 					if (line.kind === "hidden") return null;
 					if (line.kind === "phase") {
 						return (
@@ -83,7 +88,7 @@ export function GameLog({ events, you, focused, labels, keywords, lang }: GameLo
 							{event.reason && (
 								<Text as="span" fontStyle="italic" color="panel.muted">
 									{" "}
-									- “{event.reason}”
+									- “{agentText(event.reason, t)}”
 								</Text>
 							)}
 						</Text>

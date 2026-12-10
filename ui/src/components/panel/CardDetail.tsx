@@ -32,12 +32,12 @@ export interface CardDetailProps {
  * and, for a spell or trap, its type in words; a hint when there is none.
  */
 export function CardDetail({ card, art, note, atkBonus, defBonus, counters, extraAttacks, keywords, factions, tags }: CardDetailProps) {
-	useTranslation();
+	const { t } = useTranslation();
 	if (!card) {
 		return (
 			<Flex data-card-detail align="center" justify="center" minH="40" px="4" textAlign="center">
 				<Text fontSize="sm" color="panel.muted">
-					Di chuyển con trỏ tới một lá để xem
+					{t("duel.table.detailEmpty")}
 				</Text>
 			</Flex>
 		);
@@ -46,7 +46,7 @@ export function CardDetail({ card, art, note, atkBonus, defBonus, counters, extr
 	const info = art?.info;
 	const collectorLine =
 		info?.token || card.token
-			? `Token · ${printingLabel(style)}`
+			? `${t("duel.table.token")} · ${printingLabel(style)}`
 			: info && `${collectorCode(info)} · ${rarityLabel(info.rarity)} · ${printingLabel(style)}`;
 	return (
 		<Stack data-card-detail gap="2" align="center">

@@ -4,6 +4,7 @@ import type { Action, Card, ClientMsg, Connection, GameEvent, PlayerView, Server
 import { CATALOG, CATALOG_VI, card, COUNTERS, KEYWORDS, legalFor, orderStep, SCENARIOS, setupMatch, SLIME_TOKEN, slimeDecision, slots, withSlot } from "@/fixtures";
 import { DEFAULT_SETTINGS, type createMatchSocket } from "@/utils";
 import { updateSettings } from "@/hooks";
+import { uiLangStory } from "@/fixtures/uiLang";
 import { DuelPage } from "@/pages";
 
 /**
@@ -2211,5 +2212,53 @@ export const SkipOnlyChainWindowAutoSkips: Story = {
 		transport.emit({ type: "state", view: skipOnlyWindowOpen, legal: legalFor(skipOnlyWindowOpen), decision_deadline: Date.now() + 45_000 });
 		await waitFor(() => expect(plays()).toEqual(["choose:skip"]), { timeout: 4000 });
 		await expect(chainDialog()).toBeNull();
+	},
+};
+
+const englishTable = () => document.querySelector<HTMLElement>('main[aria-label="Duel table"]');
+
+/** English: the lost-match notice. */
+export const EnglishGone: Story = {
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(transport.ready()).toBe(true));
+		for (let attempt = 0; attempt < 3; attempt++) {
+			transport.link("lost");
+			if (attempt < 2) transport.link("connecting");
+		}
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Match no longer on the server")).toBeInTheDocument();
+		await expect(canvas.getByText(/Could not connect to match m1/)).toBeInTheDocument();
+		await expect(canvas.getByRole("button", { name: "Back to the start screen" })).toBeInTheDocument();
+	},
+};
+
+/** English: the reconnecting banner and both confirms; a switch to vi rewrites the banner and the panel buttons. */
+export const English: Story = {
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		await waitFor(() => expect(transport.ready()).toBe(true));
+		transport.link("open");
+		transport.emit(snapshot({ ...main1.view, can_concede: true }));
+		await waitFor(() => expect(englishTable()).not.toBeNull());
+		const canvas = within(canvasElement);
+		transport.link("lost");
+		transport.link("connecting");
+		await expect(await canvas.findByText("Connection lost, reconnecting…")).toBeInTheDocument();
+		transport.link("open");
+		await waitFor(() => expect(canvas.queryByText("Connection lost, reconnecting…")).toBeNull());
+		await userEvent.click(canvas.getByRole("button", { name: "New Match" }));
+		const newMatch = await screen.findByRole("alertdialog", { name: "This match is not finished" });
+		await expect(within(newMatch).getByRole("button", { name: "Abandon match" })).toBeInTheDocument();
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+		await userEvent.click(canvas.getByRole("button", { name: "Concede" }));
+		const concede = await screen.findByRole("alertdialog", { name: "Concede?" });
+		await expect(within(concede).getByText("Claude will win this match. This cannot be undone.")).toBeInTheDocument();
+		await expect(within(concede).getByRole("button", { name: "Concede" })).toBeInTheDocument();
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+		updateSettings({ uiLang: "vi" });
+		await waitFor(() => expect(canvas.getByRole("button", { name: "Ván mới" })).toBeInTheDocument());
 	},
 };

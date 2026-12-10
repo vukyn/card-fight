@@ -1,8 +1,10 @@
 import { Box, Flex, Text, VisuallyHidden } from "@chakra-ui/react";
-import type { Unit } from "@/types";
+import { useTranslation } from "react-i18next";
+import { useSettings } from "@/hooks";
+import type { Faction, Keyword, Unit } from "@/types";
 import { CARD_BOX, CardFace } from "@/components/card";
 import { EFFECT_MS } from "@/consts";
-import { attackLockNote, cardLabel, effectiveUndying, NEGATED_NOTE, unitBonus, unitDefBonus, type CardArtResult } from "@/utils";
+import { attackLockNote, cardLabel, keywordLabel, effectiveUndying, negatedNote, unitBonus, unitDefBonus, type CardArtResult } from "@/utils";
 import { CounterPills } from "./CounterPills";
 import { EquipMark } from "./EquipMark";
 import { ZONE_SIZE } from "./zone";
@@ -34,6 +36,10 @@ export interface FieldZoneProps {
 	equipTarget?: boolean;
 	/** Name of the other side's continuous spell that locks this side's attacks (RUL-015, EFX-046); the unit shows "Bị trói". */
 	sideLock?: string;
+	/** The served keyword catalogue (the shield note names Undying), localized by the page. */
+	keywords?: Keyword[];
+	/** The served faction catalogue (an equip lock names a faction), localized by the page. */
+	factions?: Faction[];
 	/** Which row the zone sits in; a foreign unit (RUL-021) names its owner as the other side. */
 	fieldOwner?: "me" | "opponent";
 }
@@ -163,38 +169,40 @@ function WardShield({ flash }: { flash: boolean }) {
  * One monster slot. The slot is square and as wide as a card is tall, so a
  * defense card lying sideways fits inside it and never reaches its neighbour.
  */
-export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, protecting = false, warding = false, pickable = false, sacrifice, equips = [], equipTarget = false, sideLock, fieldOwner }: FieldZoneProps) {
-	const parts = [`Ô ${index + 1}`, unit ? cardLabel(unit.card, unit.stance, unitBonus(unit), unitDefBonus(unit)) : "trống"];
+export function FieldZone({ index, unit, art, cursor = false, target = false, used = false, dimmed = false, arriving = false, protecting = false, warding = false, pickable = false, sacrifice, equips = [], equipTarget = false, keywords, factions, sideLock, fieldOwner }: FieldZoneProps) {
+	const { t } = useTranslation();
+	const textLang = useSettings().settings.cardTextLang;
+	const parts = [t("duel.board.slot", { slot: index + 1 }), unit ? cardLabel(unit.card, unit.stance, unitBonus(unit), unitDefBonus(unit), t) : t("duel.board.empty")];
 	if (unit?.counters?.length) parts.push(unit.counters.map((counter) => `${counter.label} ${counter.count}`).join(", "));
-	if (unit?.extra_attacks) parts.push(`+${unit.extra_attacks} lượt đánh`);
+	if (unit?.extra_attacks) parts.push(t("pills.extraAttacks", { count: unit.extra_attacks }));
 	// Worded so it holds in both turns the lock covers: the caster's (ends after the owner's next turn) and the owner's (ends with it).
-	if (unit?.attack_lock_while) parts.push(attackLockNote(unit) ?? "");
-	else if (unit?.attack_locked) parts.push("Bị trói: Không tấn công được cho đến khi lượt của chủ nó kết thúc");
+	if (unit?.attack_lock_while) parts.push(attackLockNote(unit, t, factions) ?? "");
+	else if (unit?.attack_locked) parts.push(t("duel.board.locked"));
 	if (unit && sideLock) parts.push(sideLock);
 	const locked = unit !== undefined && (unit.attack_locked === true || sideLock !== undefined);
 	const immune = unit?.effect_immune === true;
 	const asleep = unit?.attack_asleep === true;
 	const negated = unit?.negated === true;
-	const foreignLabel = unit?.foreign ? (fieldOwner === "opponent" ? "Của bạn" : "Của đối thủ") : undefined;
-	if (foreignLabel) parts.push(`${foreignLabel}: lá bài thuộc về ${fieldOwner === "opponent" ? "bạn" : "đối thủ"}, ${fieldOwner === "opponent" ? "đối thủ" : "bạn"} điều khiển`);
+	const foreignLabel = unit?.foreign ? t(fieldOwner === "opponent" ? "duel.board.foreignMine" : "duel.board.foreignOpponent") : undefined;
+	if (foreignLabel) parts.push(t(fieldOwner === "opponent" ? "duel.board.foreignOnOpponent" : "duel.board.foreignOnMine"));
 	const material = unit?.material;
-	if (material) parts.push(`Khắc nhập: nguyên liệu ${material.name}`);
-	if (asleep) parts.push("Đang ngủ: chưa tấn công được khi chưa có lá cần thiết trên sân");
-	if (immune) parts.push("Miễn phá: không bị phá huỷ bởi hiệu ứng");
-	if (negated) parts.push(NEGATED_NOTE);
+	if (material) parts.push(t("duel.board.material", { name: material.name }));
+	if (asleep) parts.push(t("duel.board.asleep"));
+	if (immune) parts.push(t("duel.board.immune"));
+	if (negated) parts.push(negatedNote(t));
 	const attached = unit ? equips : [];
-	if (attached.length > 0) parts.push(`Trang bị: ${attached.map((equip) => (equip.opp ? `${equip.name} (của bên kia)` : equip.name)).join(", ")}`);
+	if (attached.length > 0) parts.push(t("duel.board.equips", { names: attached.map((equip) => (equip.opp ? t("duel.board.equipOther", { name: equip.name }) : equip.name)).join(", ") }));
 	// Bất tử with a save left this turn: it cannot be destroyed in battle yet. Read from the view only.
 	const shielded = unit !== undefined && effectiveUndying(unit) > (unit.undying_used ?? 0);
-	if (shielded) parts.push("còn Bất tử");
-	if (unit && used) parts.push("đã dùng");
-	if (target) parts.push("mục tiêu hợp lệ");
+	if (shielded) parts.push(t("duel.board.shielded", { undying: keywordLabel("undying", keywords, textLang) }));
+	if (unit && used) parts.push(t("duel.board.used"));
+	if (target) parts.push(t("duel.board.target"));
 	const open = pickable && !unit;
-	if (open) parts.push("chọn được để summon");
-	if (sacrifice === "chosen") parts.push("đã chọn để hiến tế");
-	else if (sacrifice === "offered") parts.push("chọn được để hiến tế");
+	if (open) parts.push(t("duel.board.slotPick"));
+	if (sacrifice === "chosen") parts.push(t("duel.board.sacrificeChosen", { sacrifice: keywordLabel("sacrifice", keywords, textLang).toLowerCase() }));
+	else if (sacrifice === "offered") parts.push(t("duel.board.sacrificeOffered", { sacrifice: keywordLabel("sacrifice", keywords, textLang).toLowerCase() }));
 	const lit = equipTarget && unit !== undefined;
-	if (lit) parts.push("chọn được để trang bị");
+	if (lit) parts.push(t("duel.board.equipTarget"));
 	const inactive = unit !== undefined && dimmed && !cursor && !target && !used && !lit;
 
 	return (
@@ -292,7 +300,7 @@ export function FieldZone({ index, unit, art, cursor = false, target = false, us
 				</Box>
 			) : (
 				<Text aria-hidden fontSize="xs" color={open ? "cursor.ring" : "panel.muted"} fontWeight={open ? "700" : undefined} letterSpacing="wide">
-					{open ? `Ô ${index + 1}` : "trống"}
+					{open ? t("duel.board.slot", { slot: index + 1 }) : t("duel.board.empty")}
 				</Text>
 			)}
 		</Flex>

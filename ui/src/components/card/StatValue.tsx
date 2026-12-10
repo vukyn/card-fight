@@ -1,4 +1,5 @@
 import { Box, VisuallyHidden } from "@chakra-ui/react";
+import { useTranslation } from "react-i18next";
 import type { CardSize } from "./faceProps";
 
 /**
@@ -9,10 +10,11 @@ import type { CardSize } from "./faceProps";
  * equip, EFX-068) shows as a red "−N" pill, "ATK 2 (4−2)" and "trừ 2 ATK"; the server floors the total at 0.
  */
 export function StatValue({ label, value, size, bonus = 0 }: { label: "ATK" | "DEF"; value: number; size: CardSize; bonus?: number }) {
+	const { t } = useTranslation();
 	const total = value + bonus;
 	const malus = bonus < 0;
 	const sign = malus ? `−${-bonus}` : `+${bonus}`;
-	const spoken = bonus !== 0 && <VisuallyHidden>{malus ? `, trừ ${-bonus} ${label}` : `, cộng ${bonus} ${label}`}</VisuallyHidden>;
+	const spoken = bonus !== 0 && <VisuallyHidden>{`, ${malus ? t("spoken.minus", { amount: -bonus, stat: label }) : t("spoken.plus", { amount: bonus, stat: label })}`}</VisuallyHidden>;
 	if (size === "detail") {
 		return (
 			<span data-atk-value={label === "ATK" ? "" : undefined} data-def-value={label === "DEF" ? "" : undefined}>

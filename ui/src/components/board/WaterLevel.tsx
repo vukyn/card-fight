@@ -1,4 +1,5 @@
 import { Box, Flex, Text } from "@chakra-ui/react";
+import { useTranslation } from "react-i18next";
 
 /** The top of the Mực nước scale (RUL-020); the engine clamps the shared level to 0..5. */
 export const WATER_MAX = 5;
@@ -13,12 +14,13 @@ export interface WaterLevelProps {
  * Pure display; the engine owns the rule (a rising level sends low-DEF monsters back to hand).
  */
 export function WaterLevel({ level = 0 }: WaterLevelProps) {
+	const { t } = useTranslation();
 	const shown = Math.min(Math.max(Math.trunc(level), 0), WATER_MAX);
 	return (
 		<Flex
 			data-water-level={shown}
 			role="img"
-			aria-label={`Mực nước ${shown}/${WATER_MAX}`}
+			aria-label={t("duel.board.waterLevel", { level: shown, max: WATER_MAX })}
 			align="center"
 			gap="2"
 			px="2.5"
@@ -32,7 +34,7 @@ export function WaterLevel({ level = 0 }: WaterLevelProps) {
 			flexShrink={0}
 		>
 			<Text as="span" aria-hidden>
-				{`Mực nước ${shown}/${WATER_MAX}`}
+				{t("duel.board.waterLevel", { level: shown, max: WATER_MAX })}
 			</Text>
 			<Flex aria-hidden gap="1" align="center">
 				{Array.from({ length: WATER_MAX }, (_, index) => (

@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Card, GameEvent } from "@/types";
+import { i18n } from "@/i18n";
 import { describeEvent, mergeOptionLabels, swapSides } from "@/utils/describeEvent";
 import { KEYWORDS } from "@/fixtures/keywords";
+
+const DIACRITIC = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
 
 const slime: Card = { id: "slime", name: "Slime", atk: 1, def: 2 };
 const wolf: Card = { id: "wolf_pup", name: "Wolf Pup", atk: 2, def: 2 };
@@ -186,22 +189,22 @@ describe("describeEvent", () => {
 				{ trigger: "graveyard", text: "x." },
 			],
 		};
-		expect(describeEvent(ev({ type: "effect", detail: "graveyard", card: twin }), 0, {}, KEYWORDS).text).toBe("Hiệu ứng Twin: Xuống mộ: x.");
-		expect(describeEvent(ev({ type: "effect", detail: "destroyed", card: twin }), 0, {}, KEYWORDS).text).toBe("Hiệu ứng Twin: Bị phá: rút 1 lá.");
+		expect(describeEvent(ev({ type: "effect", detail: "graveyard", card: twin }), 0, { keywords: KEYWORDS }).text).toBe("Hiệu ứng Twin: Xuống mộ: x.");
+		expect(describeEvent(ev({ type: "effect", detail: "destroyed", card: twin }), 0, { keywords: KEYWORDS }).text).toBe("Hiệu ứng Twin: Bị phá: rút 1 lá.");
 	});
 
 	it("effect line leads with the trigger keyword when the catalogue has it", () => {
 		const scout: Card = { id: "goblin_scout", name: "Goblin Scout", atk: 2, def: 1, effects: [{ trigger: "graveyard", text: "rút 1 lá." }] };
 		const event = ev({ type: "effect", detail: "graveyard", card: scout });
-		expect(describeEvent(event, 0, {}, KEYWORDS).text).toBe("Hiệu ứng Goblin Scout: Xuống mộ: rút 1 lá.");
+		expect(describeEvent(event, 0, { keywords: KEYWORDS }).text).toBe("Hiệu ứng Goblin Scout: Xuống mộ: rút 1 lá.");
 		// Without the catalogue, or for an unknown trigger, only the body shows.
 		expect(describeEvent(event, 0).text).toBe("Hiệu ứng Goblin Scout: rút 1 lá.");
-		expect(describeEvent({ ...event, card: { ...scout, effects: [{ trigger: "nope", text: "rút 1 lá." }] } }, 0, {}, KEYWORDS).text).toBe("Hiệu ứng Goblin Scout: rút 1 lá.");
+		expect(describeEvent({ ...event, card: { ...scout, effects: [{ trigger: "nope", text: "rút 1 lá." }] } }, 0, { keywords: KEYWORDS }).text).toBe("Hiệu ứng Goblin Scout: rút 1 lá.");
 	});
 
 	it("effect line of the heal trigger reads 'Khi hồi máu'", () => {
 		const sovereign: Card = { id: "sylvan_sovereign", name: "Sylvan Sovereign", atk: 7, def: 7, effects: [{ trigger: "heal", text: "đối thủ mất số HP bằng số HP bạn vừa hồi." }] };
-		expect(describeEvent(ev({ type: "effect", detail: "heal", card: sovereign }), 0, {}, KEYWORDS).text).toBe(
+		expect(describeEvent(ev({ type: "effect", detail: "heal", card: sovereign }), 0, { keywords: KEYWORDS }).text).toBe(
 			"Hiệu ứng Sylvan Sovereign: Khi hồi máu: đối thủ mất số HP bằng số HP bạn vừa hồi.",
 		);
 	});
@@ -258,8 +261,8 @@ describe("describeEvent", () => {
 	it("a decision answer reads the option label", () => {
 		const labels = mergeOptionLabels({}, { decider: 0, card: slime, options: [{ id: "defense:1", label: "Phòng thủ, ô 2" }, { id: "skip", label: "Bỏ qua" }] });
 		const answer = ev({ type: "decision", player: 0, card: slime, detail: "defense:1" });
-		expect(describeEvent(answer, 0, labels).text).toBe("Bạn chọn: Phòng thủ, ô 2");
-		expect(describeEvent({ ...answer, player: 1, detail: "skip" }, 0, labels).text).toBe("Claude chọn: Bỏ qua");
+		expect(describeEvent(answer, 0, { labels }).text).toBe("Bạn chọn: Phòng thủ, ô 2");
+		expect(describeEvent({ ...answer, player: 1, detail: "skip" }, 0, { labels }).text).toBe("Claude chọn: Bỏ qua");
 	});
 
 	it("a decision answer prefers the label the server sends", () => {
@@ -272,7 +275,7 @@ describe("describeEvent", () => {
 		expect(describeEvent(ev({ type: "decision", card: slime, detail: "attack:0" }), 0).text).toBe("Bạn chọn: attack:0");
 		// Labels are kept per source card: another card's option of the same id is not reused.
 		const labels = mergeOptionLabels({}, { decider: 0, card: wolf, options: [{ id: "attack:0", label: "Khác" }] });
-		expect(describeEvent(ev({ type: "decision", card: slime, detail: "attack:0" }), 0, labels).text).toBe("Bạn chọn: attack:0");
+		expect(describeEvent(ev({ type: "decision", card: slime, detail: "attack:0" }), 0, { labels }).text).toBe("Bạn chọn: attack:0");
 	});
 
 	it("one card with two decisions keeps each decision's own label for the same option id", () => {
@@ -280,8 +283,8 @@ describe("describeEvent", () => {
 		labels = mergeOptionLabels(labels, { decider: 0, card: slime, trigger: "graveyard", options: [{ id: "yes", label: "B" }] });
 		const first = ev({ type: "decision", card: slime, detail: "yes", trigger: "destroyed" });
 		const second = ev({ type: "decision", card: slime, detail: "yes", trigger: "graveyard" });
-		expect(describeEvent(first, 0, labels).text).toBe("Bạn chọn: A");
-		expect(describeEvent(second, 0, labels).text).toBe("Bạn chọn: B");
+		expect(describeEvent(first, 0, { labels }).text).toBe("Bạn chọn: A");
+		expect(describeEvent(second, 0, { labels }).text).toBe("Bạn chọn: B");
 	});
 
 	it("a destroyed token vanishes", () => {
@@ -312,9 +315,9 @@ describe("describeEvent", () => {
 		});
 		it("an answer line reads label_en, flipped for the other seat", () => {
 			const answer = ev({ type: "decision", card: gust, detail: "p0:env", label: "Ancient Forest (của bạn)", label_en: "Ancient Forest (yours)" });
-			expect(describeEvent(answer, 0, {}, undefined, "en").text).toBe("Bạn chọn: Ancient Forest (yours)");
-			expect(describeEvent({ ...answer, player: 1 }, 0, {}, undefined, "en").text).toBe("Claude chọn: Ancient Forest (opponent)");
-			expect(describeEvent(answer, 0, {}, undefined, "vi").text).toBe("Bạn chọn: Ancient Forest (của bạn)");
+			expect(describeEvent(answer, 0, { textLang: "en" }).text).toBe("Bạn chọn: Ancient Forest (yours)");
+			expect(describeEvent({ ...answer, player: 1 }, 0, { textLang: "en" }).text).toBe("Claude chọn: Ancient Forest (opponent)");
+			expect(describeEvent(answer, 0, { textLang: "vi" }).text).toBe("Bạn chọn: Ancient Forest (của bạn)");
 		});
 	});
 
@@ -332,7 +335,7 @@ describe("describeEvent", () => {
 	it("Bottomless Well's trigger reads with its keyword, then each milled card (EFX-086)", () => {
 		const well: Card = { id: "bottomless_well", name: "Bottomless Well", atk: 0, def: 0, type: "trap", effects: [{ trigger: "opp_draw_effect", text: "đối thủ đưa 3 lá trên cùng deck xuống mộ." }] };
 		expect(describeEvent(ev({ type: "trap", player: 1, card: well }), 0).text).toBe("Claude kích hoạt bẫy Bottomless Well");
-		expect(describeEvent(ev({ type: "effect", player: 1, detail: "opp_draw_effect", card: well }), 0, {}, KEYWORDS).text).toBe(
+		expect(describeEvent(ev({ type: "effect", player: 1, detail: "opp_draw_effect", card: well }), 0, { keywords: KEYWORDS }).text).toBe(
 			"Hiệu ứng Bottomless Well: Khi đối thủ kích hoạt hiệu ứng rút bài hoặc tìm bài: đối thủ đưa 3 lá trên cùng deck xuống mộ.",
 		);
 		expect(describeEvent(ev({ type: "mill", player: 0, card: slime }), 0).text).toBe("Bạn đưa Slime từ deck xuống mộ");
@@ -340,7 +343,7 @@ describe("describeEvent", () => {
 
 	it("a self-destruct names its condition from the keyword, or the raw id without keywords", () => {
 		const event = ev({ type: "self_destruct", card: slime, detail: "own_turn_end" });
-		expect(describeEvent(event, 0, {}, KEYWORDS).text).toBe("Slime tự huỷ (cuối lượt của mình)");
+		expect(describeEvent(event, 0, { keywords: KEYWORDS }).text).toBe("Slime tự huỷ (cuối lượt của mình)");
 		expect(describeEvent(event, 0).text).toBe("Slime tự huỷ (own_turn_end)");
 	});
 
@@ -354,15 +357,217 @@ describe("describeEvent", () => {
 		});
 		it("reads as is for the decider", () => {
 			const answer = ev({ type: "decision", player: 0, card: gust, trigger: "cast", detail: "p0:env", label: "Ancient Forest (của bạn)" });
-			expect(describeEvent(answer, 0, labels).text).toBe("Bạn chọn: Ancient Forest (của bạn)");
+			expect(describeEvent(answer, 0, { labels }).text).toBe("Bạn chọn: Ancient Forest (của bạn)");
 		});
 		it("is flipped when the other seat decided", () => {
 			const answer = ev({ type: "decision", player: 1, card: gust, trigger: "cast", detail: "p1:env", label: "Ancient Forest (của bạn)" });
-			expect(describeEvent(answer, 0, labels).text).toBe("Claude chọn: Ancient Forest (đối thủ)");
+			expect(describeEvent(answer, 0, { labels }).text).toBe("Claude chọn: Ancient Forest (đối thủ)");
 		});
 		it("flips a label found through the option map too", () => {
 			const answer = ev({ type: "decision", player: 1, card: gust, trigger: "cast", detail: "p0:env" });
-			expect(describeEvent(answer, 0, labels).text).toBe("Claude chọn: Ancient Forest (đối thủ)");
+			expect(describeEvent(answer, 0, { labels }).text).toBe("Claude chọn: Ancient Forest (đối thủ)");
+		});
+	});
+
+	describe("English", () => {
+		const t = i18n.getFixedT("en");
+		const en = { t, textLang: "en" as const };
+		const hole: Card = { id: "trap_hole", name: "Trap Hole", atk: 0, def: 0, type: "trap" };
+		const fireball: Card = { id: "fireball", name: "Fireball", atk: 0, def: 0, type: "spell", spell: "instant" };
+		const token: Card = { ...slime, name: "Baby Slime", token: true };
+
+		// One event per `case` of describeEvent, the `detail` variants included.
+		const EVENTS: GameEvent[] = [
+			ev({ type: "game_start" }),
+			ev({ type: "first_player" }),
+			ev({ type: "shuffle", player: 1 }),
+			ev({ type: "coin_toss" }),
+			ev({ type: "redraw" }),
+			ev({ type: "opening_choice", player: 1 }),
+			ev({ type: "order", detail: "first" }),
+			ev({ type: "order", detail: "second" }),
+			ev({ type: "draw", card: slime }),
+			ev({ type: "draw", player: 1 }),
+			ev({ type: "mill", card: slime }),
+			ev({ type: "grave_to_deck", card: slime }),
+			ev({ type: "grave_to_hand", card: slime }),
+			ev({ type: "search", card: slime }),
+			ev({ type: "steal", card: slime }),
+			ev({ type: "steal", player: 1, card: slime, target: wolf }),
+			ev({ type: "hatch", card: slime }),
+			ev({ type: "hatch", player: 1, card: slime }),
+			ev({ type: "retire", card: slime, zone: "0" }),
+			ev({ type: "retire", player: 1, card: slime, zone: "0" }),
+			ev({ type: "expose", card: slime }),
+			ev({ type: "expose", player: 1, card: slime }),
+			ev({ type: "create", card: slime }),
+			ev({ type: "reveal", card: slime }),
+			ev({ type: "turn_start", turn: 3 }),
+			ev({ type: "summon", card: slime }),
+			ev({ type: "summon", card: slime, slot: 1, detail: "attack" }),
+			ev({ type: "summon", card: slime, from: "grave" }),
+			ev({ type: "summon", card: slime, from: "grave", slot: 0 }),
+			ev({ type: "summon", player: 1, card: slime, foreign: true }),
+			ev({ type: "summon", player: 1, card: slime, foreign: true, slot: 1 }),
+			ev({ type: "summon", card: slime, foreign: true }),
+			ev({ type: "summon", card: slime, foreign: true, slot: 2 }),
+			ev({ type: "change_stance", card: slime, detail: "defense" }),
+			ev({ type: "change_stance", card: slime, detail: "effect" }),
+			ev({ type: "attack", card: slime }),
+			ev({ type: "attack", card: slime, target: wolf }),
+			ev({ type: "attack", card: slime, target: wolf, attacker_mod: -3 }),
+			ev({ type: "attack", card: slime, attacker_mod: -3 }),
+			ev({ type: "declare", card: slime, target: wolf }),
+			ev({ type: "declare", card: slime }),
+			ev({ type: "set", card: oath }),
+			ev({ type: "set", player: 1, card: { type: "trap" } as Card }),
+			ev({ type: "trap", card: hole }),
+			ev({ type: "attack_cancel", card: slime }),
+			ev({ type: "attack_cancel", card: slime, detail: "defense" }),
+			ev({ type: "hand_trap", card: moth }),
+			ev({ type: "deck_lock" }),
+			ev({ type: "negate_monsters", card: hole }),
+			ev({ type: "negate_monsters", player: 1, card: hole }),
+			ev({ type: "battle_skip", card: slime }),
+			ev({ type: "damage", amount: 1 }),
+			ev({ type: "damage", amount: 3, detail: "direct" }),
+			ev({ type: "damage", player: 1, amount: 3, card: fireball }),
+			ev({ type: "heal", amount: 4, card: slime }),
+			ev({ type: "destroy", card: slime }),
+			ev({ type: "destroy", card: token }),
+			ev({ type: "destroy", card: sword, zone: "0" }),
+			ev({ type: "destroy", player: 1, card: sword, zone: "0", detail: "negated" }),
+			ev({ type: "destroy", card: forest, zone: "env", detail: "negated" }),
+			ev({ type: "destroy", card: sword, zone: "0", detail: "no_target" }),
+			ev({ type: "destroy", player: 1, card: sword, zone: "0", detail: "no_target" }),
+			ev({ type: "destroy", card: labyrinth, zone: "0", detail: "expired" }),
+			ev({ type: "destroy", card: labyrinth, zone: "0", detail: "upkeep" }),
+			ev({ type: "destroy", card: barren, zone: "env", detail: "even" }),
+			ev({ type: "destroy", card: slime, detail: "material" }),
+			ev({ type: "destroy", card: token, detail: "material" }),
+			ev({ type: "buff", card: slime, amount: 1, detail: "atk" }),
+			ev({ type: "buff", card: slime, amount: 2, detail: "def", turn: 4, until_turn: 5 }),
+			ev({ type: "buff", card: slime, amount: 2, detail: "atk", turn: 4, until_turn: 4 }),
+			ev({ type: "counter", card: slime, detail: "growth", amount: 1 }),
+			ev({ type: "counter", card: slime, zone: "1", detail: "bolt", amount: 3 }),
+			ev({ type: "cost", amount: 3, detail: "hp" }),
+			ev({ type: "cost", card: labyrinth, amount: 3, detail: "upkeep" }),
+			ev({ type: "sacrifice", card: slime }),
+			ev({ type: "sacrifice", card: slime, foreign: true }),
+			ev({ type: "sacrifice", player: 1, card: slime, foreign: true }),
+			ev({ type: "protect", card: slime }),
+			ev({ type: "ward", card: slime, detail: "turn" }),
+			ev({ type: "ward", amount: 1, detail: "damage" }),
+			ev({ type: "ward", amount: 3, detail: "battle", card: hole }),
+			ev({ type: "ward", card: slime }),
+			ev({ type: "merge", card: slime, target: wolf }),
+			ev({ type: "lock", card: slime }),
+			ev({ type: "return", card: slime }),
+			ev({ type: "return", card: slime, detail: "deck" }),
+			ev({ type: "return", card: slime, detail: "token" }),
+			ev({ type: "water", amount: 2, detail: "recede" }),
+			ev({ type: "water", card: slime, amount: 2, detail: "lower" }),
+			ev({ type: "water", card: slime, amount: 2, detail: "raise" }),
+			ev({ type: "self_destruct", card: slime, detail: "own_turn_end" }),
+			ev({ type: "decision", card: { type: "trap" } as Card, detail: "open", trigger: "attacked" }),
+			ev({ type: "decision", card: slime, detail: "open", trigger: "opp_effect" }),
+			ev({ type: "decision", card: { type: "trap" } as Card, detail: "open", trigger: "opp_third_summon" }),
+			ev({ type: "decision", card: slime, detail: "open" }),
+			ev({ type: "decision", card: slime, detail: "skip", label: "Bỏ qua", label_en: "Skip" }),
+			ev({ type: "activate", card: slime }),
+			ev({ type: "activate", card: slime, detail: "grave:0" }),
+			ev({ type: "cast", card: sword, target: wolf, detail: "equip" }),
+			ev({ type: "cast", card: sword, target: wolf, detail: "equip", foreign: true }),
+			ev({ type: "cast", card: forest, detail: "environment" }),
+			ev({ type: "cast", card: rummage, detail: "instant" }),
+			ev({ type: "effect", card: { ...rummage, effects: [{ trigger: "cast", text: "Discard 1 card, then draw 2." }] }, detail: "cast" }),
+			ev({ type: "effect", card: { ...slime, effects: [{ trigger: "attack", text: "Target -2/-2." }] }, detail: "attack", mod: "-2/-2" }),
+			ev({ type: "chain", card: oath, link: 2 }),
+			ev({ type: "negate", card: oath, link: 1 }),
+			ev({ type: "to_battle" }),
+			ev({ type: "discard", card: slime }),
+			ev({ type: "discard", player: 1 }),
+			ev({ type: "phase_start", detail: "main1" }),
+			ev({ type: "end_battle" }),
+			ev({ type: "end_turn" }),
+			ev({ type: "concede" }),
+			ev({ type: "game_over" }),
+			ev({ type: "game_over", detail: "hp_zero" }),
+			ev({ type: "game_over", detail: "deck_out" }),
+			ev({ type: "game_over", detail: "concede" }),
+		];
+
+		it("every event type reads English", () => {
+			for (const event of EVENTS) {
+				for (const you of [0, 1] as const) {
+					const got = describeEvent(event, you, en);
+					const label = `${event.type}/${event.detail ?? ""} as ${you}`;
+					expect(got.text, label).not.toMatch(DIACRITIC);
+					expect(got.text, label).not.toContain("{{");
+					expect(got.text, label).not.toContain("\u0001");
+					expect(got.text, label).not.toMatch(/_(one|other)\b/);
+					expect(got.segments.map((segment) => segment.text).join(""), label).toBe(got.text);
+				}
+			}
+		});
+
+		it("reads the exact lines", () => {
+			expect(describeEvent(ev({ type: "draw", card: slime }), 0, en).text).toBe("You drew Slime");
+			expect(describeEvent(ev({ type: "draw", player: 1 }), 0, en).text).toBe("Claude drew 1 card");
+			const foreign = describeEvent(ev({ type: "summon", card: slime, foreign: true, slot: 1 }), 0, en);
+			expect(foreign.text).toBe("Claude summoned Slime to your field in slot 2");
+			expect(foreign.segments).toContainEqual({ kind: "opponent", text: "Claude" });
+			const dealt = describeEvent(ev({ type: "damage", player: 1, amount: 3, card: fireball }), 0, en);
+			expect(dealt.text).toBe("You dealt 3 damage (Fireball)");
+			expect(dealt.segments).toContainEqual({ kind: "damage", text: "3 damage" });
+			expect(describeEvent(ev({ type: "damage", amount: 1 }), 0, en).text).toBe("You took 1 damage");
+			expect(describeEvent(ev({ type: "destroy", card: hole, zone: "0" }), 0, en).text).toBe("Your Trap Hole was destroyed");
+			expect(describeEvent(ev({ type: "destroy", player: 1, card: hole, zone: "0" }), 0, en).text).toBe("Claude's Trap Hole was destroyed");
+			expect(describeEvent(ev({ type: "phase_start", detail: "setup" }), 0, en)).toMatchObject({ text: "— Setup —", kind: "phase" });
+			expect(describeEvent(ev({ type: "game_over", detail: "deck_out" }), 0, en).text).toBe("Match over: deck out");
+		});
+
+		it("a decision answer reads label_en, with the sides swapped for the other seat", () => {
+			const answer = ev({ type: "decision", player: 1, card: slime, detail: "p0:env", label: "Rừng (của bạn)", label_en: "Forest (yours)" });
+			expect(describeEvent(answer, 0, en).text).toBe("Claude chose: Forest (opponent)");
+			expect(describeEvent({ ...answer, player: 0 }, 0, en).text).toBe("You chose: Forest (yours)");
+		});
+
+		it("possessives read per side", () => {
+			const lines = (type: string, extra: Partial<GameEvent> = {}) => [0, 1].map((player) => describeEvent(ev({ type, player: player as 0 | 1, card: slime, ...extra }), 0, en).text);
+			expect(lines("hatch")).toEqual(["Your Slime hatched", "Claude's Slime hatched"]);
+			expect(lines("retire", { zone: "0" })).toEqual(["Your Slime went to the graveyard", "Claude's Slime went to the graveyard"]);
+			expect(lines("expose")).toEqual(["Your Slime was exposed", "Claude's Slime was exposed"]);
+			expect(lines("steal")).toEqual(["You stole Slime from Claude's hand", "Claude stole Slime from your hand"]);
+			expect(lines("steal", { target: wolf })).toEqual(["You stole Slime from Claude's hand (Wolf Pup)", "Claude stole Slime from your hand (Wolf Pup)"]);
+		});
+
+		it("names the served Undying and Recall labels", () => {
+			const keywords = [
+				{ id: "undying", label: "Undying" },
+				{ id: "recall", label: "Recall" },
+			] as typeof KEYWORDS;
+			expect(describeEvent(ev({ type: "protect", card: slime }), 0, { ...en, keywords }).text).toBe("Slime was not destroyed (Undying)");
+			expect(describeEvent(ev({ type: "return", card: slime, detail: "deck" }), 0, { ...en, keywords }).text).toBe("Slime was sent back to the deck (Recall)");
+			expect(describeEvent(ev({ type: "return", card: slime, detail: "token" }), 0, { ...en, keywords }).text).toBe("Slime vanished (Recall)");
+		});
+
+		it("counter line takes the served label", () => {
+			const counters = [{ id: "good", label: "Thiện", label_en: "Good" }];
+			const event = ev({ type: "counter", card: slime, slot: 0, detail: "good", amount: 2 });
+			expect(describeEvent(event, 0, { t, counters, textLang: "en" }).text).toBe("Slime: +1 Good counter (2)");
+			expect(describeEvent(event, 0, { counters, textLang: "vi" }).text).toBe("Slime: +1 counter Thiện (2)");
+		});
+
+		it("mixed settings: an English sentence keeps the Vietnamese served label", () => {
+			const answer = ev({ type: "decision", card: slime, detail: "skip", label: "Bỏ qua", label_en: "Skip" });
+			expect(describeEvent(answer, 0, { t, textLang: "vi" }).text).toBe("You chose: Bỏ qua");
+			expect(describeEvent(answer, 0, { t, textLang: "en" }).text).toBe("You chose: Skip");
+		});
+
+		it("follows the language it is given, not the global one", () => {
+			expect(describeEvent(ev({ type: "end_turn" }), 0, { t }).text).toBe("You ended the turn");
+			expect(describeEvent(ev({ type: "end_turn" }), 0).text).toBe("Bạn kết thúc lượt");
 		});
 	});
 });

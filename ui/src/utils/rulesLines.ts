@@ -1,39 +1,22 @@
 import type { Card, Faction, Keyword, Tag } from "@/types";
+import { FALLBACK_CONDITION, FALLBACK_LABEL } from "@/consts";
+import { i18n } from "@/i18n";
+import type { Lang } from "./settingsStorage";
 import { factionLabel } from "./faction";
 import { effectLine } from "./effectLine";
 
-/** Labels used when the keyword catalogue is not loaded; the server's catalogue wins when present. */
-const FALLBACK_LABEL: Record<string, string> = {
-	presence: "Hiện diện",
-	sacrifice: "Hiến tế",
-	blood: "Trả máu",
-	self_destruct: "Tự huỷ",
-	taunt: "Khiêu khích",
-	flying: "Bay",
-	undying: "Bất tử",
-	recall: "Thu hồi",
-	normal_summon: "Triệu hồi thường",
-	special_summon: "Triệu hồi ĐB",
-};
-const FALLBACK_CONDITION: Record<string, string> = {
-	after_attack: "sau khi đánh",
-	own_turn_end: "cuối lượt của mình",
-	opponent_turn_end: "cuối lượt đối phương",
-	hand_empty: "khi hết bài trên tay",
-	targeted: "khi bị nhắm đến",
-};
-
-export function keywordLabel(id: string, keywords: Keyword[] | undefined): string {
-	return keywords?.find((keyword) => keyword.id === id)?.label ?? FALLBACK_LABEL[id] ?? id;
+/** A keyword's served label (it follows the text language); without the catalogue only Vietnamese has built-in ones, other languages show the id. */
+export function keywordLabel(id: string, keywords: Keyword[] | undefined, lang: Lang = "vi"): string {
+	return keywords?.find((keyword) => keyword.id === id)?.label ?? (lang === "vi" ? (FALLBACK_LABEL[id] ?? id) : id);
 }
 
-export function conditionLabel(id: string, keywords: Keyword[] | undefined): string {
+export function conditionLabel(id: string, keywords: Keyword[] | undefined, lang: Lang = "vi"): string {
 	const known = keywords?.find((keyword) => keyword.id === "self_destruct")?.conditions?.find((condition) => condition.id === id);
-	return known?.label ?? FALLBACK_CONDITION[id] ?? id;
+	return known?.label ?? (lang === "vi" ? (FALLBACK_CONDITION[id] ?? id) : id);
 }
 
-/** A card-level sacrifice weight (RUL-019): the matched monster in each text language, and what it counts. */
-export type CostWeight = { vi: string; en: string; weight: number };
+/** A card-level sacrifice weight (RUL-019): the matched monster, worded in the card text language, and what it counts. */
+export type CostWeight = { text: string; weight: number };
 
 /** One cost part: `presence` carries its already formatted condition text, the others an amount. */
 export type CostPart =
@@ -43,36 +26,36 @@ export type CostPart =
 
 type Match = { name?: string; contains?: string; faction?: string };
 
-/** How a sacrifice filter reads after its count: `"X"` (the exact name), `tên có "X"` (a name part, as Hiện diện) or `Phe X`. */
-function matchText(match: Match | undefined, factions?: Faction[]): string | undefined {
+/** How a sacrifice filter reads after its count: `"X"` (the exact name), a name part or a faction, worded in `lang`. */
+function matchText(match: Match | undefined, factions: Faction[] | undefined, lang: Lang): string | undefined {
+	const t = i18n.getFixedT(lang);
 	if (match?.name) return `"${match.name}"`;
-	if (match?.contains) return `tên có "${match.contains}"`;
-	if (match?.faction) return `Phe ${factionLabel(match.faction, factions)}`;
+	if (match?.contains) return t("rules.nameContains", { name: match.contains });
+	if (match?.faction) return t("rules.factionOf", { faction: factionLabel(match.faction, factions) });
 	return undefined;
 }
 
-/** The monster a sacrifice weight names, Vietnamese and English: `quái "X"` / `a "X" monster`, and the name-part and faction forms. */
-function weightText(match: Match, factions?: Faction[]): Pick<CostWeight, "vi" | "en"> {
-	if (match.name) return { vi: `quái "${match.name}"`, en: `a "${match.name}" monster` };
-	if (match.contains) return { vi: `quái tên có "${match.contains}"`, en: `a monster with "${match.contains}" in its name` };
-	const label = factionLabel(match.faction ?? "", factions);
-	return { vi: `quái Phe ${label}`, en: `a ${label} faction monster` };
+/** The monster a sacrifice weight names, worded in `lang`: `quái "X"` / `a "X" monster`, and the name-part and faction forms. */
+function weightText(match: Match, factions: Faction[] | undefined, lang: Lang): string {
+	const t = i18n.getFixedT(lang);
+	if (match.name) return t("rules.weightName", { name: match.name });
+	if (match.contains) return t("rules.weightContains", { name: match.contains });
+	return t("rules.weightFaction", { faction: factionLabel(match.faction ?? "", factions) });
 }
 
 /** The cost parts of a card, in display order: presence first, then sacrifice, then blood. */
-export function costParts(card: Card, factions?: Faction[]): CostPart[] {
+export function costParts(card: Card, factions?: Faction[], lang: Lang = "vi"): CostPart[] {
 	const parts: CostPart[] = [];
 	const presence = card.cost?.presence;
-	if (presence?.name) parts.push({ id: "presence", text: `("${presence.name}")` });
-	else if (presence?.contains) parts.push({ id: "presence", text: `(tên có "${presence.contains}")` });
-	else if (presence?.faction) parts.push({ id: "presence", text: `(Phe ${factionLabel(presence.faction, factions)})` });
+	const presenceText = matchText(presence, factions, lang);
+	if (presenceText) parts.push({ id: "presence", text: `(${presenceText})` });
 	const all = card.cost?.sacrifice_all;
 	if (all && all.length > 0) {
-		parts.push({ id: "sacrifice", amount: all.length, all: all.map((req) => matchText(req, factions) ?? "") });
+		parts.push({ id: "sacrifice", amount: all.length, all: all.map((req) => matchText(req, factions, lang) ?? "") });
 	} else if (card.cost?.sacrifice) {
-		const text = matchText(card.cost.sacrifice_match, factions);
+		const text = matchText(card.cost.sacrifice_match, factions, lang);
 		const sw = card.cost.sacrifice_weight;
-		const weight = sw && { ...weightText(sw.match, factions), weight: sw.weight };
+		const weight = sw && { text: weightText(sw.match, factions, lang), weight: sw.weight };
 		parts.push({ id: "sacrifice", amount: card.cost.sacrifice, ...(text && { match: text }), ...(weight && { weight }) });
 	}
 	if (card.cost?.hp) parts.push({ id: "blood", amount: card.cost.hp });
@@ -81,13 +64,12 @@ export function costParts(card: Card, factions?: Faction[]): CostPart[] {
 
 /**
  * The text after a cost keyword: `(2)` for an amount (`(1 "Goblin")` when sacrifice names its victims), the condition for presence,
- * and `(2; quái Phe X tính 2)` for a card-level sacrifice weight (RUL-019), in English when `label` is the English keyword label.
+ * and `(2; quái Phe X tính 2)` for a card-level sacrifice weight (RUL-019). The connectives follow `lang`, the card text language.
  */
-export function costSuffix(part: CostPart, label?: string): string {
+export function costSuffix(part: CostPart, lang: Lang = "vi"): string {
 	if (part.id === "presence") return part.text;
 	if (part.id === "sacrifice" && part.weight) {
-		const { vi, en, weight } = part.weight;
-		return label === "Sacrifice" ? `(${part.amount}; ${en} counts ${weight})` : `(${part.amount}; ${vi} tính ${weight})`;
+		return i18n.getFixedT(lang)("rules.weight", { amount: part.amount, what: part.weight.text, weight: part.weight.weight });
 	}
 	if (part.id === "sacrifice" && part.all) return `(${part.all.map((text) => `1 ${text}`).join(" + ")})`;
 	return part.id === "sacrifice" && part.match ? `(${part.amount} ${part.match})` : `(${part.amount})`;
@@ -96,36 +78,34 @@ export function costSuffix(part: CostPart, label?: string): string {
 /** The label of a tag id (Nhóm) from the /api/tags catalogue; undefined without it, never the raw id. */
 const tagLabel = (id: string, tags?: Tag[]): string | undefined => tags?.find((tag) => tag.id === id)?.label;
 
-/** "Sau khi tấn công: " in front of the Shadow Assassin chip (Thu hồi is also the general effect term); English when the catalogue is. */
-const afterAttackPrefix = (label: string): string => (label === "Recall" ? "After attacking: " : "Sau khi tấn công: ");
-
 /** The engine-rule keywords a card carries as data, in display order: Khiêu khích, Bất tử (N), Thu hồi. */
-export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?: Faction[], tags?: Tag[]): { id: string; text: string }[] {
+export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?: Faction[], tags?: Tag[], lang: Lang = "vi"): { id: string; text: string }[] {
+	const t = i18n.getFixedT(lang);
 	const out: { id: string; text: string }[] = [];
-	if (card.taunt) out.push({ id: "taunt", text: keywordLabel("taunt", keywords) });
-	if (card.flying) out.push({ id: "flying", text: keywordLabel("flying", keywords) });
-	if (card.undying) out.push({ id: "undying", text: `${keywordLabel("undying", keywords)} (${card.undying})` });
-	if (card.recall) out.push({ id: "recall", text: `${afterAttackPrefix(keywordLabel("recall", keywords))}${keywordLabel("recall", keywords)}` });
+	if (card.taunt) out.push({ id: "taunt", text: keywordLabel("taunt", keywords, lang) });
+	if (card.flying) out.push({ id: "flying", text: keywordLabel("flying", keywords, lang) });
+	if (card.undying) out.push({ id: "undying", text: `${keywordLabel("undying", keywords, lang)} (${card.undying})` });
+	if (card.recall) out.push({ id: "recall", text: t("rules.afterAttack", { recall: keywordLabel("recall", keywords, lang) }) });
 	// RUL-016: no keyword of its own; the Triệu hồi thường term explains it.
 	// RUL-021: a summon-to-opponent card names where it lands and who controls it.
 	if (card.summon_to === "opponent") {
-		out.push({ id: "normal_summon", text: `Chỉ ${keywordLabel("normal_summon", keywords)} lên sân đối thủ; đối thủ điều khiển` });
+		out.push({ id: "normal_summon", text: t("rules.summonOnlyOpponent", { summon: keywordLabel("normal_summon", keywords, lang) }) });
 	} else if (card.no_special_summon && card.special_by_tag) {
 		// EFX-093: one tag's cards may still Special Summon it.
 		const label = tagLabel(card.special_by_tag, tags) ?? card.special_by_tag;
-		out.push({ id: "normal_summon", text: `Chỉ ${keywordLabel("normal_summon", keywords)}, hoặc ${keywordLabel("special_summon", keywords)} bằng lá ${label}` });
+		out.push({ id: "normal_summon", text: t("rules.summonOnlyOrTag", { summon: keywordLabel("normal_summon", keywords, lang), special: keywordLabel("special_summon", keywords, lang), tag: label }) });
 	} else if (card.no_special_summon) {
-		out.push({ id: "normal_summon", text: `Chỉ ${keywordLabel("normal_summon", keywords)}` });
+		out.push({ id: "normal_summon", text: t("rules.summonOnly", { summon: keywordLabel("normal_summon", keywords, lang) }) });
 	}
 	// RUL-031: a Special-Summon-only card, and the summon onto the opponent's field by sacrificing theirs.
-	if (card.special_only) out.push({ id: "special_summon", text: `Chỉ ${keywordLabel("special_summon", keywords)}` });
+	if (card.special_only) out.push({ id: "special_summon", text: t("rules.specialOnly", { special: keywordLabel("special_summon", keywords, lang) }) });
 	// EFX-076: the Cự Thú group.
 	const tagName = (id: string) => tags?.find((tag) => tag.id === id)?.label ?? id;
-	if (card.tag_limit) out.push({ id: "special_summon", text: `Mỗi sân chỉ 1 quái ${tagName(card.tag_limit)}` });
+	if (card.tag_limit) out.push({ id: "special_summon", text: t("rules.tagLimit", { tag: tagName(card.tag_limit) }) });
 	if (card.summon_free) {
 		out.push({
 			id: "special_summon",
-			text: `Nếu sân đối thủ có quái ${tagName(card.summon_free.opp_tag)}: có thể ${keywordLabel("special_summon", keywords)} lá này từ tay lên sân bạn, không tốn gì`,
+			text: t("rules.summonFree", { tag: tagName(card.summon_free.opp_tag), special: keywordLabel("special_summon", keywords, lang) }),
 		});
 	}
 	// CRD-040: Xuống theo quân.
@@ -138,21 +118,23 @@ export function flagLines(card: Card, keywords: Keyword[] | undefined, factions?
 	if (card.summon_opp) {
 		out.push({
 			id: "special_summon",
-			text: `${keywordLabel("special_summon", keywords)} từ tay lên sân đối thủ (đối thủ điều khiển) bằng cách hiến tế ${card.summon_opp.sacrifice} quái của đối thủ`,
+			text: t("rules.summonOpp", { special: keywordLabel("special_summon", keywords, lang), amount: card.summon_opp.sacrifice }),
 		});
 	}
 	// EFX-072: no keyword of its own.
-	const needs = matchText(card.attack_needs, factions);
-	if (needs) out.push({ id: "attack_needs", text: `Chỉ tấn công khi có ${needs} trên sân của bạn` });
+	const needs = card.attack_needs;
+	if (needs?.name) out.push({ id: "attack_needs", text: t("rules.attackNeedsName", { name: needs.name }) });
+	else if (needs?.contains) out.push({ id: "attack_needs", text: t("rules.attackNeedsContains", { name: needs.contains }) });
+	else if (needs?.faction) out.push({ id: "attack_needs", text: t("rules.attackNeedsFaction", { faction: factionLabel(needs.faction, factions) }) });
 	// EFX-067 / EFX-057: engine rules in the card data, no keyword of their own.
-	if (card.deflect) out.push({ id: "deflect", text: "Khi bị tấn công lần đầu mỗi lượt: có thể chuyển đòn sang 1 quái khác của bạn" });
-	if (card.hatch) out.push({ id: "hatch", text: `Đầu lượt của bạn: +1 Trứng; đủ ${card.hatch.at} Trứng thì nở thành ${card.hatch.count} ${card.hatch.into.name}` });
+	if (card.deflect) out.push({ id: "deflect", text: t("rules.deflect") });
+	if (card.hatch) out.push({ id: "hatch", text: t("rules.hatch", { count: card.hatch.at, amount: card.hatch.count, name: card.hatch.into.name }) });
 	// EFX-061: a monster that enters only through a tagged card's effect, and one copy per field.
 	if (card.summon_by_tag) {
 		const label = tagLabel(card.summon_by_tag, tags);
-		out.push({ id: "summon_by_tag", text: label ? `Chỉ lên sân bằng hiệu ứng của lá ${label}` : "Chỉ lên sân bằng hiệu ứng của một lá cùng nhóm" });
+		out.push({ id: "summon_by_tag", text: label ? t("rules.summonByTag", { tag: label }) : t("rules.summonByTagAny") });
 	}
-	if (card.one_per_field) out.push({ id: "one_per_field", text: "Mỗi sân 1 lá" });
+	if (card.one_per_field) out.push({ id: "one_per_field", text: t("rules.onePerField") });
 	return out;
 }
 
@@ -165,9 +147,10 @@ export const hasEffectBody = (card: Card): boolean => !!card.effects?.some((effe
  * the effect body, so the limit is drawn from `equip.faction` instead. Undefined for every other card, and for an equip whose
  * `text` is drawn (that sentence already names its limit).
  */
-export function equipLimitLine(card: Card, factions: Faction[] | undefined): string | undefined {
+export function equipLimitLine(card: Card, factions: Faction[] | undefined, lang: Lang = "vi"): string | undefined {
 	if (card.spell !== "equip" || !card.equip?.faction || !hasEffectBody(card)) return undefined;
-	return `Chỉ gắn cho quái Phe ${factionLabel(card.equip.faction, factions)}.`;
+	const t = i18n.getFixedT(lang);
+	return t("rules.equipLimit", { faction: t("rules.factionOf", { faction: factionLabel(card.equip.faction, factions) }) });
 }
 
 /**
@@ -175,19 +158,22 @@ export function equipLimitLine(card: Card, factions: Faction[] | undefined): str
  * the protections are drawn from `equip` instead ("+2 ATK / +2 DEF; không bị phá huỷ bởi hiệu ứng"). Undefined for every
  * other card, for an equip that grants nothing (Seed of Life), and for one whose `text` is drawn.
  */
-export function equipGrantLine(card: Card): string | undefined {
+export function equipGrantLine(card: Card, lang: Lang = "vi", keywords?: Keyword[]): string | undefined {
+	const t = i18n.getFixedT(lang);
 	if (card.spell !== "equip" || !card.equip || !hasEffectBody(card)) return undefined;
+	// The served keyword label (text language) wins; the `rules` word only stands in when no catalogue is given.
+	const word = (id: string, key: "rules.undying" | "rules.taunt" | "rules.flying"): string => keywords?.find((keyword) => keyword.id === id)?.label ?? t(key);
 	const { atk, def, undying, taunt, flying, immune_effect_destroy, water_immune } = card.equip;
 	const stats = [atk ? `+${atk} ATK` : "", def ? `+${def} DEF` : ""].filter(Boolean).join(" / ");
 	const parts = [
 		stats,
-		undying ? `Bất tử (${undying})` : "",
-		taunt ? "Khiêu khích" : "",
-		flying ? "Bay" : "",
-		immune_effect_destroy ? "không bị phá huỷ bởi hiệu ứng" : "",
-		water_immune ? "không bị Mực nước Thu hồi" : "",
+		undying ? `${word("undying", "rules.undying")} (${undying})` : "",
+		taunt ? word("taunt", "rules.taunt") : "",
+		flying ? word("flying", "rules.flying") : "",
+		immune_effect_destroy ? t("rules.immuneEffectDestroy") : "",
+		water_immune ? t("rules.waterImmune") : "",
 	].filter(Boolean);
-	return parts.length > 0 ? `Quái được gắn: ${parts.join("; ")}.` : undefined;
+	return parts.length > 0 ? t("rules.equipGrant", { parts: parts.join("; ") }) : undefined;
 }
 
 /**
@@ -195,44 +181,44 @@ export function equipGrantLine(card: Card): string | undefined {
  * is replaced by the effect body, so the bonus is drawn from `environment` instead. Undefined for every other card, for an
  * environment without a bonus, and for one whose `text` is drawn (that sentence already names the bonus).
  */
-export function envBonusLine(card: Card, factions: Faction[] | undefined): string | undefined {
+export function envBonusLine(card: Card, factions: Faction[] | undefined, lang: Lang = "vi"): string | undefined {
+	const t = i18n.getFixedT(lang);
 	if (card.spell !== "environment" || !card.environment || !hasEffectBody(card)) return undefined;
 	const { atk, def, faction, stance, own_only } = card.environment;
 	const stats = [atk ? `+${atk} ATK` : "", def ? `+${def} DEF` : ""].filter(Boolean);
 	if (stats.length === 0) return undefined;
 	// CRD-011: a stance filter and an own-side filter narrow who gets it.
-	const words = [
-		stance === "defense" ? "Phòng thủ" : stance === "attack" ? "Tấn công" : "",
-		faction ? `Phe ${factionLabel(faction, factions)}` : "",
-		own_only ? "của bạn" : "",
-	].filter(Boolean);
-	return `${stats.join(", ")} cho ${words.length > 0 ? `quái ${words.join(" ")}` : "mọi quái"}.`;
+	const stanceText = stance === "defense" ? t("rules.stanceDefense") : stance === "attack" ? t("rules.stanceAttack") : "";
+	const factionText = faction ? t("rules.factionOf", { faction: factionLabel(faction, factions) }) : "";
+	const ownText = own_only ? t("rules.ownOnly") : "";
+	const who =
+		stanceText || factionText || ownText
+			? t("rules.envWho", { stance: stanceText, faction: factionText, own: ownText }).replace(/\s+/g, " ").trim()
+			: t("rules.envAll");
+	return t("rules.envBonus", { stats: stats.join(", "), who });
 }
 
 /** Plain-text rules of a card, one entry per item RulesText draws (it joins them with " · " inline): cost, taunt, Bay, Bất tử, Thu hồi, self-destruct, one per effect, then a field spell's `text`. */
-export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions?: Faction[], tags?: Tag[]): string[] {
+export function rulesLines(card: Card, keywords: Keyword[] | undefined, factions?: Faction[], tags?: Tag[], lang: Lang = "vi"): string[] {
 	const lines: string[] = [];
-	const parts = costParts(card, factions);
+	const parts = costParts(card, factions, lang);
 	if (parts.length > 0) {
 		lines.push(
 			parts
-				.map((part) => {
-					const label = keywordLabel(part.id, keywords);
-					return `${label} ${costSuffix(part, label)}`;
-				})
+				.map((part) => `${keywordLabel(part.id, keywords, lang)} ${costSuffix(part, lang)}`)
 				.join(" · "),
 		);
 	}
-	lines.push(...flagLines(card, keywords, factions, tags).map((flag) => flag.text));
+	lines.push(...flagLines(card, keywords, factions, tags, lang).map((flag) => flag.text));
 	if (card.self_destruct && card.self_destruct.length > 0) {
-		const conditions = card.self_destruct.map((id) => conditionLabel(id, keywords)).join(", ");
-		lines.push(`${keywordLabel("self_destruct", keywords)}: ${conditions}`);
+		const conditions = card.self_destruct.map((id) => conditionLabel(id, keywords, lang)).join(", ");
+		lines.push(`${keywordLabel("self_destruct", keywords, lang)}: ${conditions}`);
 	}
-	const limit = equipLimitLine(card, factions);
+	const limit = equipLimitLine(card, factions, lang);
 	if (limit) lines.push(limit);
-	const grant = equipGrantLine(card);
+	const grant = equipGrantLine(card, lang, keywords);
 	if (grant) lines.push(grant);
-	const bonus = envBonusLine(card, factions);
+	const bonus = envBonusLine(card, factions, lang);
 	if (bonus) lines.push(bonus);
 	for (const effect of card.effects ?? []) {
 		const body = effect.text.trim();

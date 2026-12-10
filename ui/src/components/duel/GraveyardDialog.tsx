@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Box, Button, chakra, Dialog, Flex, Portal, Text } from "@chakra-ui/react";
 import type { Action, Card, Faction, Keyword, Tag } from "@/types";
 import { RulesText } from "@/components/card";
@@ -29,10 +30,11 @@ const STEP: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1,
 
 /**
  * The graveyard as a list, oldest first, each card with its rules. A card whose activation is legal
- * is lit with a "Kích hoạt" button. Arrows move between cards, Enter activates a lit one, Esc closes
+ * is lit with an "Activate" button. Arrows move between cards, Enter activates a lit one, Esc closes
  * (which gives the keyboard back to the table). The duel keys must be off while it is open.
  */
 export function GraveyardDialog({ open, owner, cards, legal, keywords, factions, tags, onActivate, onClose, finalFocusEl }: GraveyardDialogProps) {
+	const { t } = useTranslation();
 	const listRef = useRef<HTMLUListElement>(null);
 	const contentRef = useRef<HTMLDivElement>(null);
 	// The `legal` an activation was already sent for: a held Enter or a double click must not send twice.
@@ -67,7 +69,7 @@ export function GraveyardDialog({ open, owner, cards, legal, keywords, factions,
 	};
 
 	const firstLit = cards.findIndex((_, index) => lit(index));
-	const title = mine ? "Mộ của bạn" : "Mộ của Claude";
+	const title = mine ? t("duel.graveyard.titleMine") : t("duel.graveyard.titleOpponent");
 
 	return (
 		<Dialog.Root
@@ -92,10 +94,10 @@ export function GraveyardDialog({ open, owner, cards, legal, keywords, factions,
 						<Dialog.Body>
 							{cards.length === 0 ? (
 								<Text color="panel.muted" data-empty>
-									Mộ trống
+									{t("duel.graveyard.empty")}
 								</Text>
 							) : (
-								<chakra.ul ref={listRef} display="flex" flexDirection="column" gap="2" listStyle="none" m="0" p="0" aria-label="Các lá trong mộ">
+								<chakra.ul ref={listRef} display="flex" flexDirection="column" gap="2" listStyle="none" m="0" p="0" aria-label={t("duel.graveyard.list")}>
 									{cards.map((card, index) => (
 										<Flex
 											as="li"
@@ -124,7 +126,7 @@ export function GraveyardDialog({ open, owner, cards, legal, keywords, factions,
 											</Box>
 											{lit(index) && (
 												<Button size="sm" flexShrink={0} bg="cursor.ring" color="cursor.ink" _hover={{ bg: "cursor.ring" }} onClick={() => activate(index)}>
-													Kích hoạt
+													{t("duel.action.activate")}
 												</Button>
 											)}
 										</Flex>
@@ -134,7 +136,7 @@ export function GraveyardDialog({ open, owner, cards, legal, keywords, factions,
 						</Dialog.Body>
 						<Dialog.Footer>
 							<Button data-close variant="outline" borderColor="table.zoneLine" color="panel.fg" onClick={onClose}>
-								Đóng
+								{t("common.close")}
 							</Button>
 						</Dialog.Footer>
 					</Dialog.Content>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Box, Button, Flex, Spinner, Stack, Text } from "@chakra-ui/react";
 import { CoinToss, ConfirmDialog, DecisionDialog, DuelTable, GraveyardDialog, OpeningDialog, RevealOverlay } from "@/components/duel";
 import { HowToPlayDialog } from "@/components/help";
@@ -53,6 +54,8 @@ function useFresh(key: unknown, ms: number): boolean {
 
 /** The duel screen bound to one live match. */
 export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
+	// The notices and confirms follow the interface language; the hook re-renders the page when it changes.
+	const { t } = useTranslation();
 	const loadCards = deps?.getCards ?? getCards;
 	const [catalog, setCatalog] = useState<Record<string, CardInfo>>({});
 	useEffect(() => {
@@ -259,12 +262,12 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 
 	if (gone) {
 		return (
-			<Notice title="Ván không còn trên server">
+			<Notice title={t("duel.page.goneTitle")}>
 				<Text color="panel.muted" fontSize="sm">
-					Không kết nối được ván {matchId}: id sai, hoặc server đã khởi động lại.
+					{t("duel.page.goneBody", { matchId })}
 				</Text>
 				<Button autoFocus alignSelf="center" bg="cursor.ring" color="cursor.ink" _hover={{ bg: "cursor.ring" }} onClick={() => onLeave({ force: false })}>
-					Về màn hình bắt đầu
+					{t("duel.page.back")}
 				</Button>
 			</Notice>
 		);
@@ -272,7 +275,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 
 	if (!view || !cursor) {
 		return (
-			<Notice title="Đang tải ván…">
+			<Notice title={t("duel.page.loading")}>
 				<Spinner alignSelf="center" color="cursor.ring" />
 				{link === "reconnecting" && <LinkBanner />}
 			</Notice>
@@ -293,6 +296,7 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 				legal={legal}
 				catalog={catalog}
 				keywords={keywords}
+				counterKinds={counters}
 				factions={factions}
 				tags={tags}
 				fieldSlots={FIELD_SLOTS}
@@ -408,9 +412,9 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 			/>
 			<ConfirmDialog
 				open={confirmNew}
-				title="Ván này chưa xong"
-				body="Bỏ ván (dừng agent) và tạo ván mới?"
-				confirmLabel="Bỏ ván"
+				title={t("duel.page.confirmNew.title")}
+				body={t("duel.page.confirmNew.body")}
+				confirmLabel={t("duel.page.confirmNew.confirm")}
 				onConfirm={() => {
 					setConfirmNew(false);
 					onLeave({ force: true });
@@ -420,9 +424,9 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 			/>
 			<ConfirmDialog
 				open={confirmConcede && canConcede}
-				title="Đầu hàng?"
-				body="Claude sẽ thắng ván này. Không thể hoàn tác."
-				confirmLabel="Đầu hàng"
+				title={t("duel.page.confirmConcede.title")}
+				body={t("duel.page.confirmConcede.body")}
+				confirmLabel={t("duel.page.confirmConcede.confirm")}
 				onConfirm={() => {
 					setConfirmConcede(false);
 					play("concede");
@@ -448,9 +452,10 @@ export function DuelPage({ matchId, onLeave, deps }: DuelPageProps) {
 }
 
 function LinkBanner() {
+	const { t } = useTranslation();
 	return (
 		<Text role="status" data-link="reconnecting" px="4" py="1.5" rounded="full" bg="cursor.ring" color="cursor.ink" fontWeight="700" fontSize="sm">
-			Mất kết nối, đang nối lại…
+			{t("duel.page.reconnecting")}
 		</Text>
 	);
 }

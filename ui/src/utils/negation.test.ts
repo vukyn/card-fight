@@ -3,7 +3,8 @@ import type { Card } from "../types/game";
 import { effectiveFlying } from "./effectiveFlying";
 import { effectiveTaunt } from "./effectiveTaunt";
 import { effectiveUndying } from "./effectiveUndying";
-import { negatedCard, NEGATED_NOTE } from "./negation";
+import { i18n } from "@/i18n";
+import { negatedCard, negatedNote } from "./negation";
 
 const keyworded: Card = {
 	id: "x",
@@ -45,6 +46,12 @@ describe("negation (EFX-080)", () => {
 		expect(keyworded.taunt).toBe(true);
 	});
 	it("has one note for the slot and the detail", () => {
-		expect(NEGATED_NOTE).toBe("Bị vô hiệu: hiệu ứng và từ khoá không có tác dụng khi còn trên sân");
+		expect(negatedNote()).toBe("Bị vô hiệu: hiệu ứng và từ khoá không có tác dụng khi còn trên sân");
+	});
+});
+
+describe("negatedNote in English", () => {
+	it("reads the note", () => {
+		expect(negatedNote(i18n.getFixedT("en"))).toBe("Negated: effects and keywords do nothing while it stays on the field");
 	});
 });

@@ -1,7 +1,8 @@
+import { useTranslation } from "react-i18next";
 import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
 import type { AgentItem, AgentStatus } from "@/types";
 import { useAgentView, useStickToBottom } from "@/hooks";
-import { agentModel } from "@/utils";
+import { agentModel, agentText } from "@/utils";
 
 export interface AgentPanelProps {
 	status: AgentStatus;
@@ -13,12 +14,6 @@ export interface AgentPanelProps {
 	/** Offered only for a stopped agent; after game over a stopped agent is a review that saved no lessons, and Restart re-runs it (AGT-005). */
 	onRestart?: () => void;
 }
-
-const STATE_LABEL: Record<AgentStatus, string> = {
-	running: "đang chạy",
-	stopped: "đã dừng",
-	done: "xong",
-};
 
 function safeJSON(value: unknown): string {
 	try {
@@ -53,7 +48,8 @@ function hasPlayDetail(item: AgentItem): boolean {
 
 /** Basic view: only the agent's text and each move's reason (bold) with its raw action id. */
 function BasicLine({ item }: { item: AgentItem }) {
-	if (item.kind === "text") return <Text fontSize="sm">{item.text ?? ""}</Text>;
+	const { t } = useTranslation();
+	if (item.kind === "text") return <Text fontSize="sm">{agentText(item.text ?? "", t)}</Text>;
 	const input = item.input ?? {};
 	const reason = typeof input.reason === "string" ? input.reason : "";
 	const actionId = String(input.action_id ?? "");
@@ -61,7 +57,7 @@ function BasicLine({ item }: { item: AgentItem }) {
 		<Box data-testid="play-line">
 			{reason && (
 				<Text fontSize="sm" fontWeight="700">
-					{reason}
+					{agentText(reason, t)}
 				</Text>
 			)}
 			{actionId && (
@@ -74,19 +70,20 @@ function BasicLine({ item }: { item: AgentItem }) {
 }
 
 function AgentLine({ item }: { item: AgentItem }) {
+	const { t } = useTranslation();
 	switch (item.kind) {
 		case "thinking":
 			return (
 				<Text fontSize="sm" color="panel.muted">
-					đang suy nghĩ…
+					{t("duel.agent.thinking")}
 				</Text>
 			);
 		case "text":
-			return <Text fontSize="sm">{item.text ?? ""}</Text>;
+			return <Text fontSize="sm">{agentText(item.text ?? "", t)}</Text>;
 		case "tool_use":
 			return (
 				<Text fontSize="sm" fontFamily="mono" color="cursor.ring" wordBreak="break-word">
-					{toolText(item)}
+					{agentText(toolText(item), t)}
 				</Text>
 			);
 		case "tool_result": {
@@ -95,24 +92,24 @@ function AgentLine({ item }: { item: AgentItem }) {
 			const text = item.text ?? "";
 			return text ? (
 				<Text fontSize="xs" color="stat.atk" wordBreak="break-word">
-					{text}
+					{agentText(text, t)}
 				</Text>
 			) : (
 				<Text fontSize="xs" color="panel.muted" fontStyle="italic">
-					kết quả (ẩn: có thể chứa bài trên tay)
+					{t("duel.agent.resultHidden")}
 				</Text>
 			);
 		}
 		case "result":
 			return (
 				<Text fontSize="sm" fontWeight="600">
-					{item.text || "(xong)"}
+					{item.text ? agentText(item.text, t) : t("duel.agent.resultDone")}
 				</Text>
 			);
 		case "init":
 			return (
 				<Text fontSize="sm" color="panel.muted">
-					Agent khởi động{item.text ? ` (model ${item.text})` : ""}
+					{item.text ? t("duel.agent.initModel", { model: item.text }) : t("duel.agent.init")}
 				</Text>
 			);
 		default:
@@ -129,14 +126,15 @@ function AgentLine({ item }: { item: AgentItem }) {
  * `Ván mới` live in the side panel's action row, so hiding this panel never takes them away.
  */
 export function AgentPanel({ status, items, stderr, exitCode, onRestart }: AgentPanelProps) {
+	const { t } = useTranslation();
 	const streamRef = useStickToBottom<HTMLDivElement>(items.length);
 
 	const { view, toggle } = useAgentView();
 	const model = agentModel(items);
 	const visible = view === "basic" ? items.filter((item) => item.kind === "text" || (isPlayCall(item) && hasPlayDetail(item))) : items;
 
-	let statusText = `Agent: ${STATE_LABEL[status]}`;
-	if (typeof exitCode === "number" && status !== "running") statusText += ` (exit ${exitCode})`;
+	const statusLabel = t(`duel.agent.status.${status}`);
+	const statusText = typeof exitCode === "number" && status !== "running" ? t("duel.agent.stateExit", { status: statusLabel, code: exitCode }) : t("duel.agent.state", { status: statusLabel });
 
 	return (
 		<Stack gap="2" bg="panel.bg" color="panel.fg" rounded="md" p="3">
@@ -145,7 +143,7 @@ export function AgentPanel({ status, items, stderr, exitCode, onRestart }: Agent
 			</Text>
 			<Flex justify="space-between" align="center" gap="2">
 				{model ? (
-					<Text fontSize="xs" fontFamily="mono" color="panel.muted" aria-label="Model của agent" wordBreak="break-all">
+					<Text fontSize="xs" fontFamily="mono" color="panel.muted" aria-label={t("duel.agent.model")} wordBreak="break-all">
 						{model}
 					</Text>
 				) : (
@@ -156,14 +154,14 @@ export function AgentPanel({ status, items, stderr, exitCode, onRestart }: Agent
 					variant="outline"
 					colorPalette="gray"
 					role="switch"
-					aria-label="Chế độ nâng cao"
+					aria-label={t("duel.agent.advanced")}
 					aria-checked={view === "advanced"}
 					// A pointer click must not move focus into the side panel (it would hand Enter/Space to
 					// this button); Tab still focuses it for keyboard users.
 					onMouseDown={(event) => event.preventDefault()}
 					onClick={toggle}
 				>
-					{view === "basic" ? "Cơ bản" : "Nâng cao"}
+					{view === "basic" ? t("duel.agent.viewBasic") : t("duel.agent.viewAdvanced")}
 				</Button>
 			</Flex>
 			{stderr && (
@@ -176,12 +174,12 @@ export function AgentPanel({ status, items, stderr, exitCode, onRestart }: Agent
 			)}
 			{status === "stopped" && onRestart && (
 				<Button size="sm" onClick={onRestart}>
-					Khởi động lại agent
+					{t("duel.agent.restart")}
 				</Button>
 			)}
 			<Stack
 				ref={streamRef}
-				aria-label="Luồng của agent"
+				aria-label={t("duel.agent.stream")}
 				role="group"
 				tabIndex={0}
 				gap="1.5"

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { CATALOG, KEYWORDS, card, slimeDecision } from "@/fixtures";
+import { CATALOG, KEYWORDS, card, slimeDecision, uiLangStory } from "@/fixtures";
 import { DecisionDialog, type DecisionDialogProps } from "@/components/duel";
 import { updateSettings } from "@/hooks";
 import { battleDestroyLine } from "@/utils";
@@ -214,10 +214,10 @@ const battleLog: GameEvent[] = [
 export const BattleDestroyWindow: Story = {
 	args: {
 		decision: { ...trapWindow, trigger: "ally_battle_destroyed", options: [{ id: "trap:0", label: "Lời Hẹn Ước" }, { id: "skip", label: "Bỏ qua" }] },
-		battleLine: battleDestroyLine(battleLog, 0),
 		spells: [{ card: promiseTrap, equip_to: -1, face_down: true }, null, null],
 	},
-	render: (args) => <TrapWindowNow {...args} inMs={20000} />,
+	// Built per render: the line is translated, so import time would read whatever language the last story left behind.
+	render: (args) => <TrapWindowNow {...args} battleLine={battleDestroyLine(battleLog, 0)} inMs={20000} />,
 	play: async ({ args }) => {
 		const dialog = await within(document.body).findByRole("dialog", { name: "Phản hồi quái bị phá" });
 		await expect(dialog.querySelector("[data-declare]")).toHaveTextContent("Dragon Whelp bị Berserker phá");
@@ -613,6 +613,45 @@ export const EnglishMode: Story = {
 	play: async () => {
 		const dialog = await within(document.body).findByRole("dialog", { name: "Hiệu ứng Slime" });
 		await expect(options(dialog).map((button) => button.textContent)).toEqual(["Attack, slot 1", "Defense, slot 1", "Không có bản dịch"]);
-		await expect(dialog).toHaveTextContent(/Auto-picks "Attack, slot 1" in \d+s/);
+		// Q2: the countdown is chrome, so it follows the interface language (Vietnamese here); the quoted pick follows the card text language.
+		await expect(dialog).toHaveTextContent(/Tự chọn "Attack, slot 1" sau \d+s/);
+	},
+};
+
+/** The window title, the hand hint and the countdown follow the interface language; a live switch to Vietnamese re-renders them. */
+export const English: Story = {
+	args: { decision: chainWindow, chain: openChain, spells: runeSpells },
+	beforeEach: uiLangStory("en"),
+	render: (args) => <TrapWindowNow {...args} inMs={20000} />,
+	play: async () => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Respond to an effect" });
+		await expect(dialog.querySelector("[data-chain-subtitle]")).toHaveTextContent("Battle Mage · Mỗi lượt (Claude)");
+		await expect(dialog).toHaveTextContent(/Auto-skip in (19|20)s/);
+		updateSettings({ uiLang: "vi" });
+		await waitFor(() => expect(within(document.body).getByRole("dialog", { name: "Phản hồi hiệu ứng" })).toBeInTheDocument());
+		await expect(within(document.body).getByRole("dialog")).toHaveTextContent(/Tự bỏ qua sau (19|20)s/);
+	},
+};
+
+/** The interface in English over Vietnamese card text: the countdown is English, the quoted option stays Vietnamese. */
+export const EnglishUi: Story = {
+	args: {
+		decision: {
+			decider: 0,
+			card: card("slime"),
+			by_opponent: true,
+			options: [
+				{ id: "attack:0", label: "Tấn công, ô 1", label_en: "Attack, slot 1" },
+				{ id: "defense:0", label: "Phòng thủ, ô 1", label_en: "Defense, slot 1" },
+			],
+		},
+	},
+	beforeEach: uiLangStory("en"),
+	render: (args) => <TrapWindowNow {...args} inMs={30000} />,
+	play: async () => {
+		const dialog = await within(document.body).findByRole("dialog", { name: "Slime effect" });
+		await expect(options(dialog).map((button) => button.textContent)).toEqual(["Tấn công, ô 1", "Phòng thủ, ô 1"]);
+		await expect(dialog).toHaveTextContent(/Auto-picks "Tấn công, ô 1" in \d+s/);
+		await expect(dialog).toHaveTextContent("Claude's card: you choose.");
 	},
 };

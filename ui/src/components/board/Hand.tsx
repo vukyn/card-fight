@@ -1,4 +1,5 @@
 import { Box, Flex, VisuallyHidden } from "@chakra-ui/react";
+import { useTranslation } from "react-i18next";
 import type { Card, CardInfo } from "@/types";
 import { CardFace, type CardState } from "@/components/card";
 import { EFFECT_MS } from "@/consts";
@@ -19,8 +20,9 @@ export interface HandProps {
 
 /** The player's hand: cards fanned with a slight overlap, the card under the cursor lifted. */
 export function Hand({ cards, catalog, cursorIdx, actionableIdxs, arriving = [] }: HandProps) {
+	const { t } = useTranslation();
 	return (
-		<Flex role="list" aria-label="Tay bài" justify="center" align="flex-end" pt="5" minH="150px">
+		<Flex role="list" aria-label={t("duel.board.hand")} justify="center" align="flex-end" pt="5" minH="150px">
 			{cards.map((card, index) => {
 				const isCursor = cursorIdx === index;
 				const actionable = actionableIdxs === undefined || actionableIdxs.includes(index);
@@ -51,7 +53,7 @@ export function Hand({ cards, catalog, cursorIdx, actionableIdxs, arriving = [] 
 						transform={isCursor ? "translateY(-16px)" : "translateY(0)"}
 						transition="transform 120ms ease-out"
 					>
-						<VisuallyHidden>{card.created ? `${cardLabel(card)}, lá tạo ra, biến mất khi rời tay` : cardLabel(card)}</VisuallyHidden>
+						<VisuallyHidden>{card.created ? t("duel.board.handCreated", { card: cardLabel(card, undefined, 0, 0, t) }) : cardLabel(card, undefined, 0, 0, t)}</VisuallyHidden>
 						<Box aria-hidden boxShadow="-4px 0 10px rgba(0, 0, 0, 0.35)" rounded="7px">
 							<CardFace card={card} image={art.image} focusY={art.focusY} style={art.style} rarity={art.info?.rarity} size="hand" state={state} />
 						</Box>
@@ -74,7 +76,7 @@ export function Hand({ cards, catalog, cursorIdx, actionableIdxs, arriving = [] 
 								whiteSpace="nowrap"
 								pointerEvents="none"
 							>
-								Tạo ra
+								{t("duel.board.created")}
 							</Box>
 						)}
 					</Box>

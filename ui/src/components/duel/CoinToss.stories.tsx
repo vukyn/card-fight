@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { uiLangStory } from "@/fixtures";
 import { CoinToss } from "@/components/duel";
+import { updateSettings } from "@/hooks";
 
 const onChoose = fn();
 const onDone = fn();
@@ -87,5 +89,30 @@ export const ReducedMotion: Story = {
 		await waitFor(() => expect(runs(coin(), "fadeIn")).toBe(true));
 		await expect(runs(coin(), "coinFlip")).toBe(false);
 		await expect(await canvas.findByRole("button", { name: "Đi sau" }, { timeout: 3000 })).toBeInTheDocument();
+	},
+};
+
+/** Claude won: the English result line and the waiting line, then Claude's choice; a live switch re-renders them. */
+export const English: Story = {
+	args: { opening: { winner: "opponent" }, skipFlip: true, canChoose: false },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement.ownerDocument.body);
+		await expect(await canvas.findByText("Claude won the coin toss")).toBeInTheDocument();
+		await expect(canvas.getByText("Claude is choosing…")).toBeInTheDocument();
+		updateSettings({ uiLang: "vi" });
+		await waitFor(() => expect(canvas.getByText("Claude thắng tung đồng xu")).toBeInTheDocument());
+	},
+};
+
+/** You won: the two choices read Go first / Go second. */
+export const EnglishChoice: Story = {
+	args: { skipFlip: true },
+	beforeEach: uiLangStory("en"),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement.ownerDocument.body);
+		await expect(await canvas.findByRole("button", { name: "Go first" })).toBeInTheDocument();
+		await expect(canvas.getByRole("button", { name: "Go second" })).toBeInTheDocument();
+		await expect(canvas.getByText("You won the coin toss")).toBeInTheDocument();
 	},
 };

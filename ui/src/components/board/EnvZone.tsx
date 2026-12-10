@@ -1,5 +1,6 @@
 import { Box, Flex, VisuallyHidden } from "@chakra-ui/react";
 import { LuMountain } from "react-icons/lu";
+import { useTranslation } from "react-i18next";
 import type { Card } from "@/types";
 import { CardFace } from "@/components/card";
 import { EFFECT_MS } from "@/consts";
@@ -19,20 +20,16 @@ export interface EnvZoneProps {
 	arriving?: boolean;
 }
 
-const ZONE_LABEL: Record<EnvZoneProps["owner"], string> = {
-	me: "Môi trường của bạn",
-	opponent: "Môi trường đối thủ",
-};
-
 /**
  * A side's environment zone, beside its monster row: the card drawn a little smaller than a monster,
  * or a faint outline with a mountain when empty.
  */
 export function EnvZone({ owner, card, art, cursor = false, activated = false, arriving = false }: EnvZoneProps) {
+	const { t } = useTranslation();
 	return (
 		<Flex
 			role="group"
-			aria-label={ZONE_LABEL[owner]}
+			aria-label={t(owner === "me" ? "duel.board.envMine" : "duel.board.envOpponent")}
 			aria-current={cursor ? "true" : undefined}
 			data-spell-zone={0}
 			data-filled={card ? true : undefined}
@@ -46,7 +43,7 @@ export function EnvZone({ owner, card, art, cursor = false, activated = false, a
 			{...(!card && { borderWidth: "1px", borderStyle: "dashed", borderColor: "table.zoneLine", opacity: 0.55 })}
 			{...(cursor && !card && { outline: "3px solid", outlineColor: "cursor.ring", outlineOffset: "2px" })}
 		>
-			<VisuallyHidden>{card ? `${cardLabel(card)}${activated ? ", đã kích hoạt lượt này" : ""}` : "trống"}</VisuallyHidden>
+			<VisuallyHidden>{card ? (activated ? t("duel.board.envActivated", { card: cardLabel(card, undefined, 0, 0, t) }) : cardLabel(card, undefined, 0, 0, t)) : t("duel.board.empty")}</VisuallyHidden>
 			{card ? (
 				<Box
 					aria-hidden

@@ -2,6 +2,7 @@ package cards
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -203,4 +204,24 @@ func TestAllyBattleDestroyedKeyword(t *testing.T) {
 		}
 	}
 	t.Fatal("ally_battle_destroyed is not live")
+}
+
+func TestSacrificeExplainMatchesCostLine(t *testing.T) {
+	const wantVI = "Muốn summon lá này, phải đưa X quái của bạn trên field vào mộ. Có ghi điều kiện thì chỉ quái khớp mới được hiến tế, ví dụ Hiến tế (1 Phe Goblin) hay Hiến tế (1 \"X\")."
+	for _, k := range Keywords() {
+		if k.ID != "sacrifice" {
+			continue
+		}
+		if !strings.Contains(k.ExplainEN, `for example Sacrifice (1 Goblin) or Sacrifice (1 "X").`) {
+			t.Errorf("ExplainEN = %q", k.ExplainEN)
+		}
+		if strings.Contains(k.ExplainEN, "Goblin faction") {
+			t.Errorf("ExplainEN still says Goblin faction: %q", k.ExplainEN)
+		}
+		if k.Explain != wantVI {
+			t.Errorf("Explain changed: %q", k.Explain)
+		}
+		return
+	}
+	t.Fatal("no sacrifice keyword")
 }
