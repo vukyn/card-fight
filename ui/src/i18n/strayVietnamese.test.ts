@@ -12,7 +12,7 @@ const STRAY_ALLOWED: Record<string, string> = {
 	"components/settings/SettingsForm.tsx": "the language's own name",
 	"consts/counters.ts": "vi fallback of the server's counter labels",
 	"consts/keywordFallback.ts": "vi fallback of the server's keyword labels",
-	"utils/describeEvent.ts": "swapSides matches the (của bạn) / (đối thủ) suffixes of the server's Vietnamese option labels",
+	"consts/sideSuffix.ts": "the server's Vietnamese option-label suffixes, matched not shown",
 };
 
 /** Files not translated yet. Each later task removes its files; the last task deletes this list. */

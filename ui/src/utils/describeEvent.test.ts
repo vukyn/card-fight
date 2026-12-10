@@ -533,6 +533,25 @@ describe("describeEvent", () => {
 			expect(describeEvent({ ...answer, player: 0 }, 0, en).text).toBe("You chose: Forest (yours)");
 		});
 
+		it("possessives read per side", () => {
+			const lines = (type: string, extra: Partial<GameEvent> = {}) => [0, 1].map((player) => describeEvent(ev({ type, player: player as 0 | 1, card: slime, ...extra }), 0, en).text);
+			expect(lines("hatch")).toEqual(["Your Slime hatched", "Claude's Slime hatched"]);
+			expect(lines("retire", { zone: "0" })).toEqual(["Your Slime went to the graveyard", "Claude's Slime went to the graveyard"]);
+			expect(lines("expose")).toEqual(["Your Slime was exposed", "Claude's Slime was exposed"]);
+			expect(lines("steal")).toEqual(["You stole Slime from Claude's hand", "Claude stole Slime from your hand"]);
+			expect(lines("steal", { target: wolf })).toEqual(["You stole Slime from Claude's hand (Wolf Pup)", "Claude stole Slime from your hand (Wolf Pup)"]);
+		});
+
+		it("names the served Undying and Recall labels", () => {
+			const keywords = [
+				{ id: "undying", label: "Undying" },
+				{ id: "recall", label: "Recall" },
+			] as typeof KEYWORDS;
+			expect(describeEvent(ev({ type: "protect", card: slime }), 0, { ...en, keywords }).text).toBe("Slime was not destroyed (Undying)");
+			expect(describeEvent(ev({ type: "return", card: slime, detail: "deck" }), 0, { ...en, keywords }).text).toBe("Slime was sent back to the deck (Recall)");
+			expect(describeEvent(ev({ type: "return", card: slime, detail: "token" }), 0, { ...en, keywords }).text).toBe("Slime vanished (Recall)");
+		});
+
 		it("counter line takes the served label", () => {
 			const counters = [{ id: "good", label: "Thiện", label_en: "Good" }];
 			const event = ev({ type: "counter", card: slime, slot: 0, detail: "good", amount: 2 });

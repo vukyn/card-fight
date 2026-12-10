@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import type { ChoiceOption, CounterKindInfo, Decision, GameEvent, Keyword, PlayerId } from "@/types";
-import { phaseLabel } from "@/consts";
+import { FALLBACK_LABEL, OTHER_SUFFIXES, OWN_SUFFIXES, phaseLabel } from "@/consts";
 import { i18n } from "@/i18n";
 import { effectLine } from "./effectLine";
 import { counterLabel } from "./localize";
@@ -46,11 +46,8 @@ export function optionLabel(option: { label: string; label_en?: string }, lang: 
 	return lang === "en" && option.label_en ? option.label_en : option.label;
 }
 
-const OWN_SUFFIXES = ["(của bạn)", "(yours)"];
-const OTHER_SUFFIXES = ["(đối thủ)", "(opponent)"];
-
 /**
- * Option labels are written once, from the deciding seat's view ("(của bạn)" = the decider's own). Swaps those
+ * Option labels are written once, from the deciding seat's view (the own suffix = the decider's own). Swaps those
  * two suffixes so the other seat reads them from its own side; a label without them is unchanged.
  */
 export function swapSides(label: string): string {
@@ -107,6 +104,8 @@ export function describeEvent(e: GameEvent, you: PlayerId, ctx: LogContext = {})
 	const name = card(e.card?.name ?? "?");
 	const target = card(e.target?.name ?? "?");
 	const amount = e.amount ?? 0;
+	/** A keyword's served label (it follows the text language); without the catalogue Vietnamese has built-in ones. */
+	const keywordName = (id: string): string => keywords?.find((keyword) => keyword.id === id)?.label ?? (textLang === "vi" ? (FALLBACK_LABEL[id] ?? id) : id);
 	/** The key for the side: wording that changes with the owner (`Your X` / `Claude's X`) has one key each. */
 	const own = (key: string) => `log.${key}${mine ? "Mine" : "Claude"}`;
 	/** A sentence: the key's text with each slot swapped for its segment. */
@@ -157,6 +156,8 @@ export function describeEvent(e: GameEvent, you: PlayerId, ctx: LogContext = {})
 			return line(...say(e.target ? "log.stealTarget" : "log.steal", { who, card: name, from, target }));
 		}
 		case "hatch":
+			// One key for both seats, with the owner as a possessive slot (`Bạn` / `Your`): English puts it before the
+			// card, Vietnamese after, so the word order is per language, and the placeholder-parity guard needs one `who` in both.
 			// A hatching token left the field to hatch (EFX-057); the placements follow.
 			return line(...say("log.hatch", { who: owner, card: name }));
 		case "retire":
@@ -262,7 +263,7 @@ export function describeEvent(e: GameEvent, you: PlayerId, ctx: LogContext = {})
 			if (e.foreign) return line(...say(mine ? "log.sacrificeTheirs" : "log.sacrificeYours", { who, card: name }));
 			return line(...say("log.sacrifice", { who, card: name }));
 		case "protect":
-			return line(...say("log.protect", { card: name }));
+			return line(...say("log.protect", { card: name }, { keyword: keywordName("undying") }));
 		case "ward":
 			// A trap's turn ward (EFX-055): a unit kept from being destroyed, or damage kept off the player this turn.
 			if (e.detail === "turn") return line(...say("log.wardTurn", { card: name }));
@@ -279,8 +280,8 @@ export function describeEvent(e: GameEvent, you: PlayerId, ctx: LogContext = {})
 			return line(...say("log.lock", { card: name }));
 		case "return":
 			// Thu hồi to the deck or of a token (EFX-073); a plain return is the hand.
-			if (e.detail === "deck") return line(...say("log.returnDeck", { card: name }));
-			if (e.detail === "token") return line(...say("log.returnToken", { card: name }));
+			if (e.detail === "deck") return line(...say("log.returnDeck", { card: name }, { keyword: keywordName("recall") }));
+			if (e.detail === "token") return line(...say("log.returnToken", { card: name }, { keyword: keywordName("recall") }));
 			return line(...say("log.returnHand", { card: name }));
 		case "water":
 			// The Mực nước changed (RUL-020): `player` owns the effect, `amount` is the new level, `card` the source. The recalls it causes log as `return`.

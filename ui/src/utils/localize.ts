@@ -168,11 +168,13 @@ export function counterLabel(kind: string, counters: CounterKindInfo[] | undefin
 	const info = counters?.find((item) => item.id === kind);
 	return lang === "en" ? (info?.label_en ?? fallback) : (info?.label ?? COUNTER_LABEL[kind] ?? fallback);
 }
+
 /** The server sends the English label (the agent reads English); the text language picks the label to show, by kind id. */
 function localizeCounter(counter: Counter, ctx: LocaleContext): Counter {
 	const label = counterLabel(counter.kind, ctx.counters, ctx.textLang, counter.label);
 	return label === counter.label ? counter : { ...counter, label };
 }
+
 function localizeUnit(unit: Unit | null, ctx: LocaleContext): Unit | null {
 	if (!unit) return unit;
 	const card = localizeCard(unit.card, ctx);
