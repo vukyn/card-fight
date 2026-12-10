@@ -140,7 +140,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-005` | done | Cards carry one faction (Phe) (Rồng, Goblin, Rừng, Hiệp sĩ; a card may have none) that effects, the catalog and deck building read; series renamed "Thế giới Huyền ảo" |
 | `CRD-006` | done | Series `MYT` "Miền Cổ Tích" declared with no card yet; its pack `myt_booster` is on the shelf as "Sắp ra mắt" and cannot be bought; factions and cards split into `CRD-010`..`CRD-014`, closed 2026-11-29 |
 | `CRD-007` | done | The BAS pack shows its own art in the shop (`pack_bas_booster.webp`), closed 2026-11-28 |
-| `CRD-008` | open | A monster may belong to several factions (overturns `CRD-005`'s one-faction rule); the MYT factions themselves moved to `CRD-010`..`CRD-013` |
+| `CRD-008` | open | A monster may belong to several factions (overturns `CRD-005`'s one-faction rule): a sweep of every `Card.Faction` reader; whether BAS cards may join the MYT factions is the owner's to decide |
 | `CRD-009` | done | Aggro and Balanced replaced by one deck per faction, Rồng, Goblin, Rừng and Hiệp sĩ (30 cards each, mercenaries fill), closed 2026-11-28 |
 | `CRD-010` | done | MYT faction Lạc Hồng: the 34 approved cards in four play styles (36 shipped, the three wedding gifts counted apart), every one shipped, closed 2026-12-01 |
 | `CRD-011` | done | MYT faction Cổ Tích (Fairy Tale): the 21 approved cards in two play styles, every one shipped with art (`EFX-070`, Rừng sâu MYT 72-78, the palace `CRD-017` MYT 79-88, Enchanted Castle MYT 89 with environment `stance` / `own_only`), closed 2026-12-04 |
@@ -300,11 +300,11 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 ## Not done
 
 - [ ] `CRD-008` **A card can hold only one faction.**
-      Raised 2026-11-28 by the owner: "các phe mới cho series mới", then "1 quái thuộc nhiều phe được". The new factions themselves moved to `CRD-010`..`CRD-013` on 2026-11-29 (`CRD-006`); what stays here is a monster in several factions.
+      Raised 2026-11-28 by the owner: "1 quái thuộc nhiều phe được" (the new factions went to `CRD-010`..`CRD-013`).
       **Today.** The factions are Go data, `engine.Factions` (BAS: `dragon` Rồng, `goblin` Goblin, `forest` Rừng, `knight` Hiệp sĩ; MYT: `lac_hong` Lạc Hồng, `tay_du` Tây Du, `fairy_tale` Cổ Tích). A new one needs its id and label there, a theme token `faction.<id>` in `ui/src/theme`, and the agent prompt lists it from the same slice (`TestPromptFactions`).
       **Owner decision (2026-11-28): a monster may belong to several factions.** This overturns the `CRD-005` rule "one faction per card" (`faction: <id>`, a single value).
       ⚠️ **It is a sweep, not a data change.** `Card.Faction` is one string everywhere it is read: `Presence.Matches` (Hiện diện, `sacrifice_match`, `sacrifice_all`, `count_own_field`, `hand_cards`), the equip and environment limits (`equip.faction`, `environment.faction`), `own_field()` / `opp_field()` / `ctx.event` in Lua (scripts compare `.faction == "goblin"`, Goblin Trap and Knight's Challenge among them), the views and MCP results, `GET /api/cards`, the catalog and deck-builder filters, `FactionLine`, and the agent prompt. A list needs a rule for each ("matches if any of its factions matches" is the obvious one), a YAML shape (`faction: [a, b]` beside the single form), and a Lua shape that keeps the shipped scripts working.
-      ⚠️ **Still the owner's to decide:** whether BAS cards may join the MYT factions. The factions were chosen 2026-11-29: Lạc Hồng, Fairy Tale (Cổ Tích), Nghìn Lẻ Một Đêm, Tây Du (`CRD-010`..`CRD-013`); Nghìn Lẻ Một Đêm was dropped 2026-12-05 (`CRD-012`).
+      ⚠️ **Still the owner's to decide:** whether BAS cards may join the MYT factions (Lạc Hồng, Tây Du, Cổ Tích).
       → `internal/engine/types.go` (`Factions`, `Card.Faction`, `Presence`), `internal/cards`, `internal/effects` (ctx tables), `data/cards/effects/*.lua`, `ui/src` (filters, `FactionLine`), `internal/agent/claude.md.tmpl`.
 
 - [ ] `CRD-038` **The thinner shipped decks of `CRD-035` are not measured.**
@@ -314,7 +314,7 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
       → `agent/lessons/games.md`, `data/decks/*.yaml`, `docs/card-watchlist.md`.
 
 - [ ] `RPL-001` **A finished match cannot be replayed.**
-      Raised 2026-11-19 out of spec section 10. The input would be the per-match `log.jsonl`; determinism of the engine given the log is unverified.
+      Raised 2026-11-19 out of spec section 10. The engine replays a match exactly from its seed and actions (every action goes through `Apply`; `TestOpeningReplayDeterministic`, `TestDragonEggReplayDeterministic`, `TestSlimeReplayDeterministic`). Missing: reading the per-match `log.jsonl` back into those actions, and a UI to step through it.
 
 - [ ] `COL-006` **Part B of the collection: currency is never earned, and there is no pity or duplicate rule.** Pack prices and the starter wallet were split off on 2026-11-26 and shipped as `COL-007`.
       Split from `COL-004` on 2026-11-25. **Open design questions** (unmeasured, nothing built): how currency is earned now that packs cost 100 (a match win, a daily grant); whether a torn pack whose open call failed has been paid for (`Buy` charges only on success today); pity rules (the duplicate cap and trading spare copies moved to `COL-008` on 2026-11-28); whether the agent has a collection. ⚠️ With a 1000 starter balance and no way to earn, an account that has spent it can no longer open packs: earning is the next piece.
@@ -322,10 +322,8 @@ v2 shipped on branch `v2-agent-arena` (PR #1): rules engine with per-player hidd
 
 - [ ] `COL-008` **A collection keeps every pull without limit, and a spare copy cannot be traded.**
       Raised 2026-11-28 by the owner: "bộ sưu tập mỗi lá max 3 với mỗi bản in, khi trên 3 lá có option bán lấy tiền để xoay vòng mua pack, giá bản in sẽ cao hơn dần dựa vào tỉ lệ trúng được". Revised the same day: "bỏ tính năng bán này cho hệ thống, đổi lại bán black market, kiểu trading giống card game ngoài đời". Nothing built, nothing measured.
-
-      **Today.** `collection.Buy` adds 1 to `(user, card_id, printing)` for each pull with no cap (`internal/collection/collection.go`). A deck may hold at most 3 copies of a card (`cards.MaxCopies`, printings counted together), so a 4th copy of a printing can never be used. Vàng only flows into the shop (`COL-007`); nothing moves cards or vàng between accounts.
-
-      **What the owner asked for, the proposals and the open questions** (who trades on a one-machine SQLite, what a 4th pull does, trade shapes, the agent, existing holdings) are in [`docs/superpowers/specs/2026-11-28-card-market-design.md`](docs/superpowers/specs/2026-11-28-card-market-design.md). ⚠️ The owner has not answered those questions; nothing is built until then.
+      **Today.** `collection.Buy` adds every pull with no cap (`internal/collection/collection.go`), while a deck uses at most 3 copies (`cards.MaxCopies`), so a 4th copy is dead. Nothing moves cards or vàng between accounts.
+      The owner's words, the proposals and the open questions (who trades on a one-machine SQLite, what a 4th pull does, trade shapes, the agent, existing holdings) are in [`docs/superpowers/specs/2026-11-28-card-market-design.md`](docs/superpowers/specs/2026-11-28-card-market-design.md). ⚠️ The owner has not answered them; nothing is built until then.
 
       ⚠️ **This is not `COL-006`.** `COL-006` keeps earning vàng from play (a match win, a daily grant), pity, and whether the agent has a collection. A market moves vàng between players but creates none, so the economy still needs `COL-006`.
 
