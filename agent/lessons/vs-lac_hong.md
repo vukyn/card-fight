@@ -15,3 +15,4 @@ WATER (g16 L): Coconut Boy, Son Tinh (+1 DEF per water level), Hung King (fetche
 2. Water level 5 recalls DEF below 5 and empties my field: DEF 5+ bodies (Sha), 2+ alive. Probe Veil/Rune with the cheapest monster.
 3. With my field empty it goes direct with everything and finds exact lethal: count max damage every turn.
 Crossbow AI g42 (W): hoarded Bolt to 5, then fired once for 9 (Bolt 5 + My Chau 2 + An Duong Vuong 2); keep HP above 12. It spent Veil and Nullify early. An 8 ATK Wukong kills the Turtle Taunt, then fliers go direct: 30 to 0 in three turns.
+g47 (Knight LOSS t13) Lac Hong Offering deck: T1 Son Tinh, T3 second Son Tinh, T5 Hung Temple + Hung King fetching Nine-Mane Horse (Mi Nuong enters), T9 Thuy Tinh + Nine-Spur Rooster = 11 ATK Undying immune. It attacked my weakest body each turn, went direct once my field was empty (19 damage over T11-T13). Need 2+ real bodies by T4 and an answer to Taunt Son Tinh before the equips land.

@@ -216,8 +216,8 @@ for word; empty = keep that file; `AGT-024`), and the result `ScopedLessons.Writ
   session's lessons by accident.
 - They are model-written text that becomes prompt input. `submit_lessons` caps each file (`general` 1500 words,
   `as_deck` / `vs_faction` 800 (`AGT-025`): `match.GeneralLessonsWords`, `match.ScopedLessonsWords`) and 16 KiB (`maxLessonsBytes`,
-  `internal/mcpserver/tools.go`), only after game over and once per file per match (a refused field may be resent; `AGT-025`), refuses a field whose scope the match lacks or a
-  malformed edit (`applyLessonEdits`), checks every field before writing any, and refuses a text under 60% of that file's old word count once it holds a third of its cap
+  `internal/mcpserver/tools.go`), only after game over and once per file per match (a refused field may be resent; `AGT-025`), refuses a field whose scope the match lacks, a
+  malformed edit or a `general` line opening with a game label `gNN` (`applyLessonEdits`, `AGT-026`), checks every field before writing any, and refuses a text under 60% of that file's old word count once it holds a third of its cap
   (`lessonsShrinkRefusal`, `AGT-018`). Keep all of these. Scope stems are checked (`^[a-z0-9_]{1,40}$` keys) before they
   become a path.
 - `agent/lessons/games.md` (`AGT-020`) is the game log: at game over `Launcher.review` appends one line per match
