@@ -1001,8 +1001,8 @@ cards:
       list:
         - trigger: graveyard
           draws: true
-          text: "Lấy {card:tang_sanzang} từ deck lên tay."
-          text_en: "Take {card:tang_sanzang} from your deck to your hand."
+          text: "Lấy 1 lá Phe Tây Du (không phải {card:heavenly_soldier}) từ deck lên tay."
+          text_en: "Take 1 Journey West card (not {card:heavenly_soldier}) from your deck to your hand."
     printings:
       - style: normal
         image: heavenly_soldier.webp

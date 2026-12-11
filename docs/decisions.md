@@ -264,6 +264,15 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 - **Looked at and left alone, with numbers.** Compression: the app is loopback-only, where the 1 MB of entry JS arrives in 2-4 ms uncompressed, while gzip of the entry chunks plus `/api/cards` costs about 21 ms of server CPU per cold load (Go `compress/gzip`, best speed and default alike, 1.3 MB to 0.4 MB); it would make the local load slower, so no compression middleware was added. `/api/cards` is built per request but takes 1.5-2 ms (150 KB), so it is not cached. The catalogue's five requests already run in parallel. Fonts load after first paint and do not hold the tiles back. Code splitting was already per page.
 - **What remains** (about 130 ms, not built): about 45 ms evaluating the entry chunks (Chakra alone is 391 KB), then about 50 ms for the JSON and the first render of all 205 tiles. Rendering only the visible rows (grid virtualisation) would cut the second part but changes the keyboard cursor, scrolling and the Storybook guards; it is a separate decision.
 
+## `CRD-041`
+
+**Heavenly Soldier's Xuống mộ searches any Tây Du card.** Owner decision 2026-12-11, closed the same day.
+
+- **Why:** the `CRD-040` search took Tang Sanzang only, which helps `tay_du_pilgrims` (3 Tang) but nothing in `tay_du_heaven`, which also runs 2 Soldiers and no Tang. The owner wants the card useful in every Tây Du deck.
+- **Rule:** Xuống mộ is still one private step that always opens: the deck's Phe Tây Du cards of any kind (monster, spell, trap, environment), at most 15, never another Heavenly Soldier (no self-chain), plus Bỏ qua (`heavenly_soldier.lua`, `ctx.deck_cards{ kind = "card", faction = "tay_du" }`, `ctx.search`; `draws: true` kept). Script only: no engine or Lua API change.
+- **Moved:** `data/cards/myt.yaml` text / `text_en`, `docs/factions/tay_du.md` (`make faction-docs`), `docs/mechanics.md`, `docs/lua-api.md`, the agent-text golden (owner approval).
+- **Guards:** `TestHeavenlySoldierGraveyardSearchesTayDu` (options, the query, a Soldier answer ignored, skip only on an empty deck), `TestHeavenlySoldierInGame` (end to end, takes Tang), `TestTayDuTextMatchesData`.
+
 ## `CRD-040`
 
 **Heavenly Soldier and White Dragon Horse no longer strand in hand.** Raised 2026-12-10 out of `docs/card-watchlist.md` (watched since 2026-12-07); owner decisions the same day, closed 2026-12-10.

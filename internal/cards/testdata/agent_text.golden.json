@@ -1008,7 +1008,7 @@
       "effects": [
         {
           "trigger": "graveyard",
-          "text": "Take Tang Sanzang from your deck to your hand."
+          "text": "Take 1 Journey West card (not Heavenly Soldier) from your deck to your hand."
         }
       ],
       "text": ""
