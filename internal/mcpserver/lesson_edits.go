@@ -2,6 +2,7 @@ package mcpserver
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/vukyn/card-fight/internal/match"
@@ -19,6 +20,14 @@ type lessonEdit struct {
 	Text string `json:"text,omitempty" jsonschema:"add/replace: the new line (several lines allowed)"`
 	Why  string `json:"why,omitempty" jsonschema:"delete: why this lesson no longer holds (required)"`
 }
+
+// gameDiaryLine matches a line that opens with a game label ("g45 WIN ...", "g47: ...", "- g3 ..."):
+// a per-game note. `general` refuses such a line (AGT-026): it holds rules for every game, and
+// per-game notes there crowded out the numbered lessons although the review prompt forbade them.
+var gameDiaryLine = regexp.MustCompile(`^(?:[-*]\s*)?[gG]\d+\b`)
+
+// generalDiaryError is the refusal for a per-game line in `general` (AGT-026).
+const generalDiaryError = "general is no game diary: a line may not start with a game label (gNN). Fold the point into the numbered lesson it belongs to (replace that line, citing the game in brackets), or put it in as_deck / vs_faction"
 
 // lessonEditCounts sums what one field's edits did, for the tool's reply.
 type lessonEditCounts struct{ added, replaced, deleted int }
@@ -65,6 +74,9 @@ func applyLessonEdits(name, old string, edits []lessonEdit) (string, lessonEditC
 			if len(add) == 0 {
 				return "", c, bad("text is empty")
 			}
+			if name == "general" && hasDiaryLine(add) {
+				return "", c, bad(generalDiaryError)
+			}
 			after[e.Line] = append(after[e.Line], add...)
 			c.added++
 		case "replace", "delete":
@@ -85,6 +97,9 @@ func applyLessonEdits(name, old string, edits []lessonEdit) (string, lessonEditC
 			text := editLines(e.Text)
 			if len(text) == 0 {
 				return "", c, bad("text is empty: use delete with a why to remove a line")
+			}
+			if name == "general" && hasDiaryLine(text) {
+				return "", c, bad(generalDiaryError)
 			}
 			replaced[e.Line] = text
 			c.replaced++
@@ -109,4 +124,14 @@ func applyLessonEdits(name, old string, edits []lessonEdit) (string, lessonEditC
 		return "", c, nil
 	}
 	return strings.Join(out, "\n") + "\n", c, nil
+}
+
+// hasDiaryLine reports whether any of lines opens with a game label (AGT-026).
+func hasDiaryLine(lines []string) bool {
+	for _, l := range lines {
+		if gameDiaryLine.MatchString(l) {
+			return true
+		}
+	}
+	return false
 }

@@ -96,7 +96,7 @@ type historyInput struct {
 // lessons line by line and never resubmits a whole file, so an old lesson leaves only through an
 // explicit delete with a reason.
 type lessonsInput struct {
-	General   []lessonEdit `json:"general,omitempty" jsonschema:"edits to the general lessons (rules, action syntax, habits for every game), file at most 1500 words; empty keeps the file"`
+	General   []lessonEdit `json:"general,omitempty" jsonschema:"edits to the general lessons (rules, action syntax, habits for every game; no line may start with a game label gNN), file at most 1500 words; empty keeps the file"`
 	AsDeck    []lessonEdit `json:"as_deck,omitempty" jsonschema:"edits to the lessons on playing the deck you held this game, file at most 800 words; empty keeps the file"`
 	VsFaction []lessonEdit `json:"vs_faction,omitempty" jsonschema:"edits to the lessons on the opponent's faction and how to beat it, file at most 800 words; empty keeps the file"`
 }

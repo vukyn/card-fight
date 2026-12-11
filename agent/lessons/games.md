@@ -26,3 +26,7 @@
 20261210-233809: as tay_du_pilgrims vs lac_hong_growth (Lac Hong) - won, turn 19, concede
 20261210-234621: as tay_du_pilgrims vs lac_hong_crossbow (Lac Hong) - won, turn 14, hp_zero
 20261210-235334: as tay_du_pilgrims vs tay_du_heaven (Journey West) - lost, turn 11, hp_zero
+20261211-234329: as knight vs tay_du_pilgrims (Journey West) - lost, turn 10, concede
+20261211-234929: as knight vs fairy_tale_forest (Fairy Tale) - won, turn 15, hp_zero
+20261211-235826: as knight vs tay_du_heaven (Journey West) - lost, turn 11, concede
+20261212-000411: as knight vs lac_hong_water (Lac Hong) - lost, turn 13, hp_zero

@@ -341,6 +341,15 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 - **Step 2, measured from `agent/lessons/games.md`:** 11 games after the change, all piloted by Claude, 2026-12-06 to 2026-12-07: won 4 (vs `fairy_tale_palace`, `lac_hong_growth`, `knight`, `forest`), lost 7 (vs `fairy_tale_forest`, `lac_hong_growth`, `goblin`, `dragon`, `forest`, `lac_hong_swarm`, `lac_hong_crossbow`). 36%, at the plan's keep line (about 35%); 11 games is a small sample.
 - **Ruling:** list kept, no card changed. What the lessons keep naming (Heavenly Soldier and White Dragon Horse stuck in hand, Golden Headband dead against walls, a full field stranding non-sacrifice cards in g33) is in `docs/card-watchlist.md`; the thinner rebuild and the next measurement belong to `CRD-035` (`RUL-033`).
 
+## `AGT-026`
+
+**`general` takes no per-game lines.** Owner decision 2026-12-12, closed the same day.
+
+- **Why:** after #303 told the review prompt that `general` is no game diary, the next four games (g44-g47, built 2026-12-11 23:43 with that prompt) still appended `g45: ...` / `g47 LOSS ...` lines to `general.md` (1484/1500 words), repeating items 7 and 30. A prompt line was not enough.
+- **Rule:** `applyLessonEdits` refuses an `add` or `replace` in `general` whose text has a line matching `^(?:[-*]\s*)?[gG]\d+\b` (`gameDiaryLine`), with "general is no game diary ... fold the point into the numbered lesson it belongs to ... or put it in as_deck / vs_faction". A game cited inside a lesson (`(g44, g47)`) is fine; `as_deck` and `vs_faction` still take per-game lines. Like every refusal, nothing in the call is saved and the field may be resent (`AGT-025`). The `general` field's schema text says the same.
+- **Lessons cleaned by hand** the same day: g44-g47 lines folded into numbered lessons (`as-knight.md` rebuilt around "two bodies first" and the fast line it had dropped under its cap; the deck line added), the two `general` lines removed, `vs-tay_du.md` card notes brought up to `CRD-040` / `CRD-041`.
+- **Guards:** `TestSubmitLessonsGeneralRefusesGameDiary` (add, multi-line add, a bulleted `G12`, replace; a cited game and a scoped per-game line pass).
+
 ## `AGT-025`
 
 **A refused review call no longer loses lessons; the caps grow to 1500 / 800 words.** Raised 2026-12-10 when the owner asked to check the Tây Du lessons ("check lesson của tây du"); decided the same day ("làm cả 3 việc, và nâng giới hạn bài học lên chút").

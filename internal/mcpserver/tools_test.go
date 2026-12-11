@@ -557,6 +557,38 @@ func TestSubmitLessonsRefusesBadEdits(t *testing.T) {
 	}
 }
 
+// AGT-026: general refuses a per-game line (one opening with a game label), in an add or a replace;
+// a game cited inside a lesson is fine, and a scoped file still takes per-game lines.
+func TestSubmitLessonsGeneralRefusesGameDiary(t *testing.T) {
+	m, cs, l := setup(t, true)
+	m.SetLessonScopes(match.LessonScopes{AsDeck: "knight", VsFaction: "dragon"})
+	toGameOver(t, m)
+	old := "TITLE\n1. keep two bodies\n"
+	for _, edits := range [][]map[string]any{
+		{{"op": "add", "text": "g45 WIN t15 vs Fairy Tale: four attacks a turn"}},
+		{{"op": "add", "text": "ok line\ng47: keep a body"}},
+		{{"op": "add", "text": "- G12 lost"}},
+		{{"op": "replace", "line": 2, "text": "g44 LOSS: one body"}},
+	} {
+		l.files = map[string]string{"general": old}
+		txt, isErr := call(t, cs, "submit_lessons", map[string]any{"general": edits, "as_deck": addAll("A")})
+		if !isErr || !strings.Contains(txt, "no game diary") || l.files["general"] != old || len(l.files) != 1 || m.LessonsSaved() {
+			t.Errorf("%v: isErr=%v txt=%q files=%v", edits, isErr, txt, l.files)
+		}
+	}
+	l.files = map[string]string{"general": old}
+	txt, isErr := call(t, cs, "submit_lessons", map[string]any{
+		"general": []map[string]any{{"op": "replace", "line": 2, "text": "1. keep two bodies (g44, g47); good habits beat gambits"}},
+		"as_deck": addAll("g45 WIN: four attacks a turn"),
+	})
+	if isErr {
+		t.Fatalf("refused: %q", txt)
+	}
+	if !strings.Contains(l.files["general"], "(g44, g47)") || !strings.Contains(l.files["as-knight"], "g45 WIN") {
+		t.Fatalf("files = %v", l.files)
+	}
+}
+
 // AGT-024, AGT-025: a saved file's line numbers no longer match the prompt, so it takes no more
 // edits this match; a file not saved yet (its field was refused) can still be saved later.
 func TestSubmitLessonsOncePerFile(t *testing.T) {
