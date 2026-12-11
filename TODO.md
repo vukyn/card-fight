@@ -173,6 +173,7 @@ Status words: `open` (in *Not done*), `done` (in *Done*), `refused` (in *Decided
 | `CRD-038` | open | Measure the 13 thinner decks of `CRD-035` (about 10 games each, one pilot, the `CRD-030` method) |
 | `CRD-039` | done | Eighty-One Tribulations reworked, closed 2026-12-09: +1 Nạn at Đầu lượt and per own Tây Du monster destroyed, draw 1 at 3 and 6, draw 2 at 9 then retire (was 9 deaths, draw 3); back in `tay_du_pilgrims` for Lucky Rummage |
 | `CRD-040` | done | Heavenly Soldier and White Dragon Horse reworked, closed 2026-12-10: Horse takes any Tây Du presence; Soldier gains Xuống theo quân (`follow_summon`: asked to come down from the hand beside each own Tây Du summon, opens only while holding one, an owner-accepted leak) and Xuống mộ searches Tang Sanzang |
+| `CRD-041` | done | Heavenly Soldier's Xuống mộ takes any Tây Du card but a Soldier from the deck (was Tang Sanzang only), so it helps every Tây Du deck, closed 2026-12-11 |
 | `SRV-001` | done | A force-replaced match leaves the server map and refuses plays and chat (`match.ErrClosed`) |
 | `SRV-002` | done | A forced create stops the old agent outside the server lock; a stop error no longer blocks the new match |
 | `SRV-003` | done | `/mcp/{id}` takes a per-match bearer token from the agent's `.mcp.json` |

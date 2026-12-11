@@ -9,13 +9,13 @@ import (
 	"github.com/vukyn/card-fight/internal/engine"
 )
 
-// CRD-040: Heavenly Soldier follows a Tây Du summon down from the hand (engine rule, card data) and
-// its Xuống mộ takes Tang Sanzang from the deck (heavenly_soldier.lua).
+// CRD-040: Heavenly Soldier follows a Tây Du summon down from the hand (engine rule, card data).
+// CRD-041: its Xuống mộ takes any Phe Tây Du card but itself from the deck (heavenly_soldier.lua).
 
-func TestHeavenlySoldierGraveyardSearchesTang(t *testing.T) {
+func TestHeavenlySoldierGraveyardSearchesTayDu(t *testing.T) {
 	pool, r := loadReal(t)
 	soldier := pool["heavenly_soldier"]
-	api := &recAPI{private: true, deck: []engine.Card{pool["tang_sanzang"]}}
+	api := &recAPI{private: true, deck: []engine.Card{pool["peach_of_immortality"], soldier, pool["tang_sanzang"]}}
 	r.OnGraveyard(api, 0, soldier)
 	if api.offers != 1 {
 		t.Fatalf("offers %d, want 1", api.offers)
@@ -25,14 +25,19 @@ func TestHeavenlySoldierGraveyardSearchesTang(t *testing.T) {
 	for _, o := range opts {
 		ids = append(ids, o.ID)
 	}
-	if !slices.Equal(ids, []string{"card:tang_sanzang", "skip"}) {
+	// Every Tây Du card of the deck (any kind) except another Heavenly Soldier, plus skip.
+	if !slices.Equal(ids, []string{"card:peach_of_immortality", "card:tang_sanzang", "skip"}) {
 		t.Fatalf("options %v", ids)
 	}
-	r.OnChoice(api, 0, soldier, cards.TriggerGraveyard, "card:tang_sanzang")
-	if !slices.Equal(api.searched, []string{"tang_sanzang"}) {
-		t.Fatalf("searched %v", api.searched)
+	if len(api.deckFilters) == 0 || api.deckKinds[0] != "card" || api.deckFilters[0] != (engine.DeckFilter{Faction: "tay_du"}) {
+		t.Fatalf("deck query kinds %v filters %+v, want card + faction tay_du", api.deckKinds, api.deckFilters)
 	}
-	// With no Tang left in the deck the step still opens, with skip only.
+	r.OnChoice(api, 0, soldier, cards.TriggerGraveyard, "card:peach_of_immortality")
+	r.OnChoice(api, 0, soldier, cards.TriggerGraveyard, "card:heavenly_soldier")
+	if !slices.Equal(api.searched, []string{"peach_of_immortality"}) {
+		t.Fatalf("searched %v, want the Peach only", api.searched)
+	}
+	// With no Tây Du card left in the deck the step still opens, with skip only.
 	empty := &recAPI{private: true}
 	r.OnGraveyard(empty, 0, soldier)
 	if opts := r.ChoiceOptions(empty, 0, soldier, cards.TriggerGraveyard); empty.offers != 1 || len(opts) != 1 || opts[0].ID != "skip" {
@@ -41,7 +46,7 @@ func TestHeavenlySoldierGraveyardSearchesTang(t *testing.T) {
 }
 
 // TestHeavenlySoldierInGame: the shipped cards end to end. Tang lands, the Soldier in the hand is
-// asked and comes down (its Hiện diện is not paid again); sacrificed later, its Xuống mộ takes the second Tang from the deck.
+// asked and comes down (its Hiện diện is not paid again); sacrificed later, its Xuống mộ takes the second Tang (a Tây Du card) from the deck.
 func TestHeavenlySoldierInGame(t *testing.T) {
 	pool, r := loadReal(t)
 	big := engine.Card{ID: "big", Name: "Big", ATK: 7, DEF: 7, Cost: engine.Cost{Sacrifice: 1}}
