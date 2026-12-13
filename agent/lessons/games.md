@@ -30,3 +30,6 @@
 20261211-234929: as knight vs fairy_tale_forest (Fairy Tale) - won, turn 15, hp_zero
 20261211-235826: as knight vs tay_du_heaven (Journey West) - lost, turn 11, concede
 20261212-000411: as knight vs lac_hong_water (Lac Hong) - lost, turn 13, hp_zero
+20261213-012516: as knight vs tay_du_demons (Journey West) - lost, turn 10, concede
+20261213-012926: as knight vs dragon (Dragon) - won, turn 8, hp_zero
+20261213-013337: as knight vs dragon (Dragon) - won, turn 19, concede

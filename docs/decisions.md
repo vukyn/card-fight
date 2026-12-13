@@ -341,6 +341,15 @@ Shipped rows of the card table (columns: card, type, stats / rarity, text, engin
 - **Step 2, measured from `agent/lessons/games.md`:** 11 games after the change, all piloted by Claude, 2026-12-06 to 2026-12-07: won 4 (vs `fairy_tale_palace`, `lac_hong_growth`, `knight`, `forest`), lost 7 (vs `fairy_tale_forest`, `lac_hong_growth`, `goblin`, `dragon`, `forest`, `lac_hong_swarm`, `lac_hong_crossbow`). 36%, at the plan's keep line (about 35%); 11 games is a small sample.
 - **Ruling:** list kept, no card changed. What the lessons keep naming (Heavenly Soldier and White Dragon Horse stuck in hand, Golden Headband dead against walls, a full field stranding non-sacrifice cards in g33) is in `docs/card-watchlist.md`; the thinner rebuild and the next measurement belong to `CRD-035` (`RUL-033`).
 
+## `AGT-027`
+
+**A lesson edit names its line twice: number and first words.** Owner decision 2026-12-14, closed the same day.
+
+- **Why:** the g48 review (`20261213-012516`) meant to rewrite lesson 35 of `general.md` and sent `replace line 35`; line 35 of the file is lesson 30 (the title and the A-D section lines shift the numbers), so "30. PASSIVITY and EMPTY FIELDS" was overwritten and lesson 35 appeared twice. The next two reviews kept both mistakes. The prompt shows `40| 35. ...`, and the two numbers are easy to confuse.
+- **Rule:** `replace` and `delete` require `old`: at least the first 3 words of the target line (the whole line when shorter), compared case- and spacing-insensitively (`oldMismatch`, `internal/mcpserver/lesson_edits.go`). A mismatch is refused, the reply quoting how that line really starts and saying the number is the one before `|`. `add` is unchanged. Nothing in a refused call is saved and the field may be resent (`AGT-025`). The review prompt and the tool schema describe `old`.
+- **Lessons fixed by hand** the same day: lesson 30 restored from `agent/lessons.history/20261213-012516-general.md`, the duplicate 35 removed (the new text kept), the duplicate-trap line numbered 36, items 30 and 35 shortened to stay under 1500 words; the four g48-g50 lines of `as-knight.md` folded into lessons 1-3 and new lessons 11-14.
+- **Guards:** `TestSubmitLessonsOldGuardsLineNumber` (wrong line, a lesson number used as the line, missing `old`, too few words; case and spacing ignored), every older edit test now quotes `old`, `TestReviewPromptScopes`.
+
 ## `AGT-026`
 
 **`general` takes no per-game lines.** Owner decision 2026-12-12, closed the same day.

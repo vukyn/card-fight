@@ -208,7 +208,7 @@ Never widen any of these. A test asserts the empty `--tools` argument survives t
 The next workdir merges `strategy.md` + `general` + `as-<deck>` + `vs-<faction>` into its generated `CLAUDE.md`, so the
 prompt grows with decks and factions, not with games. After game over the launcher resumes the session with a review
 prompt that shows each file with numbered lines; the agent calls `submit_lessons` once with `general`, `as_deck`,
-`vs_faction`, each a list of line edits (`add` / `replace` / `delete` with a required `why`; a line not named stays word
+`vs_faction`, each a list of line edits (`add` / `replace` / `delete` with a required `why`; `replace` / `delete` quote the line's first words in `old`, `AGT-027`; a line not named stays word
 for word; empty = keep that file; `AGT-024`), and the result `ScopedLessons.Write` saves atomically (temp + rename) after copying each old text to
 `agent/lessons.history/<match-id>-<scope>.md` (gitignored). So:
 

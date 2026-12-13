@@ -370,8 +370,8 @@ func (l *Launcher) reviewPrompt(m *match.Match) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "The game is over, you %s (%s). Call get_history and draw lessons from it. Your lessons are kept in separate files; this game used the ones below, each line numbered. "+
 		"Then call submit_lessons ONCE with one field per file: each field is a LIST OF LINE EDITS to that file, in English. "+
-		"{op: add, text, line: insert after that line, 0 = at the end} adds a lesson; {op: replace, line, text} rewrites one line (to correct it, add this game's evidence or compress it); "+
-		"{op: delete, line, why} removes a lesson that no longer holds, and why is required. Every line you do not name stays word for word, so do NOT re-add or rewrite lessons that still hold. "+
+		"{op: add, text, line: insert after that line, 0 = at the end} adds a lesson; {op: replace, line, old, text} rewrites one line (to correct it, add this game's evidence or compress it); "+
+		"{op: delete, line, old, why} removes a lesson that no longer holds, and why is required. old is the first words (3 or more) of that line exactly as shown, and a mismatch is refused: line is the number before |, not a lesson's own number (line 40 may read 35.). Every line you do not name stays word for word, so do NOT re-add or rewrite lessons that still hold. "+
 		"Line numbers are the ones shown below, before any edit. "+
 		"Put points about playing your own deck in `as_deck`, points about the opponent's faction in `vs_faction`, and rules, action syntax and habits that hold for every game in `general`. "+
 		"`general` is no game diary: never add a line about one game, one deck or one faction there; fold a general point into the numbered lesson it belongs to. "+

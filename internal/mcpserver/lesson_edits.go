@@ -3,6 +3,7 @@ package mcpserver
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/vukyn/card-fight/internal/match"
@@ -16,9 +17,32 @@ const maxLessonEdits = 80
 // refers to that same old text, so their order never shifts a number.
 type lessonEdit struct {
 	Op   string `json:"op" jsonschema:"add, replace or delete"`
-	Line int    `json:"line,omitempty" jsonschema:"replace/delete: the line number shown in the review prompt; add: insert after this line (0 or omitted = at the end)"`
+	Line int    `json:"line,omitempty" jsonschema:"replace/delete: the line number shown before | in the review prompt (not the lesson's own number); add: insert after this line (0 or omitted = at the end)"`
+	Old  string `json:"old,omitempty" jsonschema:"replace/delete (required): the first words of that line as shown, so a wrong line number is refused"`
 	Text string `json:"text,omitempty" jsonschema:"add/replace: the new line (several lines allowed)"`
 	Why  string `json:"why,omitempty" jsonschema:"delete: why this lesson no longer holds (required)"`
+}
+
+// minOldWords is how many words of the target line a replace or delete must quote (AGT-027).
+const minOldWords = 3
+
+// normWords lowercases s and splits it into words, for the old-text check.
+func normWords(s string) []string { return strings.Fields(strings.ToLower(s)) }
+
+// oldMismatch checks a replace/delete's old against the line it names (AGT-027): old must be at
+// least minOldWords words (or the whole line when shorter) and the line must start with them,
+// ignoring case and spacing. It returns "" when they match, else why not.
+func oldMismatch(line, old string) string {
+	have, want := normWords(line), normWords(old)
+	need := min(minOldWords, len(have))
+	start := strings.Join(have[:min(8, len(have))], " ")
+	if len(want) < need {
+		return fmt.Sprintf("old is required: quote the first %d words of the line (that line starts %q)", need, start)
+	}
+	if len(want) > len(have) || !slices.Equal(have[:len(want)], want) {
+		return fmt.Sprintf("old %q does not match: that line starts %q. Line numbers are the ones before |, not a lesson's own number", old, start)
+	}
+	return ""
 }
 
 // gameDiaryLine matches a line that opens with a game label ("g45 WIN ...", "g47: ...", "- g3 ..."):
@@ -49,7 +73,7 @@ func editLines(text string) []string {
 
 // applyLessonEdits applies one field's edits to its old text (AGT-024). A line not named by an
 // edit is kept word for word, so a lesson leaves the file only through an explicit delete with a
-// reason. It refuses an unknown op, a line out of range, a line replaced or deleted twice, an
+// reason. It refuses an unknown op, a replace/delete whose old does not start its line (AGT-027), a line out of range, a line replaced or deleted twice, an
 // empty add/replace and a delete without a reason; the error names the edit (1-based).
 func applyLessonEdits(name, old string, edits []lessonEdit) (string, lessonEditCounts, error) {
 	var c lessonEditCounts
@@ -85,6 +109,9 @@ func applyLessonEdits(name, old string, edits []lessonEdit) (string, lessonEditC
 			}
 			if _, ok := replaced[e.Line]; ok || deleted[e.Line] {
 				return "", c, bad("that line is already replaced or deleted by another edit")
+			}
+			if msg := oldMismatch(lines[e.Line-1], e.Old); msg != "" {
+				return "", c, bad("%s", msg)
 			}
 			if e.Op == "delete" {
 				if strings.TrimSpace(e.Why) == "" {
